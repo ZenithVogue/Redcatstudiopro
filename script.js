@@ -1016,3 +1016,94 @@ function showCommentaryIdeas() {
 document.addEventListener("DOMContentLoaded", () => {
   updateVoiceList("my"); // Default မြန်မာ
 });
+document.addEventListener("DOMContentLoaded", function() {
+    
+    // UI တွေအတွက် ရှိပြီးသား Code တွေ (Theme, Nav, Drag, etc.) ...
+    const themeToggle = document.getElementById('themeToggle');
+    if(themeToggle && !themeToggle.checked) document.body.classList.add('dark-mode');
+    
+    // ... (အပေါ်က UI Logic တွေ အကုန်ထားပါ) ...
+
+});
+
+// ================== ဗီဒီယိုထုတ်တဲ့ Logic အသစ် ==================
+
+// ခင်ဗျား Render ဒါမှမဟုတ် VPS ပေါ် တင်ထားတဲ့ Python API ရဲ့ Link ကို ဒီမှာ ထည့်ပါ
+// ဥပမာ - const API_URL = "https://redcat-backend.onrender.com/generate";
+const API_URL = "https://redcatpro-backend.onrender.com"; 
+
+async function generateVideoProcess(type) {
+    // type က 'dashboard' သို့မဟုတ် 'auto' ဖြစ်မယ်
+    
+    // ၁။ ဖိုင်တွေ ရှိမရှိ စစ်မယ်
+    const audioInput = document.getElementById(`file-${type === 'dashboard' ? 'dash' : 'auto'}-audio`);
+    const visualInput = document.getElementById(`file-${type === 'dashboard' ? 'dash' : 'auto'}-visual`);
+    
+    if (!audioInput.files[0] || !visualInput.files[0]) {
+        alert("အသံဖိုင်နဲ့ ပုံ/GIF နှစ်မျိုးလုံး တင်ပေးပါ!");
+        return;
+    }
+
+    // ၂။ Ratio ကို ယူမယ်
+    const ratioGroup = document.querySelector(`#${type}-video .ratio-group`);
+    let ratio = "16-9";
+    if (ratioGroup) {
+        const activeBtn = ratioGroup.querySelector('.btn-option.active');
+        if (activeBtn) ratio = activeBtn.getAttribute('data-ratio');
+    }
+
+    // ၃။ Loading ပြမယ် (Preview နေရာမှာ)
+    const previewId = type === 'dashboard' ? 'preview-dashboard' : 'preview-autostudio';
+    const previewBox = document.getElementById(previewId);
+    previewBox.innerHTML = `<div style="color:white; text-align:center;">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size:3rem; margin-bottom:10px;"></i>
+        <p>Rendering Video... ခဏစောင့်ပါ (၁-၃ မိနစ်ခန့် ကြာနိုင်ပါတယ်)</p>
+    </div>`;
+
+    // ၄။ FormData ဆောက်ပြီး API ဆီ ပို့မယ်
+    const formData = new FormData();
+    formData.append("audio", audioInput.files[0]);
+    formData.append("visual", visualInput.files[0]);
+    formData.append("ratio", ratio);
+
+    // BGM ပါရင် ထည့်မယ်
+    const bgmInput = document.getElementById(`file-${type === 'dashboard' ? 'dash' : 'auto'}-bgm`);
+    if (bgmInput && bgmInput.files[0]) {
+        formData.append("bgm", bgmInput.files[0]);
+    }
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) throw new Error("Server Error");
+
+        // ဗီဒီယိုဖိုင်ကို Blob အနေနဲ့ ယူမယ်
+        const blob = await response.blob();
+        const videoUrl = URL.createObjectURL(blob);
+
+        // Preview ထဲမှာ ပြမယ်
+        previewBox.innerHTML = `
+            <video src="${videoUrl}" controls autoplay style="width:100%; height:100%; object-fit:contain;"></video>
+            <a href="${videoUrl}" download="motivation_video.mp4" class="btn-generate" style="position:absolute; bottom:10px; right:10px; width:auto; z-index:20;">
+                <i class="fa-solid fa-download"></i> Download
+            </a>
+        `;
+        
+        // Delete ခလုတ်ကို ပြန်ဖျောက်မယ် (သို့) ပြင်မယ်
+        const deleteBtn = document.getElementById(`delete-${type === 'dashboard' ? 'dash' : 'auto'}-visual`);
+        if(deleteBtn) deleteBtn.style.display = 'none';
+
+    } catch (error) {
+        console.error(error);
+        previewBox.innerHTML = `<span class="preview-text" style="color:#FF4B4B;">Error တက်သွားပါတယ်။ ခဏနေမှ ပြန်စမ်းပါ။</span>`;
+        alert("ဗီဒီယိုထုတ်လို့ မရပါဘူး။ Backend Server အလုပ်လုပ်နေမလား စစ်ဆေးပါ။");
+    }
+}
+
+// Generate ခလုတ်တွေမှာ ဒီ Function ကို ခေါ်ပေးရမယ်
+// HTML ထဲက Generate ခလုတ်တွေကို အောက်ပါအတိုင်း ပြင်ပါ
+// Dashboard: <button class="btn-generate" onclick="generateVideoProcess('dashboard')">...
+// Auto: <button class="btn-generate" onclick="generateVideoProcess('auto')">...
