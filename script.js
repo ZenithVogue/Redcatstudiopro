@@ -1030,7 +1030,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
 // ခင်ဗျား Render ဒါမှမဟုတ် VPS ပေါ် တင်ထားတဲ့ Python API ရဲ့ Link ကို ဒီမှာ ထည့်ပါ
 // ဥပမာ - const API_URL = "https://redcat-backend.onrender.com/generate";
-const API_URL = "https://redcatpro-backend.onrender.com"; 
+const API_URL = "https://redcatpro-backend.onrender.com/generate"; 
 
 async function generateVideoProcess(type) {
     // type က 'dashboard' သို့မဟုတ် 'auto' ဖြစ်မယ်
