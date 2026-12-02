@@ -136,9 +136,7 @@
                       font-size: 20px;
                       text-shadow: 1px 1px 2px black;
                     "
-                  >
-                    @RedCat
-                  </div>
+                  ></div>
                 </div>
               </div>
             </div>
@@ -483,42 +481,30 @@
                   </div>
                   <div
                     id="dash-logo-settings"
-                    style="display: none; margin-top: 15px"
+                    style="margin-top: 15px"
                   >
                     <span class="section-label">Logo Size</span>
                     <div class="slider-group">
                       <input
+                        id="dash-logo-size"
                         type="range"
                         min="20"
                         max="150"
                         value="50"
-                        oninput="
-                          updateOverlayStyle(
-                            'dash',
-                            'logo',
-                            'width',
-                            this.value + 'px',
-                          )
-                        "
-                      /><span>px</span>
+                        oninput="updateLogoControl('dash', 'size', this.value)"
+                      /><span id="dash-logo-size-value">50px</span>
                     </div>
                     <span class="section-label">Opacity</span>
                     <div class="slider-group">
                       <input
+                        id="dash-logo-opacity"
                         type="range"
                         min="0.1"
                         max="1"
                         step="0.1"
                         value="1"
-                        oninput="
-                          updateOverlayStyle(
-                            'dash',
-                            'logo',
-                            'opacity',
-                            this.value,
-                          )
-                        "
-                      /><span>%</span>
+                        oninput="updateLogoControl('dash', 'opacity', this.value)"
+                      /><span id="dash-logo-opacity-value">100%</span>
                     </div>
                     <button
                       class="btn-outline"
@@ -584,7 +570,7 @@
                 </div>
               </div>
             </div>
-            <button class="btn-generate">
+            <button class="btn-generate" onclick="generateVideoProcess('dashboard')">
               <i class="fa-solid fa-rocket"></i> Generate & Export
             </button>
           </div>
@@ -646,9 +632,7 @@
                       font-size: 20px;
                       text-shadow: 1px 1px 2px black;
                     "
-                  >
-                    @RedCat
-                  </div>
+                  ></div>
                 </div>
               </div>
             </div>
@@ -1071,42 +1055,30 @@
                   </div>
                   <div
                     id="auto-logo-settings"
-                    style="display: none; margin-top: 15px"
+                    style="margin-top: 15px"
                   >
                     <span class="section-label">Logo Size</span>
                     <div class="slider-group">
                       <input
+                        id="auto-logo-size"
                         type="range"
                         min="20"
                         max="150"
                         value="50"
-                        oninput="
-                          updateOverlayStyle(
-                            'auto',
-                            'logo',
-                            'width',
-                            this.value + 'px',
-                          )
-                        "
-                      /><span>px</span>
+                        oninput="updateLogoControl('auto', 'size', this.value)"
+                      /><span id="auto-logo-size-value">50px</span>
                     </div>
                     <span class="section-label">Opacity</span>
                     <div class="slider-group">
                       <input
+                        id="auto-logo-opacity"
                         type="range"
                         min="0.1"
                         max="1"
                         step="0.1"
                         value="1"
-                        oninput="
-                          updateOverlayStyle(
-                            'auto',
-                            'logo',
-                            'opacity',
-                            this.value,
-                          )
-                        "
-                      /><span>%</span>
+                        oninput="updateLogoControl('auto', 'opacity', this.value)"
+                      /><span id="auto-logo-opacity-value">100%</span>
                     </div>
                     <button
                       class="btn-outline"
@@ -1173,7 +1145,7 @@
                 </div>
               </div>
             </div>
-            <button class="btn-generate">
+            <button class="btn-generate" onclick="generateVideoProcess('auto')">
               <i class="fa-solid fa-rocket"></i> Generate & Export
             </button>
           </div>
@@ -1518,6 +1490,7 @@
                   <h3>Red Cat User</h3>
                   <p style="color: var(--text-muted)">user@example.com</p>
                   <span
+                    id="current-plan-badge"
                     class="badge"
                     style="background: #ffd700; color: #000; margin-top: 5px"
                     >Free Plan</span
@@ -1545,7 +1518,15 @@
               </div>
               <div class="stat-item">
                 <span>Videos Generated:</span>
-                <strong>12 Videos</strong>
+                <strong id="usage-total-count">0 Videos</strong>
+              </div>
+              <div class="stat-item">
+                <span>Today:</span>
+                <strong id="usage-daily-count">0 / 3</strong>
+              </div>
+              <div class="stat-item">
+                <span>This Week:</span>
+                <strong id="usage-weekly-count">0 / 15</strong>
               </div>
               <div class="stat-item">
                 <span>Credit Balance:</span>
@@ -1569,6 +1550,7 @@
       </section>
     </main>
 
+    <script src="plan-usage.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

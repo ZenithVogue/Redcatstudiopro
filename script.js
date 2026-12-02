@@ -657,7 +657,9 @@ function updateCaptionStyle(type, property, value, element) {
 
   if (property === "size") {
     textEl.style.fontSize = value;
+    textEl.style.fontWeight = "700";
     document.getElementById(`cap-size-val-${type}`).innerText = value;
+    clampElementToPreview(wrapperEl);
   } else if (property === "color") {
     textEl.style.color = value;
     if (element) {
@@ -713,14 +715,14 @@ function toggleBgBox(type, isChecked) {
     settingsEl.style.display = "block";
     wrapperEl.style.background = captionStates[type].bgColor;
     wrapperEl.style.borderRadius = captionStates[type].bgRadius;
-    // စာသားကို နည်းနည်းပိန်စေမယ် (Default)
-    document.getElementById(`caption-text-${type}`).style.fontWeight = "500";
+    document.getElementById(`caption-text-${type}`).style.fontWeight = "700";
   } else {
     settingsEl.style.display = "none";
     wrapperEl.style.background = "transparent";
     wrapperEl.style.borderRadius = "0px";
-    document.getElementById(`caption-text-${type}`).style.fontWeight = "bold"; // ပုံမှန်ပြန်ထားမယ်
+    document.getElementById(`caption-text-${type}`).style.fontWeight = "700";
   }
+  clampElementToPreview(wrapperEl);
 }
 
 function applyBgStyle(type) {
@@ -737,6 +739,8 @@ function updateWatermark(type, text) {
   } else {
     wmEl.style.display = "block";
     wmEl.innerText = text;
+    makeDraggable(wmEl);
+    clampElementToPreview(wmEl);
   }
 }
 
@@ -751,6 +755,8 @@ function loadOverlay(input, type, overlayType) {
       `overlay-${overlayType}-${type}`,
     );
     const settingsId = `${type}-${overlayType}-settings`;
+    const sizeControl = document.getElementById(`${type}-logo-size`);
+    const opacityControl = document.getElementById(`${type}-logo-opacity`);
 
     if (overlayType === "logo") {
       // Right Sidebar က Preview Box မှာ ပြမယ်
@@ -766,23 +772,34 @@ function loadOverlay(input, type, overlayType) {
       // Video ပေါ်မှာ ပြမယ်
       overlayImg.src = URL.createObjectURL(file);
       overlayImg.style.display = "block";
-      overlayImg.style.width = "50px"; // default
+      overlayImg.style.position = "absolute";
+      overlayImg.style.left = "10px";
+      overlayImg.style.top = "10px";
+      overlayImg.style.right = "auto";
+      overlayImg.style.bottom = "auto";
+      overlayImg.style.transform = "none";
+      overlayImg.style.width = `${sizeControl ? sizeControl.value : 50}px`;
+      overlayImg.style.height = "auto";
+      overlayImg.style.maxWidth = "100%";
+      overlayImg.style.maxHeight = "100%";
+      overlayImg.style.objectFit = "contain";
+      overlayImg.style.opacity = opacityControl ? opacityControl.value : "1";
+      overlayImg.draggable = false;
       overlayImg.style.zIndex = "5";
       document.getElementById(settingsId).style.display = "block";
 
       makeDraggable(overlayImg);
+      clampElementToPreview(overlayImg);
     }
   }
 }
 
 function removeOverlay(type, overlayType) {
   const overlayImg = document.getElementById(`overlay-${overlayType}-${type}`);
-  const settingsId = `${type}-${overlayType}-settings`;
 
   if (overlayType === "logo") {
     overlayImg.style.display = "none";
     overlayImg.src = "";
-    document.getElementById(settingsId).style.display = "none";
 
     // Upload Box ကို ပုံမှန်ပြန်ထားမယ်
     document.getElementById(`${type}-logo-preview`).style.display = "none";
@@ -793,9 +810,26 @@ function removeOverlay(type, overlayType) {
 }
 
 function updateOverlayStyle(type, overlayType, property, value) {
-  const overlayEl = document.getElementById(`overlay-${overlayType}-${type}`);
+  const overlayId =
+    overlayType === "watermark"
+      ? `overlay-wm-${type}`
+      : `overlay-${overlayType}-${type}`;
+  const overlayEl = document.getElementById(overlayId);
   if (overlayEl) {
     overlayEl.style[property] = value;
+    clampElementToPreview(overlayEl);
+  }
+}
+
+function updateLogoControl(type, control, value) {
+  if (control === "size") {
+    document.getElementById(`${type}-logo-size-value`).textContent = `${value}px`;
+    updateOverlayStyle(type, "logo", "width", `${value}px`);
+  } else if (control === "opacity") {
+    const percentage = `${Math.round(Number(value) * 100)}%`;
+    document.getElementById(`${type}-logo-opacity-value`).textContent =
+      percentage;
+    updateOverlayStyle(type, "logo", "opacity", value);
   }
 }
 
@@ -823,41 +857,109 @@ function sendChatMessage() {
 }
 // ... (အပေါ်က JS တွေ အတိုင်းပဲ ထားပါ) ...
 
-// ==== Caption Box ကို ရွှေ့တဲ့အခါ ပြဿနာမတက်အောင် ပြင်ထားတယ် ====
+// ==== Keep preview overlays inside the preview and support mouse/touch pointers ====
+function clampElementToPreview(element) {
+  const preview = element && element.closest(".video-preview");
+  if (!preview || getComputedStyle(element).display === "none") return;
+
+  const previewRect = preview.getBoundingClientRect();
+  const elementRect = element.getBoundingClientRect();
+  const previewLeft = previewRect.left + preview.clientLeft;
+  const previewTop = previewRect.top + preview.clientTop;
+  const maxX = Math.max(0, preview.clientWidth - elementRect.width);
+  const maxY = Math.max(0, preview.clientHeight - elementRect.height);
+  const x = Math.min(Math.max(elementRect.left - previewLeft, 0), maxX);
+  const y = Math.min(Math.max(elementRect.top - previewTop, 0), maxY);
+
+  element.style.position = "absolute";
+  element.style.right = "auto";
+  element.style.bottom = "auto";
+  element.style.transform = "none";
+  element.style.left = `${x}px`;
+  element.style.top = `${y}px`;
+}
+
 function makeDraggable(element) {
-  let pos1 = 0,
-    pos2 = 0,
-    pos3 = 0,
-    pos4 = 0;
-  element.onmousedown = dragMouseDown;
+  const preview = element && element.closest(".video-preview");
+  if (!preview) return;
 
-  function dragMouseDown(e) {
-    e = e || window.event;
-    e.preventDefault();
-    pos3 = e.clientX;
-    pos4 = e.clientY;
-    document.onmouseup = closeDragElement;
-    document.onmousemove = elementDrag;
+  element.style.touchAction = "none";
+  element.style.cursor = "move";
+
+  if (!element._previewClampObserver && typeof ResizeObserver !== "undefined") {
+    element._previewClampObserver = new ResizeObserver(() =>
+      clampElementToPreview(element),
+    );
+    element._previewClampObserver.observe(preview);
+    element._previewClampObserver.observe(element);
   }
 
-  function elementDrag(e) {
-    e = e || window.event;
-    e.preventDefault();
-    // တွက်ချက်ပြီး နေရာရွှေ့မယ်
-    pos1 = pos3 - e.clientX;
-    pos2 = pos4 - e.clientY;
-    pos3 = e.clientX;
-    pos4 = e.clientY;
+  let dragState = null;
 
-    // CSS က transform: translate(-50%, -50%) သုံးထားတဲ့အတွက် top နဲ့ left ကို ပုံမှန် ရွှေ့ရုံပါပဲ
-    element.style.top = element.offsetTop - pos2 + "px";
-    element.style.left = element.offsetLeft - pos1 + "px";
-  }
+  element.onpointerdown = (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
 
-  function closeDragElement() {
-    document.onmouseup = null;
-    document.onmousemove = null;
-  }
+    const previewRect = preview.getBoundingClientRect();
+    const elementRect = element.getBoundingClientRect();
+    const previewLeft = previewRect.left + preview.clientLeft;
+    const previewTop = previewRect.top + preview.clientTop;
+    element.style.position = "absolute";
+    element.style.right = "auto";
+    element.style.bottom = "auto";
+    element.style.transform = "none";
+    element.style.left = `${elementRect.left - previewLeft}px`;
+    element.style.top = `${elementRect.top - previewTop}px`;
+    clampElementToPreview(element);
+
+    const clampedRect = element.getBoundingClientRect();
+    dragState = {
+      pointerId: event.pointerId,
+      offsetX: event.clientX - clampedRect.left,
+      offsetY: event.clientY - clampedRect.top,
+    };
+
+    if (element.setPointerCapture) {
+      try {
+        element.setPointerCapture(event.pointerId);
+      } catch (_) {}
+    }
+  };
+
+  element.onpointermove = (event) => {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    event.preventDefault();
+
+    const previewRect = preview.getBoundingClientRect();
+    const elementRect = element.getBoundingClientRect();
+    const previewLeft = previewRect.left + preview.clientLeft;
+    const previewTop = previewRect.top + preview.clientTop;
+    const maxX = Math.max(0, preview.clientWidth - elementRect.width);
+    const maxY = Math.max(0, preview.clientHeight - elementRect.height);
+    const x = Math.min(
+      Math.max(event.clientX - previewLeft - dragState.offsetX, 0),
+      maxX,
+    );
+    const y = Math.min(
+      Math.max(event.clientY - previewTop - dragState.offsetY, 0),
+      maxY,
+    );
+
+    element.style.left = `${x}px`;
+    element.style.top = `${y}px`;
+  };
+
+  const finishDrag = (event) => {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    const pointerId = dragState.pointerId;
+    dragState = null;
+    if (element.hasPointerCapture && element.hasPointerCapture(pointerId)) {
+      element.releasePointerCapture(pointerId);
+    }
+  };
+
+  element.onpointerup = finishDrag;
+  element.onpointercancel = finishDrag;
 }
 
 // Outline Width အလုပ်လုပ်ပုံ (အရမ်းကြီးသွားရင် စာသားနေရာလွတ် မယူအောင် ထိန်းထားတယ်)
@@ -1013,97 +1115,155 @@ function showCommentaryIdeas() {
 }
 
 // Voice List ကို စတင် သတ်မှတ်မယ်
+// Voice List ကို စတင် သတ်မှတ်မယ်
+// GitHub main API endpoint ကို ထိန်းသိမ်းထားပြီး export success သာ usage တိုးစေမည်။
+const API_URL = "https://redcatpro-backend.onrender.com/generate";
+
 document.addEventListener("DOMContentLoaded", () => {
   updateVoiceList("my"); // Default မြန်မာ
 });
-document.addEventListener("DOMContentLoaded", function() {
-    
-    // UI တွေအတွက် ရှိပြီးသား Code တွေ (Theme, Nav, Drag, etc.) ...
-    const themeToggle = document.getElementById('themeToggle');
-    if(themeToggle && !themeToggle.checked) document.body.classList.add('dark-mode');
-    
-    // ... (အပေါ်က UI Logic တွေ အကုန်ထားပါ) ...
 
-});
+function refreshPlanUsageUI() {
+  const planUsage = window.RedCatPlanUsage;
+  if (!planUsage) return;
 
-// ================== ဗီဒီယိုထုတ်တဲ့ Logic အသစ် ==================
+  const summary = planUsage.getUsageSummary();
+  const planBadge = document.getElementById("current-plan-badge");
+  const totalCount = document.getElementById("usage-total-count");
+  const dailyCount = document.getElementById("usage-daily-count");
+  const weeklyCount = document.getElementById("usage-weekly-count");
 
-// ခင်ဗျား Render ဒါမှမဟုတ် VPS ပေါ် တင်ထားတဲ့ Python API ရဲ့ Link ကို ဒီမှာ ထည့်ပါ
-// ဥပမာ - const API_URL = "https://redcat-backend.onrender.com/generate";
-const API_URL = "https://redcatpro-backend.onrender.com/generate"; 
-
-async function generateVideoProcess(type) {
-    // type က 'dashboard' သို့မဟုတ် 'auto' ဖြစ်မယ်
-    
-    // ၁။ ဖိုင်တွေ ရှိမရှိ စစ်မယ်
-    const audioInput = document.getElementById(`file-${type === 'dashboard' ? 'dash' : 'auto'}-audio`);
-    const visualInput = document.getElementById(`file-${type === 'dashboard' ? 'dash' : 'auto'}-visual`);
-    
-    if (!audioInput.files[0] || !visualInput.files[0]) {
-        alert("အသံဖိုင်နဲ့ ပုံ/GIF နှစ်မျိုးလုံး တင်ပေးပါ!");
-        return;
-    }
-
-    // ၂။ Ratio ကို ယူမယ်
-    const ratioGroup = document.querySelector(`#${type}-video .ratio-group`);
-    let ratio = "16-9";
-    if (ratioGroup) {
-        const activeBtn = ratioGroup.querySelector('.btn-option.active');
-        if (activeBtn) ratio = activeBtn.getAttribute('data-ratio');
-    }
-
-    // ၃။ Loading ပြမယ် (Preview နေရာမှာ)
-    const previewId = type === 'dashboard' ? 'preview-dashboard' : 'preview-autostudio';
-    const previewBox = document.getElementById(previewId);
-    previewBox.innerHTML = `<div style="color:white; text-align:center;">
-        <i class="fa-solid fa-spinner fa-spin" style="font-size:3rem; margin-bottom:10px;"></i>
-        <p>Rendering Video... ခဏစောင့်ပါ (၁-၃ မိနစ်ခန့် ကြာနိုင်ပါတယ်)</p>
-    </div>`;
-
-    // ၄။ FormData ဆောက်ပြီး API ဆီ ပို့မယ်
-    const formData = new FormData();
-    formData.append("audio", audioInput.files[0]);
-    formData.append("visual", visualInput.files[0]);
-    formData.append("ratio", ratio);
-
-    // BGM ပါရင် ထည့်မယ်
-    const bgmInput = document.getElementById(`file-${type === 'dashboard' ? 'dash' : 'auto'}-bgm`);
-    if (bgmInput && bgmInput.files[0]) {
-        formData.append("bgm", bgmInput.files[0]);
-    }
-
-    try {
-        const response = await fetch(API_URL, {
-            method: "POST",
-            body: formData
-        });
-
-        if (!response.ok) throw new Error("Server Error");
-
-        // ဗီဒီယိုဖိုင်ကို Blob အနေနဲ့ ယူမယ်
-        const blob = await response.blob();
-        const videoUrl = URL.createObjectURL(blob);
-
-        // Preview ထဲမှာ ပြမယ်
-        previewBox.innerHTML = `
-            <video src="${videoUrl}" controls autoplay style="width:100%; height:100%; object-fit:contain;"></video>
-            <a href="${videoUrl}" download="motivation_video.mp4" class="btn-generate" style="position:absolute; bottom:10px; right:10px; width:auto; z-index:20;">
-                <i class="fa-solid fa-download"></i> Download
-            </a>
-        `;
-        
-        // Delete ခလုတ်ကို ပြန်ဖျောက်မယ် (သို့) ပြင်မယ်
-        const deleteBtn = document.getElementById(`delete-${type === 'dashboard' ? 'dash' : 'auto'}-visual`);
-        if(deleteBtn) deleteBtn.style.display = 'none';
-
-    } catch (error) {
-        console.error(error);
-        previewBox.innerHTML = `<span class="preview-text" style="color:#FF4B4B;">Error တက်သွားပါတယ်။ ခဏနေမှ ပြန်စမ်းပါ။</span>`;
-        alert("ဗီဒီယိုထုတ်လို့ မရပါဘူး။ Backend Server အလုပ်လုပ်နေမလား စစ်ဆေးပါ။");
-    }
+  if (planBadge) planBadge.textContent = `${summary.plan.name} Plan`;
+  if (totalCount) totalCount.textContent = `${summary.usage.totalCount} Videos`;
+  if (dailyCount) {
+    const limit = summary.plan.limits.dailyExports;
+    dailyCount.textContent = `${summary.usage.dailyCount} / ${limit ?? "Unlimited"}`;
+  }
+  if (weeklyCount) {
+    const limit = summary.plan.limits.weeklyExports;
+    weeklyCount.textContent = `${summary.usage.weeklyCount} / ${limit ?? "Unlimited"}`;
+  }
 }
 
-// Generate ခလုတ်တွေမှာ ဒီ Function ကို ခေါ်ပေးရမယ်
-// HTML ထဲက Generate ခလုတ်တွေကို အောက်ပါအတိုင်း ပြင်ပါ
-// Dashboard: <button class="btn-generate" onclick="generateVideoProcess('dashboard')">...
-// Auto: <button class="btn-generate" onclick="generateVideoProcess('auto')">...
+const generatedVideoUrls = Object.create(null);
+
+function showRenderStatus(previewBox) {
+  const status = document.createElement("div");
+  status.className = "render-status";
+  status.setAttribute("role", "status");
+  status.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><p>Rendering video… Please wait.</p>';
+  status.style.cssText = "position:absolute; inset:0; z-index:15; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; color:white; background:rgba(0,0,0,.58); text-align:center; pointer-events:none;";
+  previewBox.appendChild(status);
+  return status;
+}
+
+function showGeneratedVideo(studio, blob) {
+  const sectionId = studio === "auto" ? "auto-studio" : "dashboard";
+  const previewId = studio === "auto" ? "preview-autostudio" : "preview-dashboard";
+  const deleteButtonId = studio === "auto" ? "delete-auto-visual" : "delete-dash-visual";
+  const previewBox = document.getElementById(previewId);
+  if (!previewBox) return;
+
+  previewBox.querySelectorAll("video, img:not(.overlay-element), .generated-video-download").forEach((element) => element.remove());
+  const oldUrl = generatedVideoUrls[studio];
+  if (oldUrl) URL.revokeObjectURL(oldUrl);
+
+  const videoUrl = URL.createObjectURL(blob);
+  generatedVideoUrls[studio] = videoUrl;
+  const video = document.createElement("video");
+  video.id = `generated-video-${studio}`;
+  video.className = "generated-output-video";
+  video.src = videoUrl;
+  video.controls = true;
+  video.autoplay = true;
+  video.playsInline = true;
+  video.style.cssText = "position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:contain; background:#000;";
+  previewBox.prepend(video);
+
+  const placeholder = previewBox.querySelector(".preview-text");
+  if (placeholder) placeholder.style.display = "none";
+
+  const download = document.createElement("a");
+  download.className = "btn-generate generated-video-download";
+  download.href = videoUrl;
+  download.download = "motivation_video.mp4";
+  download.innerHTML = '<i class="fa-solid fa-download" aria-hidden="true"></i> Download';
+  download.style.cssText = "position:absolute; bottom:10px; right:10px; z-index:20; width:auto;";
+  previewBox.appendChild(download);
+
+  const deleteButton = document.getElementById(deleteButtonId);
+  if (deleteButton) deleteButton.style.display = "none";
+}
+
+async function generateVideoProcess(studio) {
+  if (studio !== "dashboard" && studio !== "auto") return;
+
+  const sectionId = studio === "auto" ? "auto-studio" : "dashboard";
+  const button = document.querySelector(
+    `#${sectionId} button[onclick="generateVideoProcess('${studio}')"]`,
+  );
+  if (!button) return;
+
+  const originalMarkup = button.innerHTML;
+  button.disabled = true;
+  button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Rendering…';
+
+  try {
+    const result = await window.RedCatPlanUsage.runIfAllowed(async () => {
+      const prefix = studio === "dashboard" ? "dash" : "auto";
+      const audioInput = document.getElementById(`file-${prefix}-audio`);
+      const visualInput = document.getElementById(`file-${prefix}-visual`);
+      const audioFile = audioInput && audioInput.files && audioInput.files[0];
+      const visualFile = visualInput && visualInput.files && visualInput.files[0];
+      if (!audioFile || !visualFile) {
+        return { success: false, code: "missing-inputs" };
+      }
+
+      const previewId = studio === "dashboard" ? "preview-dashboard" : "preview-autostudio";
+      const previewBox = document.getElementById(previewId);
+      const status = previewBox ? showRenderStatus(previewBox) : null;
+      const formData = new FormData();
+      formData.append("audio", audioFile);
+      formData.append("visual", visualFile);
+
+      const ratioGroup = document.querySelector(`#${sectionId} .ratio-group`);
+      const activeRatio = ratioGroup && ratioGroup.querySelector(".btn-option.active");
+      formData.append("ratio", activeRatio ? activeRatio.getAttribute("data-ratio") : "16-9");
+
+      const bgmInput = document.getElementById(`file-${prefix}-bgm`);
+      if (bgmInput && bgmInput.files && bgmInput.files[0]) {
+        formData.append("bgm", bgmInput.files[0]);
+      }
+
+      try {
+        const response = await fetch(API_URL, { method: "POST", body: formData });
+        if (!response.ok) return { success: false, code: "backend-error" };
+        const blob = await response.blob();
+        if (!blob || blob.size === 0) return { success: false, code: "empty-export" };
+        return { success: true, blob };
+      } catch (error) {
+        return { success: false, code: "generation-failed", error };
+      } finally {
+        if (status) status.remove();
+      }
+    });
+
+    if (result.success) {
+      showGeneratedVideo(studio, result.result.blob);
+      refreshPlanUsageUI();
+    } else if (result.code === "plan-limit-reached") {
+      const period = result.allowance.reason === "weekly-limit" ? "weekly" : "daily";
+      window.alert(`The ${result.allowance.planKey} plan's ${period} export limit has been reached.`);
+    } else if (result.code === "missing-inputs") {
+      window.alert("Please upload both an audio file and an image/video before exporting.");
+    } else {
+      window.alert("Video export failed. Please check the backend service and try again. No usage was recorded.");
+    }
+  } finally {
+    button.disabled = false;
+    button.innerHTML = originalMarkup;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", refreshPlanUsageUI);
+window.addEventListener("redcat:session-updated", refreshPlanUsageUI);
