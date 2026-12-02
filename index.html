@@ -1,0 +1,1574 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Red Cat Studio</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Sidebar (Left) -->
+    <aside class="sidebar">
+      <div class="logo-area">
+        <i class="fa-solid fa-cat"></i> Red Cat Studio
+      </div>
+
+      <ul class="nav-menu">
+        <li class="active" data-target="dashboard">
+          <i class="fa-solid fa-house"></i> Dashboard
+        </li>
+        <li data-target="auto-studio">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-studio
+        </li>
+        <li data-target="commentary-studio">
+          <i class="fa-solid fa-comments"></i> Commentary Studio
+        </li>
+        <li data-target="buy-credits">
+          <i class="fa-solid fa-coins"></i> Buy credits
+        </li>
+        <li data-target="history">
+          <i class="fa-solid fa-clock-rotate-left"></i> History
+        </li>
+        <li data-target="api-keys"><i class="fa-solid fa-key"></i> API keys</li>
+        <li data-target="support">
+          <i class="fa-solid fa-headset"></i> Support
+        </li>
+        <li data-target="profile"><i class="fa-solid fa-user"></i> Profile</li>
+      </ul>
+
+      <div class="sidebar-bottom">
+        <div class="setting-item">
+          <span>Language</span>
+          <select id="voice-lang-select" onchange="updateVoiceList(this.value)">
+            <option value="my">မြန်မာ</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <span>Theme</span>
+          <label class="switch">
+            <input type="checkbox" id="themeToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="top-header">
+        <div class="header-left"></div>
+        <div class="header-right">
+          <button class="btn-login" id="btn-login">
+            Create Account / Login
+          </button>
+          <div class="user-credits" id="user-credits" style="display: none">
+            <span class="credit-badge"
+              ><i class="fa-solid fa-coins"></i> 150 Credits</span
+            >
+            <button class="btn-upgrade">Upgrade to Pro</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= PAGE: DASHBOARD ================= -->
+      <section id="dashboard" class="page-section active">
+        <div class="dashboard-grid">
+          <div class="left-column">
+            <div class="card">
+              <div class="card-title">
+                <i class="fa-solid fa-tv"></i> Video Preview
+              </div>
+              <div class="preview-container">
+                <div class="video-preview ratio-16-9" id="preview-dashboard">
+                  <span class="preview-text"
+                    >Video preview will appear here</span
+                  >
+                  <button
+                    class="btn-delete-visual"
+                    id="delete-dash-visual"
+                    style="display: none"
+                    onclick="removeVisual('dashboard')"
+                  >
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+
+                  <div
+                    id="caption-wrapper-dash"
+                    class="caption-wrapper"
+                    style="display: none"
+                  >
+                    <div id="caption-text-dash" class="caption-text">
+                      မြန်မာစာတန်းထိုး နမူနာစာသား
+                    </div>
+                  </div>
+
+                  <img
+                    id="overlay-logo-dash"
+                    class="overlay-element"
+                    style="
+                      display: none;
+                      position: absolute;
+                      top: 10px;
+                      right: 10px;
+                      z-index: 5;
+                    "
+                  />
+                  <div
+                    id="overlay-wm-dash"
+                    class="overlay-wm"
+                    style="
+                      display: none;
+                      position: absolute;
+                      bottom: 10px;
+                      left: 10px;
+                      z-index: 5;
+                      color: white;
+                      font-weight: bold;
+                      font-size: 20px;
+                      text-shadow: 1px 1px 2px black;
+                    "
+                  >
+                    @RedCat
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Media Uploads
+              </div>
+              <div class="upload-row">
+                <div
+                  class="upload-box"
+                  onclick="document.getElementById('file-dash-audio').click()"
+                >
+                  <i class="fa-solid fa-music"></i>
+                  <p>Upload Audio<br /><small>(MP3, WAV)</small></p>
+                  <input
+                    type="file"
+                    id="file-dash-audio"
+                    accept="audio/*"
+                    style="display: none"
+                    onchange="
+                      loadAudio(this, 'dash-audio-player-box', 'dash-audio')
+                    "
+                  />
+                </div>
+                <div
+                  class="upload-box"
+                  onclick="document.getElementById('file-dash-visual').click()"
+                >
+                  <i class="fa-regular fa-images"></i>
+                  <p>
+                    Upload Images/GIFs<br /><small
+                      >(Preview will show here)</small
+                    >
+                  </p>
+                  <input
+                    type="file"
+                    id="file-dash-visual"
+                    accept="image/*,video/*"
+                    style="display: none"
+                    onchange="
+                      previewMedia(
+                        this,
+                        'preview-dashboard',
+                        'delete-dash-visual',
+                      )
+                    "
+                  />
+                </div>
+              </div>
+
+              <div
+                id="dash-audio-player-box"
+                class="custom-audio-player"
+                style="display: none"
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 5px;
+                  "
+                >
+                  <span style="font-size: 0.85rem; font-weight: 600"
+                    ><i
+                      class="fa-solid fa-music"
+                      style="color: var(--primary-color)"
+                    ></i>
+                    Main Audio</span
+                  >
+                  <button
+                    class="btn-icon-delete"
+                    onclick="
+                      removeAudio('dash-audio-player-box', 'file-dash-audio')
+                    "
+                  >
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+                <audio
+                  id="dash-audio"
+                  controls
+                  style="width: 100%; height: 40px"
+                ></audio>
+              </div>
+
+              <div style="margin-top: 15px">
+                <div
+                  class="upload-box"
+                  style="padding: 10px"
+                  onclick="document.getElementById('file-dash-bgm').click()"
+                >
+                  <i class="fa-solid fa-guitar"></i>
+                  <p>Upload Background Music<br /><small>(Optional)</small></p>
+                  <input
+                    type="file"
+                    id="file-dash-bgm"
+                    accept="audio/*"
+                    style="display: none"
+                    onchange="
+                      loadAudio(this, 'dash-bgm-player-box', 'dash-bgm')
+                    "
+                  />
+                </div>
+              </div>
+              <div
+                id="dash-bgm-player-box"
+                class="custom-audio-player"
+                style="display: none; margin-top: 10px"
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 5px;
+                  "
+                >
+                  <span style="font-size: 0.85rem; font-weight: 600"
+                    ><i class="fa-solid fa-guitar" style="color: #4f75ff"></i>
+                    Background Music</span
+                  >
+                  <button
+                    class="btn-icon-delete"
+                    onclick="
+                      removeAudio('dash-bgm-player-box', 'file-dash-bgm')
+                    "
+                  >
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+                <audio
+                  id="dash-bgm"
+                  controls
+                  style="width: 100%; height: 40px"
+                ></audio>
+              </div>
+            </div>
+          </div>
+
+          <div class="right-column">
+            <div class="card">
+              <div class="tabs-nav right-align-tabs">
+                <button class="tab-btn active" data-tab="dash-video">
+                  Video
+                </button>
+                <button class="tab-btn" data-tab="dash-captions">
+                  Captions
+                </button>
+                <button class="tab-btn" data-tab="dash-extra">Logo</button>
+              </div>
+
+              <div class="tabs-content">
+                <div id="dash-video" class="tab-pane active">
+                  <span class="section-label">Video Ratio</span>
+                  <div
+                    class="btn-group ratio-group"
+                    data-target-preview="preview-dashboard"
+                  >
+                    <div class="btn-option active" data-ratio="16-9">16:9</div>
+                    <div class="btn-option" data-ratio="9-16">9:16</div>
+                    <div class="btn-option" data-ratio="1-1">1:1</div>
+                  </div>
+                </div>
+
+                <div id="dash-captions" class="tab-pane">
+                  <div class="toggle-feature" style="margin-bottom: 15px">
+                    <span
+                      ><i class="fa-solid fa-closed-captioning"></i> Enable
+                      Captions</span
+                    >
+                    <label class="switch"
+                      ><input
+                        type="checkbox"
+                        id="toggle-dash-caption"
+                        onchange="toggleCaption('dash', this.checked)" /><span
+                        class="slider"
+                      ></span
+                    ></label>
+                  </div>
+                  <div id="dash-caption-settings" style="display: none">
+                    <div class="caption-preview-box" id="cap-preview-dash">
+                      မြန်မာစာတန်းထိုး နမူနာစာသား
+                    </div>
+                    <span class="section-label">Font Size</span>
+                    <div class="slider-group">
+                      <input
+                        type="range"
+                        min="12"
+                        max="40"
+                        value="18"
+                        oninput="
+                          updateCaptionStyle('dash', 'size', this.value + 'px')
+                        "
+                      /><span id="cap-size-val-dash">18px</span>
+                    </div>
+                    <span class="section-label">Text Color</span>
+                    <div class="color-picker">
+                      <div
+                        class="color-dot active"
+                        style="background: #ffd700"
+                        onclick="
+                          updateCaptionStyle('dash', 'color', '#FFD700', this)
+                        "
+                      ></div>
+                      <input
+                        type="color"
+                        id="cap-color-wheel-dash"
+                        value="#FFD700"
+                        class="color-wheel-input"
+                        onchange="
+                          updateCaptionStyle('dash', 'color', this.value)
+                        "
+                      />
+                    </div>
+                    <span class="section-label">Outline Color</span>
+                    <div class="color-picker">
+                      <div
+                        class="color-dot active"
+                        style="background: #000000"
+                        onclick="
+                          updateCaptionStyle('dash', 'outline', '#000000', this)
+                        "
+                      ></div>
+                      <input
+                        type="color"
+                        id="cap-outline-wheel-dash"
+                        value="#000000"
+                        class="color-wheel-input"
+                        onchange="
+                          updateCaptionStyle('dash', 'outline', this.value)
+                        "
+                      />
+                    </div>
+                    <span class="section-label">Outline Width</span>
+                    <div class="slider-group">
+                      <input
+                        type="range"
+                        min="0"
+                        max="8"
+                        value="2"
+                        oninput="
+                          updateCaptionStyle(
+                            'dash',
+                            'outlineWidth',
+                            this.value + 'px',
+                          )
+                        "
+                      /><span id="cap-outline-val-dash">2px</span>
+                    </div>
+
+                    <div class="toggle-feature" style="margin-top: 15px">
+                      <span>Background Box</span>
+                      <label class="switch"
+                        ><input
+                          type="checkbox"
+                          id="toggle-bg-dash"
+                          onchange="toggleBgBox('dash', this.checked)" /><span
+                          class="slider"
+                        ></span
+                      ></label>
+                    </div>
+                    <div
+                      id="dash-bg-settings"
+                      style="
+                        display: none;
+                        margin-top: 10px;
+                        padding: 10px;
+                        background: var(--input-bg);
+                        border-radius: 8px;
+                      "
+                    >
+                      <span class="section-label">Box Color</span>
+                      <div class="color-picker">
+                        <div
+                          class="color-dot active"
+                          style="background: #000000"
+                          onclick="
+                            updateCaptionStyle(
+                              'dash',
+                              'bgColor',
+                              'rgba(0,0,0,0.7)',
+                              this,
+                            )
+                          "
+                        ></div>
+                        <input
+                          type="color"
+                          class="color-wheel-input"
+                          onchange="
+                            updateCaptionStyle('dash', 'bgColor', this.value)
+                          "
+                        />
+                      </div>
+                      <span class="section-label">Round Corner</span>
+                      <div class="slider-group">
+                        <input
+                          type="range"
+                          min="0"
+                          max="30"
+                          value="5"
+                          oninput="
+                            updateCaptionStyle(
+                              'dash',
+                              'bgRadius',
+                              this.value + 'px',
+                            )
+                          "
+                        /><span id="cap-radius-val-dash">5px</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="dash-extra" class="tab-pane">
+                  <span class="section-label">Upload Logo</span>
+                  <div
+                    class="upload-box"
+                    id="dash-logo-upload-box"
+                    style="padding: 10px; position: relative"
+                    onclick="document.getElementById('file-dash-logo').click()"
+                  >
+                    <i class="fa-solid fa-image" id="dash-logo-icon"></i>
+                    <p id="dash-logo-text">Upload Logo</p>
+                    <img
+                      id="dash-logo-preview"
+                      style="
+                        display: none;
+                        width: 100%;
+                        height: 60px;
+                        object-fit: contain;
+                      "
+                    />
+                    <input
+                      type="file"
+                      id="file-dash-logo"
+                      accept="image/*"
+                      style="display: none"
+                      onchange="loadOverlay(this, 'dash', 'logo')"
+                    />
+                  </div>
+                  <div
+                    id="dash-logo-settings"
+                    style="display: none; margin-top: 15px"
+                  >
+                    <span class="section-label">Logo Size</span>
+                    <div class="slider-group">
+                      <input
+                        type="range"
+                        min="20"
+                        max="150"
+                        value="50"
+                        oninput="
+                          updateOverlayStyle(
+                            'dash',
+                            'logo',
+                            'width',
+                            this.value + 'px',
+                          )
+                        "
+                      /><span>px</span>
+                    </div>
+                    <span class="section-label">Opacity</span>
+                    <div class="slider-group">
+                      <input
+                        type="range"
+                        min="0.1"
+                        max="1"
+                        step="0.1"
+                        value="1"
+                        oninput="
+                          updateOverlayStyle(
+                            'dash',
+                            'logo',
+                            'opacity',
+                            this.value,
+                          )
+                        "
+                      /><span>%</span>
+                    </div>
+                    <button
+                      class="btn-outline"
+                      onclick="removeOverlay('dash', 'logo')"
+                      style="margin-top: 10px"
+                    >
+                      <i class="fa-solid fa-trash"></i> Remove Logo
+                    </button>
+                  </div>
+                  <hr
+                    style="
+                      margin: 20px 0;
+                      border: 0;
+                      border-top: 1px solid var(--border-color);
+                    "
+                  />
+                  <span class="section-label">Watermark (Text)</span>
+                  <input
+                    type="text"
+                    class="input-field"
+                    id="dash-wm-text"
+                    placeholder="Enter text..."
+                    value=""
+                    oninput="updateWatermark('dash', this.value)"
+                  />
+                  <div style="margin-top: 15px">
+                    <span class="section-label">Watermark Size</span>
+                    <div class="slider-group">
+                      <input
+                        type="range"
+                        min="10"
+                        max="60"
+                        value="20"
+                        oninput="
+                          updateOverlayStyle(
+                            'dash',
+                            'watermark',
+                            'fontSize',
+                            this.value + 'px',
+                          )
+                        "
+                      /><span>px</span>
+                    </div>
+                    <span class="section-label">Opacity</span>
+                    <div class="slider-group">
+                      <input
+                        type="range"
+                        min="0.1"
+                        max="1"
+                        step="0.1"
+                        value="0.5"
+                        oninput="
+                          updateOverlayStyle(
+                            'dash',
+                            'watermark',
+                            'opacity',
+                            this.value,
+                          )
+                        "
+                      /><span>%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button class="btn-generate">
+              <i class="fa-solid fa-rocket"></i> Generate & Export
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE: AUTO-STUDIO ================= -->
+      <section id="auto-studio" class="page-section">
+        <div class="dashboard-grid">
+          <div class="left-column">
+            <div class="card">
+              <div class="card-title">
+                <i class="fa-solid fa-tv"></i> Video Preview
+              </div>
+              <div class="preview-container">
+                <div class="video-preview ratio-16-9" id="preview-autostudio">
+                  <span class="preview-text"
+                    >Video preview will appear here</span
+                  >
+                  <button
+                    class="btn-delete-visual"
+                    id="delete-auto-visual"
+                    style="display: none"
+                    onclick="removeVisual('auto')"
+                  >
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                  <div
+                    id="caption-wrapper-auto"
+                    class="caption-wrapper"
+                    style="display: none"
+                  >
+                    <div id="caption-text-auto" class="caption-text">
+                      မြန်မာစာတန်းထိုး နမူနာစာသား
+                    </div>
+                  </div>
+                  <img
+                    id="overlay-logo-auto"
+                    class="overlay-element"
+                    style="
+                      display: none;
+                      position: absolute;
+                      top: 10px;
+                      right: 10px;
+                      z-index: 5;
+                    "
+                  />
+                  <div
+                    id="overlay-wm-auto"
+                    class="overlay-wm"
+                    style="
+                      display: none;
+                      position: absolute;
+                      bottom: 10px;
+                      left: 10px;
+                      z-index: 5;
+                      color: white;
+                      font-weight: bold;
+                      font-size: 20px;
+                      text-shadow: 1px 1px 2px black;
+                    "
+                  >
+                    @RedCat
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Media Uploads
+              </div>
+              <div class="upload-row">
+                <div
+                  class="upload-box"
+                  onclick="document.getElementById('file-auto-audio').click()"
+                >
+                  <i class="fa-solid fa-music"></i>
+                  <p>Upload Audio</p>
+                  <input
+                    type="file"
+                    id="file-auto-audio"
+                    accept="audio/*"
+                    style="display: none"
+                    onchange="
+                      loadAudio(this, 'auto-audio-player-box', 'auto-audio')
+                    "
+                  />
+                </div>
+                <div
+                  class="upload-box"
+                  onclick="document.getElementById('file-auto-visual').click()"
+                >
+                  <i class="fa-regular fa-images"></i>
+                  <p>Upload Images/GIFs</p>
+                  <input
+                    type="file"
+                    id="file-auto-visual"
+                    accept="image/*,video/*"
+                    style="display: none"
+                    onchange="
+                      previewMedia(
+                        this,
+                        'preview-autostudio',
+                        'delete-auto-visual',
+                      )
+                    "
+                  />
+                </div>
+              </div>
+              <div
+                id="auto-audio-player-box"
+                class="custom-audio-player"
+                style="display: none"
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 5px;
+                  "
+                >
+                  <span style="font-size: 0.85rem; font-weight: 600"
+                    ><i
+                      class="fa-solid fa-music"
+                      style="color: var(--primary-color)"
+                    ></i>
+                    Main Audio</span
+                  >
+                  <button
+                    class="btn-icon-delete"
+                    onclick="
+                      removeAudio('auto-audio-player-box', 'file-auto-audio')
+                    "
+                  >
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+                <audio
+                  id="auto-audio"
+                  controls
+                  style="width: 100%; height: 40px"
+                ></audio>
+              </div>
+              <div style="margin-top: 15px">
+                <div
+                  class="upload-box"
+                  style="padding: 10px"
+                  onclick="document.getElementById('file-auto-bgm').click()"
+                >
+                  <i class="fa-solid fa-guitar"></i>
+                  <p>Upload Background Music</p>
+                  <input
+                    type="file"
+                    id="file-auto-bgm"
+                    accept="audio/*"
+                    style="display: none"
+                    onchange="
+                      loadAudio(this, 'auto-bgm-player-box', 'auto-bgm')
+                    "
+                  />
+                </div>
+              </div>
+              <div
+                id="auto-bgm-player-box"
+                class="custom-audio-player"
+                style="display: none; margin-top: 10px"
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 5px;
+                  "
+                >
+                  <span style="font-size: 0.85rem; font-weight: 600"
+                    ><i class="fa-solid fa-guitar" style="color: #4f75ff"></i>
+                    Background Music</span
+                  >
+                  <button
+                    class="btn-icon-delete"
+                    onclick="
+                      removeAudio('auto-bgm-player-box', 'file-auto-bgm')
+                    "
+                  >
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+                <audio
+                  id="auto-bgm"
+                  controls
+                  style="width: 100%; height: 40px"
+                ></audio>
+              </div>
+            </div>
+          </div>
+          <div class="right-column">
+            <div class="card">
+              <div class="tabs-nav right-align-tabs">
+                <button class="tab-btn active" data-tab="auto-video">
+                  Video
+                </button>
+                <button class="tab-btn" data-tab="auto-voice">Voice</button>
+                <button class="tab-btn" data-tab="auto-captions">
+                  Captions
+                </button>
+                <button class="tab-btn" data-tab="auto-extra">Logo</button>
+              </div>
+              <div class="tabs-content">
+                <div id="auto-video" class="tab-pane active">
+                  <div class="ai-box" style="margin-bottom: 15px">
+                    <div
+                      class="card-title"
+                      style="
+                        font-size: 0.95rem;
+                        color: #4f75ff;
+                        margin-bottom: 10px;
+                      "
+                    >
+                      <i class="fa-solid fa-robot"></i> Generate Transcript
+                    </div>
+                    <input
+                      type="text"
+                      id="ai-topic"
+                      class="input-field"
+                      placeholder="ခေါင်းစဉ်..."
+                    />
+                    <button
+                      class="btn-ai"
+                      onclick="mockGenerateIdea()"
+                      style="margin-top: 10px"
+                    >
+                      <i class="fa-solid fa-bolt"></i> Generate
+                    </button>
+                    <textarea
+                      id="ai-output"
+                      class="input-field"
+                      style="margin-top: 10px; min-height: 80px"
+                      placeholder="Transcript..."
+                    ></textarea>
+                  </div>
+                  <span class="section-label">Video Ratio</span>
+                  <div
+                    class="btn-group ratio-group"
+                    data-target-preview="preview-autostudio"
+                  >
+                    <div class="btn-option active" data-ratio="16-9">16:9</div>
+                    <div class="btn-option" data-ratio="9-16">9:16</div>
+                    <div class="btn-option" data-ratio="1-1">1:1</div>
+                  </div>
+                </div>
+
+                <!-- Voice Tab -->
+                <div id="auto-voice" class="tab-pane">
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                      margin-bottom: 15px;
+                    "
+                  >
+                    <span class="section-label" style="margin-top: 0"
+                      >Choose voice</span
+                    >
+                    <select
+                      class="input-field"
+                      style="width: auto; padding: 5px 10px"
+                      id="voice-select"
+                      onchange="changeVoice(this.value)"
+                    >
+                      <option value="thiha">Thiha (Male)</option>
+                      <option value="nilar">Nilar (Female)</option>
+                    </select>
+                  </div>
+
+                  <div class="voice-card">
+                    <div class="voice-avatar" id="voice-avatar-letter">T</div>
+                    <div class="voice-info">
+                      <h4 id="voice-name">Thiha</h4>
+                      <p id="voice-desc">Male • Myanmar (Burma)</p>
+                    </div>
+                    <button class="btn-play-voice" onclick="previewVoice()">
+                      <i class="fa-solid fa-play"></i>
+                    </button>
+                  </div>
+
+                  <span class="section-label">Speed</span>
+                  <div class="slider-group">
+                    <button class="btn-sm" onclick="adjustVoice('speed', -0.1)">
+                      -
+                    </button>
+                    <input
+                      type="range"
+                      id="voice-speed-slider"
+                      min="0.5"
+                      max="2.0"
+                      step="0.1"
+                      value="1.0"
+                      oninput="updateVoiceValue('speed', this.value)"
+                    />
+                    <button class="btn-sm" onclick="adjustVoice('speed', 0.1)">
+                      +
+                    </button>
+                    <span id="voice-speed-val">1.0x</span>
+                  </div>
+
+                  <span class="section-label">Pitch</span>
+                  <div class="slider-group">
+                    <button class="btn-sm" onclick="adjustVoice('pitch', -1)">
+                      -
+                    </button>
+                    <input
+                      type="range"
+                      id="voice-pitch-slider"
+                      min="-10"
+                      max="10"
+                      step="1"
+                      value="0"
+                      oninput="updateVoiceValue('pitch', this.value)"
+                    />
+                    <button class="btn-sm" onclick="adjustVoice('pitch', 1)">
+                      +
+                    </button>
+                    <span id="voice-pitch-val">0Hz</span>
+                  </div>
+                </div>
+
+                <div id="auto-captions" class="tab-pane">
+                  <div class="toggle-feature" style="margin-bottom: 15px">
+                    <span
+                      ><i class="fa-solid fa-closed-captioning"></i> Enable
+                      Captions</span
+                    >
+                    <label class="switch"
+                      ><input
+                        type="checkbox"
+                        id="toggle-auto-caption"
+                        onchange="toggleCaption('auto', this.checked)" /><span
+                        class="slider"
+                      ></span
+                    ></label>
+                  </div>
+                  <div id="auto-caption-settings" style="display: none">
+                    <div class="caption-preview-box" id="cap-preview-auto">
+                      မြန်မာစာတန်းထိုး နမူနာစာသား
+                    </div>
+                    <span class="section-label">Font Size</span>
+                    <div class="slider-group">
+                      <input
+                        type="range"
+                        min="12"
+                        max="40"
+                        value="18"
+                        oninput="
+                          updateCaptionStyle('auto', 'size', this.value + 'px')
+                        "
+                      /><span id="cap-size-val-auto">18px</span>
+                    </div>
+                    <span class="section-label">Text Color</span>
+                    <div class="color-picker">
+                      <div
+                        class="color-dot active"
+                        style="background: #ffd700"
+                        onclick="
+                          updateCaptionStyle('auto', 'color', '#FFD700', this)
+                        "
+                      ></div>
+                      <input
+                        type="color"
+                        id="cap-color-wheel-auto"
+                        value="#FFD700"
+                        class="color-wheel-input"
+                        onchange="
+                          updateCaptionStyle('auto', 'color', this.value)
+                        "
+                      />
+                    </div>
+                    <span class="section-label">Outline Width</span>
+                    <div class="slider-group">
+                      <input
+                        type="range"
+                        min="0"
+                        max="8"
+                        value="2"
+                        oninput="
+                          updateCaptionStyle(
+                            'auto',
+                            'outlineWidth',
+                            this.value + 'px',
+                          )
+                        "
+                      /><span id="cap-outline-val-auto">2px</span>
+                    </div>
+                    <div class="toggle-feature" style="margin-top: 15px">
+                      <span>Background Box</span>
+                      <label class="switch"
+                        ><input
+                          type="checkbox"
+                          id="toggle-bg-auto"
+                          onchange="toggleBgBox('auto', this.checked)" /><span
+                          class="slider"
+                        ></span
+                      ></label>
+                    </div>
+                    <div
+                      id="auto-bg-settings"
+                      style="
+                        display: none;
+                        margin-top: 10px;
+                        padding: 10px;
+                        background: var(--input-bg);
+                        border-radius: 8px;
+                      "
+                    >
+                      <span class="section-label">Box Color</span>
+                      <div class="color-picker">
+                        <div
+                          class="color-dot active"
+                          style="background: #000000"
+                          onclick="
+                            updateCaptionStyle(
+                              'auto',
+                              'bgColor',
+                              'rgba(0,0,0,0.7)',
+                              this,
+                            )
+                          "
+                        ></div>
+                        <input
+                          type="color"
+                          class="color-wheel-input"
+                          onchange="
+                            updateCaptionStyle('auto', 'bgColor', this.value)
+                          "
+                        />
+                      </div>
+                      <span class="section-label">Round Corner</span>
+                      <div class="slider-group">
+                        <input
+                          type="range"
+                          min="0"
+                          max="30"
+                          value="5"
+                          oninput="
+                            updateCaptionStyle(
+                              'auto',
+                              'bgRadius',
+                              this.value + 'px',
+                            )
+                          "
+                        /><span id="cap-radius-val-auto">5px</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div id="auto-extra" class="tab-pane">
+                  <span class="section-label">Upload Logo</span>
+                  <div
+                    class="upload-box"
+                    id="auto-logo-upload-box"
+                    style="padding: 10px; position: relative"
+                    onclick="document.getElementById('file-auto-logo').click()"
+                  >
+                    <i class="fa-solid fa-image" id="auto-logo-icon"></i>
+                    <p id="auto-logo-text">Upload Logo</p>
+                    <img
+                      id="auto-logo-preview"
+                      style="
+                        display: none;
+                        width: 100%;
+                        height: 60px;
+                        object-fit: contain;
+                      "
+                    />
+                    <input
+                      type="file"
+                      id="file-auto-logo"
+                      accept="image/*"
+                      style="display: none"
+                      onchange="loadOverlay(this, 'auto', 'logo')"
+                    />
+                  </div>
+                  <div
+                    id="auto-logo-settings"
+                    style="display: none; margin-top: 15px"
+                  >
+                    <span class="section-label">Logo Size</span>
+                    <div class="slider-group">
+                      <input
+                        type="range"
+                        min="20"
+                        max="150"
+                        value="50"
+                        oninput="
+                          updateOverlayStyle(
+                            'auto',
+                            'logo',
+                            'width',
+                            this.value + 'px',
+                          )
+                        "
+                      /><span>px</span>
+                    </div>
+                    <span class="section-label">Opacity</span>
+                    <div class="slider-group">
+                      <input
+                        type="range"
+                        min="0.1"
+                        max="1"
+                        step="0.1"
+                        value="1"
+                        oninput="
+                          updateOverlayStyle(
+                            'auto',
+                            'logo',
+                            'opacity',
+                            this.value,
+                          )
+                        "
+                      /><span>%</span>
+                    </div>
+                    <button
+                      class="btn-outline"
+                      onclick="removeOverlay('auto', 'logo')"
+                      style="margin-top: 10px"
+                    >
+                      <i class="fa-solid fa-trash"></i> Remove Logo
+                    </button>
+                  </div>
+                  <hr
+                    style="
+                      margin: 20px 0;
+                      border: 0;
+                      border-top: 1px solid var(--border-color);
+                    "
+                  />
+                  <span class="section-label">Watermark (Text)</span>
+                  <!-- ဒီလို ပြောင်းပါ -->
+                  <input
+                    type="text"
+                    class="input-field"
+                    id="auto-wm-text"
+                    placeholder="Enter text..."
+                    value=""
+                    oninput="updateWatermark('auto', this.value)"
+                  />
+                  <div style="margin-top: 15px">
+                    <span class="section-label">Watermark Size</span>
+                    <div class="slider-group">
+                      <input
+                        type="range"
+                        min="10"
+                        max="60"
+                        value="20"
+                        oninput="
+                          updateOverlayStyle(
+                            'auto',
+                            'watermark',
+                            'fontSize',
+                            this.value + 'px',
+                          )
+                        "
+                      /><span>px</span>
+                    </div>
+                    <span class="section-label">Opacity</span>
+                    <div class="slider-group">
+                      <input
+                        type="range"
+                        min="0.1"
+                        max="1"
+                        step="0.1"
+                        value="0.5"
+                        oninput="
+                          updateOverlayStyle(
+                            'auto',
+                            'watermark',
+                            'opacity',
+                            this.value,
+                          )
+                        "
+                      /><span>%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button class="btn-generate">
+              <i class="fa-solid fa-rocket"></i> Generate & Export
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE: COMMENTARY STUDIO ================= -->
+      <section id="commentary-studio" class="page-section">
+        <div class="dashboard-grid" style="grid-template-columns: 1.4fr 1fr">
+          <div class="left-column">
+            <div class="card">
+              <div class="card-title">
+                <i class="fa-solid fa-video"></i> Video Source
+              </div>
+
+              <div id="comm-upload-area">
+                <div class="upload-row">
+                  <div
+                    class="upload-box"
+                    onclick="document.getElementById('file-comm-video').click()"
+                  >
+                    <i class="fa-solid fa-file-video"></i>
+                    <p>Upload Video</p>
+                    <input
+                      type="file"
+                      id="file-comm-video"
+                      accept="video/*"
+                      style="display: none"
+                      onchange="loadCommentaryVideo(this)"
+                    />
+                  </div>
+                  <div
+                    class="upload-box"
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      justify-content: center;
+                    "
+                    onclick="document.getElementById('comm-video-url').focus()"
+                  >
+                    <i class="fa-solid fa-link"></i>
+                    <p>Or Paste Link</p>
+                  </div>
+                </div>
+                <input
+                  type="text"
+                  id="comm-video-url"
+                  class="input-field"
+                  style="margin-top: 15px"
+                  placeholder="Paste YouTube/FB link..."
+                  oninput="
+                    if (this.value.length > 5)
+                      loadCommentaryVideo(null, this.value);
+                  "
+                />
+
+                <br /><br />
+                <button
+                  class="btn-gold"
+                  onclick="showCommentaryIdeas()"
+                  style="
+                    width: 100%;
+                    padding: 15px;
+                    font-size: 1.1rem;
+                    border-radius: 8px;
+                    border: none;
+                    cursor: pointer;
+                  "
+                >
+                  <i class="fa-solid fa-lightbulb"></i> Generate Ideas
+                </button>
+              </div>
+
+              <div id="comm-preview-area" style="display: none">
+                <div
+                  class="video-preview ratio-16-9"
+                  id="preview-commentary"
+                  style="margin-bottom: 15px"
+                ></div>
+                <button class="btn-outline" onclick="resetCommentary()">
+                  <i class="fa-solid fa-arrow-left"></i> Change Video
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="right-column">
+            <div
+              class="card"
+              id="commentary-chat-area"
+              style="display: none; height: 100%; min-height: 400px"
+            >
+              <div class="card-title">
+                <i class="fa-solid fa-robot"></i> AI Idea Chat
+              </div>
+              <div
+                id="chat-messages"
+                style="
+                  background: var(--input-bg);
+                  height: 280px;
+                  border-radius: 8px;
+                  padding: 10px;
+                  overflow-y: auto;
+                  font-size: 0.9rem;
+                  margin-bottom: 10px;
+                "
+              >
+                <div
+                  style="
+                    background: #e8edff;
+                    padding: 8px;
+                    border-radius: 8px;
+                    margin-bottom: 8px;
+                    color: #000;
+                  "
+                >
+                  မင်္ဂလာပါ! ဒီဗီဒီယိုအတွက် ဘယ်လို Idea မျိုး ထုတ်ပေးရမလဲ?
+                </div>
+              </div>
+              <div style="display: flex; gap: 10px">
+                <input
+                  type="text"
+                  id="chat-input"
+                  class="input-field"
+                  placeholder="Ask AI..."
+                />
+                <button
+                  class="btn-generate"
+                  style="width: auto; padding: 0 20px"
+                  onclick="sendChatMessage()"
+                >
+                  <i class="fa-solid fa-paper-plane"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="card" id="comm-settings-area" style="display: none">
+              <div class="tabs-nav right-align-tabs">
+                <button class="tab-btn active" data-tab="comm-video-tab">
+                  Video
+                </button>
+                <button class="tab-btn" data-tab="comm-voice-tab">Voice</button>
+                <button class="tab-btn" data-tab="comm-captions-tab">
+                  Captions
+                </button>
+                <button class="tab-btn" data-tab="comm-extra-tab">Logo</button>
+              </div>
+              <div class="tabs-content">
+                <div id="comm-video-tab" class="tab-pane active">
+                  <span class="section-label">Video Ratio</span>
+                  <div
+                    class="btn-group ratio-group"
+                    data-target-preview="preview-commentary"
+                  >
+                    <div class="btn-option active" data-ratio="16-9">16:9</div>
+                    <div class="btn-option" data-ratio="9-16">9:16</div>
+                    <div class="btn-option" data-ratio="1-1">1:1</div>
+                  </div>
+                </div>
+                <div id="comm-voice-tab" class="tab-pane">
+                  <span class="section-label">Voice Type</span>
+                  <select class="input-field">
+                    <option>Thiha (Male)</option>
+                    <option>Nilar (Female)</option>
+                  </select>
+                </div>
+                <div id="comm-captions-tab" class="tab-pane">
+                  <div class="toggle-feature">
+                    <span>Enable Captions</span
+                    ><label class="switch"
+                      ><input type="checkbox" /><span class="slider"></span
+                    ></label>
+                  </div>
+                </div>
+                <div id="comm-extra-tab" class="tab-pane">
+                  <div class="toggle-feature">
+                    <span>Logo</span
+                    ><label class="switch"
+                      ><input type="checkbox" /><span class="slider"></span
+                    ></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE: BUY CREDITS ================= -->
+      <section id="buy-credits" class="page-section">
+        <div class="pricing-grid" style="margin-top: 30px">
+          <div class="pricing-card">
+            <h3>Free Plan</h3>
+            <div class="price">$0<span>/month</span></div>
+            <ul>
+              <li><i class="fa-solid fa-check"></i> 3 Videos per day</li>
+              <li><i class="fa-solid fa-check"></i> 720p Quality</li>
+            </ul>
+            <button class="btn-outline">Current Plan</button>
+          </div>
+          <div class="pricing-card pro">
+            <div class="badge">Popular</div>
+            <h3>Pro Plan</h3>
+            <div class="price">$15<span>/month</span></div>
+            <ul>
+              <li><i class="fa-solid fa-check"></i> Unlimited Videos</li>
+              <li><i class="fa-solid fa-check"></i> 4K Quality</li>
+            </ul>
+            <button class="btn-generate">Upgrade Now</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE: HISTORY ================= -->
+      <section id="history" class="page-section">
+        <div class="card" style="margin-top: 20px">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Video Name</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>2023-10-25 14:30</td>
+                <td>Motivation - Never Give Up</td>
+                <td>
+                  <span class="status success"
+                    ><i class="fa-solid fa-circle-check"></i> Success</span
+                  >
+                </td>
+                <td>
+                  <button class="btn-sm">
+                    <i class="fa-solid fa-download"></i> Download
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>2023-10-24 09:15</td>
+                <td>Success Mindset</td>
+                <td>
+                  <span class="status failed"
+                    ><i class="fa-solid fa-circle-xmark"></i> Failed</span
+                  >
+                </td>
+                <td>
+                  <button class="btn-sm">
+                    <i class="fa-solid fa-rotate-right"></i> Retry
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= PAGE: API KEYS ================= -->
+      <section id="api-keys" class="page-section">
+        <div class="card" style="margin-top: 20px">
+          <p style="margin-bottom: 20px; color: var(--text-muted)">
+            API Key ရယူရန် အောက်ပါ Link များကို နှိပ်ပါ။
+          </p>
+          <div class="api-item">
+            <div>
+              <h4>AI Ideas API (OpenAI)</h4>
+              <a
+                href="https://platform.openai.com/api-keys"
+                target="_blank"
+                class="api-link"
+                >Get Key <i class="fa-solid fa-arrow-up-right-from-square"></i
+              ></a>
+            </div>
+            <input type="password" class="input-field" placeholder="sk-..." />
+          </div>
+          <div class="api-item">
+            <div>
+              <h4>Voice API (ElevenLabs)</h4>
+              <a
+                href="https://elevenlabs.io/app/settings/api-keys"
+                target="_blank"
+                class="api-link"
+                >Get Key <i class="fa-solid fa-arrow-up-right-from-square"></i
+              ></a>
+            </div>
+            <input
+              type="password"
+              class="input-field"
+              placeholder="Enter ElevenLabs Key..."
+            />
+          </div>
+          <button class="btn-generate" style="margin-top: 20px">
+            Save API Keys
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= PAGE: SUPPORT ================= -->
+      <section id="support" class="page-section">
+        <div
+          class="card"
+          style="text-align: center; padding: 50px; margin-top: 20px"
+        >
+          <i
+            class="fa-brands fa-telegram"
+            style="font-size: 4rem; color: #0088cc; margin-bottom: 20px"
+          ></i>
+          <h3>Telegram Support</h3>
+          <p style="color: var(--text-muted); margin: 15px 0">
+            အကူအညီ လိုအပ်ပါက ကျွန်တော်တို့ရဲ့ Telegram မှာ ဆက်သွယ်နိုင်ပါတယ်။
+          </p>
+          <a
+            href="https://t.me/yourusername"
+            target="_blank"
+            class="btn-generate"
+            style="width: auto; display: inline-flex"
+            >Join Telegram Channel</a
+          >
+        </div>
+      </section>
+
+      <!-- ================= PAGE: PROFILE ================= -->
+      <section id="profile" class="page-section">
+        <div class="dashboard-grid" style="margin-top: 20px">
+          <div class="left-column">
+            <div class="card">
+              <div class="card-title">
+                <i class="fa-solid fa-user-circle"></i> Account Info
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 20px;
+                  margin-bottom: 20px;
+                "
+              >
+                <div class="avatar">RC</div>
+                <div>
+                  <h3>Red Cat User</h3>
+                  <p style="color: var(--text-muted)">user@example.com</p>
+                  <span
+                    class="badge"
+                    style="background: #ffd700; color: #000; margin-top: 5px"
+                    >Free Plan</span
+                  >
+                </div>
+              </div>
+              <button
+                class="btn-outline"
+                style="margin-bottom: 10px; width: 100%"
+              >
+                Change Profile
+              </button>
+              <button
+                class="btn-login"
+                style="width: 100%; background: #ff4b4b; color: white"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+          <div class="right-column">
+            <div class="card">
+              <div class="card-title">
+                <i class="fa-solid fa-chart-pie"></i> Usage Statistics
+              </div>
+              <div class="stat-item">
+                <span>Videos Generated:</span>
+                <strong>12 Videos</strong>
+              </div>
+              <div class="stat-item">
+                <span>Credit Balance:</span>
+                <strong style="color: #4f75ff">50 / 100 Credits</strong>
+              </div>
+              <div class="progress-bar">
+                <div class="progress" style="width: 50%"></div>
+              </div>
+              <p
+                style="
+                  color: var(--text-muted);
+                  font-size: 0.85rem;
+                  margin-top: 10px;
+                "
+              >
+                50% used this month
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
