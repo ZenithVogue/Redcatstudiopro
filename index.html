@@ -340,7 +340,7 @@
                     <div class="slider-group">
                       <input
                         type="range"
-                        min="12"
+                        min="1"
                         max="40"
                         value="18"
                         oninput="
@@ -935,7 +935,7 @@
                     <div class="slider-group">
                       <input
                         type="range"
-                        min="12"
+                        min="1"
                         max="40"
                         value="18"
                         oninput="
@@ -1350,72 +1350,156 @@
 
       <!-- ================= PAGE: BUY CREDITS ================= -->
       <section id="buy-credits" class="page-section">
-        <div class="pricing-grid" style="margin-top: 30px">
-          <div class="pricing-card">
-            <h3>Free Plan</h3>
-            <div class="price">$0<span>/month</span></div>
-            <ul>
-              <li><i class="fa-solid fa-check"></i> 3 Videos per day</li>
-              <li><i class="fa-solid fa-check"></i> 720p Quality</li>
-            </ul>
-            <button class="btn-outline">Current Plan</button>
+        <div class="credits-page">
+          <div class="credits-heading-row">
+            <div>
+              <span class="credits-eyebrow">RED CAT STUDIO</span>
+              <h2 class="credits-heading">Choose your package</h2>
+              <p class="credits-subheading">Pick the package that fits your next creation.</p>
+            </div>
+            <div class="currency-toggle" role="group" aria-label="Display currency">
+              <button class="currency-option active" type="button" data-currency="MMK" aria-pressed="true">MMK</button>
+              <button class="currency-option" type="button" data-currency="THB" aria-pressed="false">THB</button>
+            </div>
           </div>
-          <div class="pricing-card pro">
-            <div class="badge">Popular</div>
-            <h3>Pro Plan</h3>
-            <div class="price">$15<span>/month</span></div>
-            <ul>
-              <li><i class="fa-solid fa-check"></i> Unlimited Videos</li>
-              <li><i class="fa-solid fa-check"></i> 4K Quality</li>
-            </ul>
-            <button class="btn-generate">Upgrade Now</button>
+
+          <div class="credits-grid">
+            <article class="credits-card">
+              <div class="credits-card-top">
+                <span class="credits-plan-label">START HERE</span>
+                <h3>Free</h3>
+                <p>Explore Red Cat Studio</p>
+              </div>
+              <div class="credits-price"><span class="credits-amount">0</span><span class="credits-currency">Ks</span></div>
+              <ul class="credits-features">
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Access to video creation tools</li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Captions, logo, and watermark</li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Download your finished videos</li>
+              </ul>
+              <button class="credits-action secondary" type="button">Current package</button>
+            </article>
+
+            <article class="credits-card">
+              <div class="credits-card-top">
+                <span class="credits-plan-label">PACKAGE 1</span>
+                <h3>Package 1</h3>
+                <p>A simple boost for your projects</p>
+              </div>
+              <div class="credits-price"><span class="credits-amount">7,000</span><span class="credits-currency">Ks</span></div>
+              <ul class="credits-features">
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Video generation credits</li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Access to Studio tools</li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Download finished videos</li>
+              </ul>
+              <button class="credits-action secondary" type="button">Choose Package 1</button>
+            </article>
+
+            <article class="credits-card most-popular">
+              <span class="popular-badge">Most Popular</span>
+              <div class="credits-card-top">
+                <span class="credits-plan-label">PACKAGE 2</span>
+                <h3>Package 2</h3>
+                <p>Our community’s favorite</p>
+              </div>
+              <div class="credits-price"><span class="credits-amount">15,000</span><span class="credits-currency">Ks</span></div>
+              <ul class="credits-features">
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Video generation credits</li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Access to Studio tools</li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Download finished videos</li>
+              </ul>
+              <button class="credits-action primary" type="button">Choose Package 2</button>
+            </article>
+
+            <article class="credits-card">
+              <div class="credits-card-top">
+                <span class="credits-plan-label">PACKAGE 3</span>
+                <h3>Package 3</h3>
+                <p>For your biggest ideas</p>
+              </div>
+              <div class="credits-price"><span class="credits-amount">25,000</span><span class="credits-currency">Ks</span></div>
+              <ul class="credits-features">
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Video generation credits</li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Access to Studio tools</li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Download finished videos</li>
+              </ul>
+              <button class="credits-action secondary" type="button">Choose Package 3</button>
+            </article>
           </div>
         </div>
       </section>
 
       <!-- ================= PAGE: HISTORY ================= -->
       <section id="history" class="page-section">
-        <div class="card" style="margin-top: 20px">
-          <table class="history-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Video Name</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>2023-10-25 14:30</td>
-                <td>Motivation - Never Give Up</td>
-                <td>
-                  <span class="status success"
-                    ><i class="fa-solid fa-circle-check"></i> Success</span
-                  >
-                </td>
-                <td>
-                  <button class="btn-sm">
-                    <i class="fa-solid fa-download"></i> Download
-                  </button>
-                </td>
-              </tr>
-              <tr>
-                <td>2023-10-24 09:15</td>
-                <td>Success Mindset</td>
-                <td>
-                  <span class="status failed"
-                    ><i class="fa-solid fa-circle-xmark"></i> Failed</span
-                  >
-                </td>
-                <td>
-                  <button class="btn-sm">
-                    <i class="fa-solid fa-rotate-right"></i> Retry
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="history-page">
+          <div class="history-expiry-banner">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <span>Free account — each video is kept for 12 hours. Download it before it expires.</span>
+          </div>
+
+          <div class="history-toolbar">
+            <label class="history-search">
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input id="history-search-input" type="search" placeholder="Search by file name" aria-label="Search by file name" />
+            </label>
+            <label class="history-sort-label" for="history-sort">Sort</label>
+            <select class="history-sort" id="history-sort" aria-label="Sort video history">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </div>
+
+          <div class="history-filters" role="group" aria-label="Filter video history">
+            <button class="history-filter active" type="button" data-history-filter="all" aria-pressed="true">All</button>
+            <button class="history-filter" type="button" data-history-filter="ai-recap" aria-pressed="false">AI Recap</button>
+            <button class="history-filter" type="button" data-history-filter="pro" aria-pressed="false">Pro</button>
+            <button class="history-filter" type="button" data-history-filter="subtitle" aria-pressed="false">Subtitle</button>
+            <button class="history-filter" type="button" data-history-filter="manual" aria-pressed="false">Manual</button>
+            <button class="history-filter" type="button" data-history-filter="mm-my" aria-pressed="false">MM MY</button>
+            <button class="history-filter" type="button" data-history-filter="th-th" aria-pressed="false">TH TH</button>
+            <button class="history-filter" type="button" data-history-filter="gb-en" aria-pressed="false">GB EN</button>
+          </div>
+
+          <div class="history-grid" id="history-grid">
+            <article class="history-video-card" data-name="tiktok" data-category="manual" data-language="mm-my" data-created="2026-12-05T10:40:00">
+              <div class="history-thumbnail">
+                <span class="history-language">MM MY</span>
+                <i class="fa-solid fa-film" aria-hidden="true"></i>
+                <span class="history-duration">4:41</span>
+              </div>
+              <div class="history-card-content">
+                <div class="history-title-row"><h3>tiktok</h3><span class="history-type-badge">Manual</span></div>
+                <p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dec 5, 2026 · 10:40 AM</p>
+                <p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> Deletes in 10h 56m</p>
+                <button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Re-render</button>
+              </div>
+            </article>
+
+            <article class="history-video-card" data-name="daily highlights" data-category="ai-recap" data-language="gb-en" data-created="2026-12-05T09:15:00">
+              <div class="history-thumbnail"><span class="history-language">GB EN</span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">3:18</span></div>
+              <div class="history-card-content"><div class="history-title-row"><h3>Daily highlights</h3><span class="history-type-badge">AI Recap</span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dec 5, 2026 · 9:15 AM</p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> Deletes in 9h 31m</p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Re-render</button></div>
+            </article>
+
+            <article class="history-video-card" data-name="travel cut" data-category="pro" data-language="th-th" data-created="2026-12-04T18:05:00">
+              <div class="history-thumbnail"><span class="history-language">TH TH</span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">2:05</span></div>
+              <div class="history-card-content"><div class="history-title-row"><h3>Travel cut</h3><span class="history-type-badge">Pro</span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dec 4, 2026 · 6:05 PM</p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> Deletes in 6h 20m</p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Re-render</button></div>
+            </article>
+
+            <article class="history-video-card" data-name="subtitle demo" data-category="subtitle" data-language="mm-my" data-created="2026-12-04T15:30:00">
+              <div class="history-thumbnail"><span class="history-language">MM MY</span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">5:22</span></div>
+              <div class="history-card-content"><div class="history-title-row"><h3>Subtitle demo</h3><span class="history-type-badge">Subtitle</span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dec 4, 2026 · 3:30 PM</p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> Deletes in 3h 45m</p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Re-render</button></div>
+            </article>
+
+            <article class="history-video-card" data-name="product story" data-category="manual" data-language="gb-en" data-created="2026-12-03T12:10:00">
+              <div class="history-thumbnail"><span class="history-language">GB EN</span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">1:39</span></div>
+              <div class="history-card-content"><div class="history-title-row"><h3>Product story</h3><span class="history-type-badge">Manual</span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dec 3, 2026 · 12:10 PM</p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> Deletes in 1h 04m</p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Re-render</button></div>
+            </article>
+
+            <article class="history-video-card" data-name="week in review" data-category="ai-recap" data-language="th-th" data-created="2026-12-02T08:45:00">
+              <div class="history-thumbnail"><span class="history-language">TH TH</span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">2:50</span></div>
+              <div class="history-card-content"><div class="history-title-row"><h3>Week in review</h3><span class="history-type-badge">AI Recap</span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dec 2, 2026 · 8:45 AM</p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> Deletes in 56m</p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Re-render</button></div>
+            </article>
+          </div>
+          <p class="history-empty" id="history-empty" hidden>No videos match your search.</p>
         </div>
       </section>
 

@@ -656,9 +656,10 @@ function updateCaptionStyle(type, property, value, element) {
   const wrapperEl = document.getElementById(wrapperId);
 
   if (property === "size") {
-    textEl.style.fontSize = value;
+    const fontSize = Math.max(1, Number.parseFloat(value) || 1);
+    textEl.style.fontSize = `${fontSize}px`;
     textEl.style.fontWeight = "700";
-    document.getElementById(`cap-size-val-${type}`).innerText = value;
+    document.getElementById(`cap-size-val-${type}`).innerText = `${fontSize}px`;
     clampElementToPreview(wrapperEl);
   } else if (property === "color") {
     textEl.style.color = value;
@@ -1311,4 +1312,74 @@ document.addEventListener("DOMContentLoaded", () => {
       menuToggle.setAttribute("aria-label", "Open navigation menu");
     });
   });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Display-only currency selection; prices are intentionally not converted.
+  const currencyButtons = document.querySelectorAll(".currency-option");
+  currencyButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      currencyButtons.forEach((option) => {
+        const isActive = option === button;
+        option.classList.toggle("active", isActive);
+        option.setAttribute("aria-pressed", String(isActive));
+      });
+    });
+  });
+
+  const historyGrid = document.getElementById("history-grid");
+  if (!historyGrid) return;
+
+  const searchInput = document.getElementById("history-search-input");
+  const sortSelect = document.getElementById("history-sort");
+  const emptyMessage = document.getElementById("history-empty");
+  const filterButtons = Array.from(
+    document.querySelectorAll("[data-history-filter]"),
+  );
+  const historyCards = Array.from(
+    historyGrid.querySelectorAll(".history-video-card"),
+  );
+  let activeFilter = "all";
+
+  function renderHistory() {
+    const query = (searchInput?.value || "").trim().toLocaleLowerCase();
+    const direction = sortSelect?.value === "oldest" ? 1 : -1;
+    const sortedCards = [...historyCards].sort((a, b) => {
+      const aDate = Date.parse(a.dataset.created || "") || 0;
+      const bDate = Date.parse(b.dataset.created || "") || 0;
+      return (aDate - bDate) * direction;
+    });
+
+    sortedCards.forEach((card) => {
+      historyGrid.appendChild(card);
+      const title = card.querySelector("h3")?.textContent || "";
+      const searchableName = `${card.dataset.name || ""} ${title}`.toLocaleLowerCase();
+      const matchesSearch = !query || searchableName.includes(query);
+      const matchesFilter =
+        activeFilter === "all" ||
+        card.dataset.category === activeFilter ||
+        card.dataset.language === activeFilter;
+      card.hidden = !(matchesSearch && matchesFilter);
+    });
+
+    if (emptyMessage) {
+      emptyMessage.hidden = historyCards.some((card) => !card.hidden);
+    }
+  }
+
+  searchInput?.addEventListener("input", renderHistory);
+  sortSelect?.addEventListener("change", renderHistory);
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      activeFilter = button.dataset.historyFilter || "all";
+      filterButtons.forEach((option) => {
+        const isActive = option === button;
+        option.classList.toggle("active", isActive);
+        option.setAttribute("aria-pressed", String(isActive));
+      });
+      renderHistory();
+    });
+  });
+
+  renderHistory();
 });
