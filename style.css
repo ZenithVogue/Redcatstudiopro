@@ -2575,3 +2575,375 @@ html[lang="my"] body { font-family: "Noto Sans Myanmar", Inter, sans-serif; }
 .auth-language-label { margin-right: 8px; color: var(--text-color); font-size: 0.9rem; }
 .auth-language { position: absolute; top: 18px; right: 18px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--card-bg); color: var(--text-color); }
 .auth-shell { position: relative; }
+
+
+/* ========================================================================
+   Premium SaaS visual polish
+   Kept as a final override layer so the existing layout and UI behavior stay
+   intact while shared design tokens and component states remain consistent.
+   ======================================================================== */
+:root {
+  --bg-color: #f6f8fb;
+  --sidebar-bg: #ffffff;
+  --text-color: #17202b;
+  --text-muted: #667085;
+  --primary-color: #f04452;
+  --primary-hover: #d93645;
+  --card-bg: #ffffff;
+  --border-color: rgba(15, 23, 42, 0.085);
+  --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  --input-bg: #f8fafc;
+  --ai-bg: #f3f6ff;
+  --ai-border: rgba(79, 117, 255, 0.2);
+  --focus-ring: 0 0 0 3px rgba(79, 117, 255, 0.2);
+  --surface-raised: #ffffff;
+  --surface-hover: #f4f6fa;
+  --control-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+body.dark-mode {
+  --bg-color: #0b0f14;
+  --sidebar-bg: #0f141b;
+  --text-color: #edf1f7;
+  --text-muted: #98a2b3;
+  --primary-color: #ff626b;
+  --primary-hover: #ff7a81;
+  --card-bg: #121922;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --input-bg: #0e141c;
+  --ai-bg: #171f30;
+  --ai-border: rgba(106, 146, 255, 0.24);
+  --focus-ring: 0 0 0 3px rgba(106, 146, 255, 0.23);
+  --surface-raised: #18212c;
+  --surface-hover: #1a2430;
+  --control-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+* {
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Noto Sans Myanmar", sans-serif;
+}
+
+html[lang="my"] body {
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Noto Sans Myanmar", sans-serif;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.header-title,
+.card-title,
+.credits-heading,
+.history-title-row h3 {
+  color: var(--text-color);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+/* Soft, low-contrast outlines across the existing surfaces. */
+.sidebar,
+.logo-area,
+.sidebar-bottom,
+.top-header,
+.setting-item select,
+.card,
+.auth-card,
+.credits-card,
+.history-video-card,
+.voice-card,
+.toggle-feature,
+.tabs-nav,
+.upload-box,
+.media-adjustments,
+.history-search input,
+.history-sort {
+  border-color: var(--border-color);
+}
+
+.card,
+.auth-card,
+.credits-card,
+.history-video-card {
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover,
+.credits-card:hover,
+.history-video-card:hover {
+  border-color: rgba(79, 117, 255, 0.2);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.09);
+}
+
+body.dark-mode .card:hover,
+body.dark-mode .credits-card:hover,
+body.dark-mode .history-video-card:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* Crisp, consistent control typography and restrained motion. */
+button,
+.btn-login,
+.btn-upgrade,
+.btn-generate,
+.btn-outline,
+.btn-ai,
+.btn-sm,
+.btn-gold,
+.btn-play-voice,
+.btn-option,
+.tab-btn,
+.auth-submit,
+.credits-action,
+.history-filter,
+.history-rerender,
+.mobile-menu-toggle {
+  font-family: inherit;
+  font-weight: 600;
+  transition:
+    color 0.2s ease-in-out,
+    background-color 0.2s ease-in-out,
+    border-color 0.2s ease-in-out,
+    box-shadow 0.2s ease-in-out,
+    transform 0.2s ease-in-out,
+    filter 0.2s ease-in-out;
+}
+
+.btn-login,
+.btn-upgrade,
+.btn-generate,
+.btn-outline,
+.btn-ai,
+.btn-sm,
+.btn-gold,
+.btn-play-voice,
+.auth-submit,
+.credits-action,
+.history-rerender,
+.mobile-menu-toggle {
+  border-radius: 9px;
+}
+
+.btn-login:hover,
+.btn-upgrade:hover,
+.btn-generate:hover,
+.btn-outline:hover,
+.btn-ai:hover,
+.btn-sm:hover,
+.btn-gold:hover,
+.btn-play-voice:hover,
+.auth-submit:hover,
+.credits-action:hover,
+.history-rerender:hover,
+.mobile-menu-toggle:hover {
+  transform: translateY(-1px);
+}
+
+.btn-login:active,
+.btn-upgrade:active,
+.btn-generate:active,
+.btn-outline:active,
+.btn-ai:active,
+.btn-sm:active,
+.btn-gold:active,
+.btn-play-voice:active,
+.auth-submit:active,
+.credits-action:active,
+.history-rerender:active,
+.mobile-menu-toggle:active {
+  transform: translateY(1px);
+}
+
+.btn-generate,
+.btn-ai,
+.btn-upgrade,
+.auth-submit,
+.credits-action.primary {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+}
+
+.btn-generate:hover,
+.btn-ai:hover,
+.btn-upgrade:hover,
+.auth-submit:hover,
+.credits-action.primary:hover {
+  background-color: var(--primary-hover);
+  box-shadow: 0 4px 15px rgba(240, 68, 82, 0.3);
+}
+
+body.dark-mode .btn-generate:hover,
+body.dark-mode .btn-ai:hover,
+body.dark-mode .btn-upgrade:hover,
+body.dark-mode .auth-submit:hover,
+body.dark-mode .credits-action.primary:hover {
+  box-shadow: 0 4px 18px rgba(255, 98, 107, 0.26);
+}
+
+.btn-login:hover,
+.btn-outline:hover,
+.btn-sm:hover,
+.btn-option:hover,
+.history-filter:hover,
+.credits-action.secondary:hover,
+.history-rerender:hover {
+  border-color: rgba(79, 117, 255, 0.35);
+  box-shadow: var(--control-shadow);
+}
+
+.btn-outline:hover,
+.credits-action.secondary:hover,
+.history-rerender:hover {
+  background-color: var(--surface-hover);
+}
+
+.btn-option,
+.history-filter {
+  border-color: var(--border-color);
+  border-radius: 9px;
+  color: var(--text-muted);
+}
+
+.btn-option.active {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(240, 68, 82, 0.18);
+}
+
+button:disabled,
+button[disabled] {
+  cursor: not-allowed;
+  opacity: 0.62;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Form controls: subtle surface contrast and a clear keyboard/mouse focus ring. */
+.input-field,
+input:not([type="checkbox"]):not([type="range"]):not([type="color"]):not([type="file"]),
+textarea,
+select,
+.history-sort {
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.input-field:focus,
+input:not([type="checkbox"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+textarea:focus,
+select:focus,
+.history-search input:focus,
+.history-sort:focus {
+  border-color: var(--primary-color);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+input[type="range"] {
+  accent-color: var(--primary-color);
+}
+
+/* Floating-pill tabs retain the current tab-pane behavior and dimensions. */
+.tabs-nav {
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--input-bg);
+}
+
+.tab-btn {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.tab-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text-color);
+}
+
+.tab-btn.active,
+body.dark-mode .tab-btn.active {
+  border-color: var(--border-color);
+  background: var(--surface-raised);
+  color: var(--primary-color);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.1);
+}
+
+body.dark-mode .tab-btn.active {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* Softer toggle tracks with a lifted knob. */
+.switch .slider {
+  background-color: #d8dee8;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.dark-mode .switch .slider {
+  background-color: #36404d;
+}
+
+.switch .slider:before {
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.switch input:checked + .slider {
+  background-color: var(--primary-color);
+}
+
+.switch input:focus-visible + .slider {
+  box-shadow: var(--focus-ring);
+}
+
+.nav-menu li,
+.upload-box,
+.credits-card,
+.history-video-card {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.upload-box:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 4px 15px rgba(240, 68, 82, 0.08);
+}
+
+:focus-visible {
+  outline: 2px solid rgba(79, 117, 255, 0.75);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
