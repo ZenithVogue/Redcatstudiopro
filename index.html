@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Red Cat Studio</title>
+    <title data-en="Red Cat Studio" data-mm="Red Cat Studio">Red Cat Studio</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -16,9 +16,9 @@
   </head>
   <body>
     <header class="mobile-header">
-      <a class="mobile-logo" href="index.html" aria-label="Red Cat Studio home">
+      <a class="mobile-logo" href="index.html" aria-label="Red Cat Studio home" data-en="Red Cat Studio home" data-mm="Red Cat Studio ပင်မစာမျက်နှာ" data-en-aria-label="Red Cat Studio home" data-mm-aria-label="Red Cat Studio ပင်မစာမျက်နှာ">
         <i class="fa-solid fa-cat" aria-hidden="true"></i>
-        <span>Red Cat Studio</span>
+        <span><span data-en="Red Cat Studio" data-mm="Red Cat Studio">Red Cat Studio</span></span>
       </a>
       <button
         class="mobile-menu-toggle"
@@ -27,47 +27,47 @@
         aria-label="Open navigation menu"
         aria-controls="app-sidebar"
         aria-expanded="false"
-      >☰</button>
+       data-en="☰" data-mm="☰" data-en-aria-label="Open navigation menu" data-mm-aria-label="လမ်းညွှန်မီနူး ဖွင့်ရန်">☰</button>
     </header>
     <!-- Sidebar (Left) -->
     <aside class="sidebar" id="app-sidebar">
       <div class="logo-area">
-        <i class="fa-solid fa-cat"></i> Red Cat Studio
+        <i class="fa-solid fa-cat"></i> <span data-en="Red Cat Studio" data-mm="Red Cat Studio">Red Cat Studio</span>
       </div>
 
       <ul class="nav-menu">
         <li class="active" data-target="dashboard">
-          <i class="fa-solid fa-house"></i> Dashboard
+          <i class="fa-solid fa-house"></i> <span data-en="Dashboard" data-mm="ဒက်ရှ်ဘုတ်">Dashboard</span>
         </li>
         <li data-target="auto-studio">
-          <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-studio
+          <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-en="Auto-studio" data-mm="အလိုအလျောက် စတူဒီယို">Auto-studio</span>
         </li>
         <li data-target="commentary-studio">
-          <i class="fa-solid fa-comments"></i> Commentary Studio
+          <i class="fa-solid fa-comments"></i> <span data-en="Commentary Studio" data-mm="မှတ်ချက်ပေး စတူဒီယို">Commentary Studio</span>
         </li>
         <li data-target="buy-credits">
-          <i class="fa-solid fa-coins"></i> Buy credits
+          <i class="fa-solid fa-coins"></i> <span data-en="Buy credits" data-mm="ခရက်ဒစ် ဝယ်ယူရန်">Buy credits</span>
         </li>
         <li data-target="history">
-          <i class="fa-solid fa-clock-rotate-left"></i> History
+          <i class="fa-solid fa-clock-rotate-left"></i> <span data-en="History" data-mm="မှတ်တမ်း">History</span>
         </li>
-        <li data-target="api-keys"><i class="fa-solid fa-key"></i> API keys</li>
+        <li data-target="api-keys"><i class="fa-solid fa-key"></i> <span data-en="API keys" data-mm="API ကီးများ">API keys</span></li>
         <li data-target="support">
-          <i class="fa-solid fa-headset"></i> Support
+          <i class="fa-solid fa-headset"></i> <span data-en="Support" data-mm="အကူအညီ">Support</span>
         </li>
-        <li data-target="profile"><i class="fa-solid fa-user"></i> Profile</li>
+        <li data-target="profile"><i class="fa-solid fa-user"></i> <span data-en="Profile" data-mm="ပရိုဖိုင်">Profile</span></li>
       </ul>
 
       <div class="sidebar-bottom">
         <div class="setting-item">
-          <span>Language</span>
-          <select id="voice-lang-select" onchange="updateVoiceList(this.value)">
-            <option value="my">မြန်မာ</option>
-            <option value="en">English</option>
+          <span><span data-en="Language" data-mm="ဘာသာစကား">Language</span></span>
+          <select id="voice-lang-select" onchange="changeLanguage(this.value)">
+            <option value="my" data-en="Burmese" data-mm="မြန်မာ">မြန်မာ</option>
+            <option value="en" data-en="English" data-mm="အင်္ဂလိပ်">English</option>
           </select>
         </div>
         <div class="setting-item">
-          <span>Theme</span>
+          <span><span data-en="Theme" data-mm="အပြင်အဆင်">Theme</span></span>
           <label class="switch">
             <input type="checkbox" id="themeToggle" checked />
             <span class="slider"></span>
@@ -82,13 +82,13 @@
         <div class="header-left"></div>
         <div class="header-right">
           <a class="btn-login" id="btn-login" href="login.html">
-            Create Account / Login
+            <span data-en="Create Account / Login" data-mm="အကောင့်ဖွင့်ရန် / ဝင်ရောက်ရန်">Create Account / Login</span>
           </a>
           <div class="user-credits" id="user-credits" style="display: none">
             <span class="credit-badge"
-              ><i class="fa-solid fa-coins"></i> 150 Credits</span
+              ><i class="fa-solid fa-coins"></i> <span data-en="150 Credits" data-mm="ခရက်ဒစ် 150">150 Credits</span></span
             >
-            <button class="btn-upgrade">Upgrade to Pro</button>
+            <button class="btn-upgrade"><span data-en="Upgrade to Pro" data-mm="Pro သို့ အဆင့်မြှင့်ရန်">Upgrade to Pro</span></button>
           </div>
         </div>
       </header>
@@ -99,12 +99,12 @@
           <div class="left-column">
             <div class="card">
               <div class="card-title">
-                <i class="fa-solid fa-tv"></i> Video Preview
+                <i class="fa-solid fa-tv"></i> <span data-en="Video Preview" data-mm="ဗီဒီယို အစမ်းကြည့်ရှုမှု">Video Preview</span>
               </div>
               <div class="preview-container">
                 <div class="video-preview ratio-16-9" id="preview-dashboard">
                   <span class="preview-text"
-                    >Video preview will appear here</span
+                    ><span data-en="Video preview will appear here" data-mm="ဗီဒီယိုအစမ်းကြည့်ရှုမှုကို ဤနေရာတွင် ပြသပါမည်">Video preview will appear here</span></span
                   >
                   <button
                     class="btn-delete-visual"
@@ -121,7 +121,7 @@
                     style="display: none"
                   >
                     <div id="caption-text-dash" class="caption-text">
-                      မြန်မာစာတန်းထိုး နမူနာစာသား
+                      <span data-en="Sample Burmese caption text" data-mm="မြန်မာစာတန်းထိုး နမူနာစာသား">မြန်မာစာတန်းထိုး နမူနာစာသား</span>
                     </div>
                   </div>
 
@@ -157,7 +157,7 @@
 
             <div class="card">
               <div class="card-title">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Media Uploads
+                <i class="fa-solid fa-cloud-arrow-up"></i> <span data-en="Media Uploads" data-mm="မီဒီယာဖိုင်များ တင်ခြင်း">Media Uploads</span>
               </div>
               <div class="upload-row">
                 <div
@@ -165,7 +165,7 @@
                   onclick="document.getElementById('file-dash-audio').click()"
                 >
                   <i class="fa-solid fa-music"></i>
-                  <p>Upload Audio<br /><small>(MP3, WAV)</small></p>
+                  <p><span data-en="Upload Audio" data-mm="အသံဖိုင် တင်ရန်">Upload Audio</span><br /><small><span data-en="(MP3, WAV)" data-mm="(MP3, WAV)">(MP3, WAV)</span></small></p>
                   <input
                     type="file"
                     id="file-dash-audio"
@@ -182,8 +182,8 @@
                 >
                   <i class="fa-regular fa-images"></i>
                   <p>
-                    Upload Images/GIFs<br /><small
-                      >(Preview will show here)</small
+                    <span data-en="Upload Images/GIFs" data-mm="ပုံများ/GIFs တင်ရန်">Upload Images/GIFs</span><br /><small
+                      ><span data-en="(Preview will show here)" data-mm="(အစမ်းကြည့်ရှုမှုကို ဤနေရာတွင် ပြသပါမည်)">(Preview will show here)</span></small
                     >
                   </p>
                   <input
@@ -220,7 +220,7 @@
                       class="fa-solid fa-music"
                       style="color: var(--primary-color)"
                     ></i>
-                    Main Audio</span
+                    <span data-en="Main Audio" data-mm="အဓိက အသံဖိုင်">Main Audio</span></span
                   >
                   <button
                     class="btn-icon-delete"
@@ -236,6 +236,24 @@
                   controls
                   style="width: 100%; height: 40px"
                 ></audio>
+                <div class="media-adjustments">
+                  <div class="media-adjustment">
+                    <div class="media-adjustment-heading"><span data-en="Volume" data-mm="အသံအတိုးအကျယ်">Volume</span><output id="dash-audio-volume-value">100%</output></div>
+                    <div class="media-adjustment-controls">
+                      <button class="btn-sm" type="button" aria-label="Decrease volume" data-en-aria-label="Decrease volume" data-mm-aria-label="အသံအတိုးအကျယ် လျှော့ရန်" onclick="adjustMediaControl('dash-audio', 'volume', -0.05)" data-en="−" data-mm="−">−</button>
+                      <input type="range" id="dash-audio-volume" min="0" max="1" step="0.01" value="1" aria-label="Volume" data-en-aria-label="Volume" data-mm-aria-label="အသံအတိုးအကျယ်" oninput="updateMediaControl('dash-audio', 'volume', this.value)"  data-en="Volume" data-mm="အသံအတိုးအကျယ်"/>
+                      <button class="btn-sm" type="button" aria-label="Increase volume" data-en-aria-label="Increase volume" data-mm-aria-label="အသံအတိုးအကျယ် တိုးရန်" onclick="adjustMediaControl('dash-audio', 'volume', 0.05)" data-en="+" data-mm="+">+</button>
+                    </div>
+                  </div>
+                  <div class="media-adjustment">
+                    <div class="media-adjustment-heading"><span data-en="Speed" data-mm="အမြန်နှုန်း">Speed</span><output id="dash-audio-speed-value"><span data-en="1.0x" data-mm="1.0x">1.0x</span></output></div>
+                    <div class="media-adjustment-controls">
+                      <button class="btn-sm" type="button" aria-label="Decrease speed" data-en-aria-label="Decrease speed" data-mm-aria-label="အမြန်နှုန်း လျှော့ရန်" onclick="adjustMediaControl('dash-audio', 'speed', -0.1)" data-en="−" data-mm="−">−</button>
+                      <input type="range" id="dash-audio-speed" min="0.5" max="2" step="0.1" value="1" aria-label="Speed" data-en-aria-label="Speed" data-mm-aria-label="အမြန်နှုန်း" oninput="updateMediaControl('dash-audio', 'speed', this.value)"  data-en="Speed" data-mm="အမြန်နှုန်း"/>
+                      <button class="btn-sm" type="button" aria-label="Increase speed" data-en-aria-label="Increase speed" data-mm-aria-label="အမြန်နှုန်း တိုးရန်" onclick="adjustMediaControl('dash-audio', 'speed', 0.1)" data-en="+" data-mm="+">+</button>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div style="margin-top: 15px">
@@ -245,7 +263,7 @@
                   onclick="document.getElementById('file-dash-bgm').click()"
                 >
                   <i class="fa-solid fa-guitar"></i>
-                  <p>Upload Background Music<br /><small>(Optional)</small></p>
+                  <p><span data-en="Upload Background Music" data-mm="နောက်ခံတေးဂီတ တင်ရန်">Upload Background Music</span><br /><small><span data-en="(Optional)" data-mm="(ရွေးချယ်နိုင်သည်)">(Optional)</span></small></p>
                   <input
                     type="file"
                     id="file-dash-bgm"
@@ -272,7 +290,7 @@
                 >
                   <span style="font-size: 0.85rem; font-weight: 600"
                     ><i class="fa-solid fa-guitar" style="color: #4f75ff"></i>
-                    Background Music</span
+                    <span data-en="Background Music" data-mm="နောက်ခံတေးဂီတ">Background Music</span></span
                   >
                   <button
                     class="btn-icon-delete"
@@ -288,6 +306,24 @@
                   controls
                   style="width: 100%; height: 40px"
                 ></audio>
+                <div class="media-adjustments">
+                  <div class="media-adjustment">
+                    <div class="media-adjustment-heading"><span data-en="Volume" data-mm="အသံအတိုးအကျယ်">Volume</span><output id="dash-bgm-volume-value">100%</output></div>
+                    <div class="media-adjustment-controls">
+                      <button class="btn-sm" type="button" aria-label="Decrease volume" data-en-aria-label="Decrease volume" data-mm-aria-label="အသံအတိုးအကျယ် လျှော့ရန်" onclick="adjustMediaControl('dash-bgm', 'volume', -0.05)" data-en="−" data-mm="−">−</button>
+                      <input type="range" id="dash-bgm-volume" min="0" max="1" step="0.01" value="1" aria-label="Volume" data-en-aria-label="Volume" data-mm-aria-label="အသံအတိုးအကျယ်" oninput="updateMediaControl('dash-bgm', 'volume', this.value)"  data-en="Volume" data-mm="အသံအတိုးအကျယ်"/>
+                      <button class="btn-sm" type="button" aria-label="Increase volume" data-en-aria-label="Increase volume" data-mm-aria-label="အသံအတိုးအကျယ် တိုးရန်" onclick="adjustMediaControl('dash-bgm', 'volume', 0.05)" data-en="+" data-mm="+">+</button>
+                    </div>
+                  </div>
+                  <div class="media-adjustment">
+                    <div class="media-adjustment-heading"><span data-en="Speed" data-mm="အမြန်နှုန်း">Speed</span><output id="dash-bgm-speed-value"><span data-en="1.0x" data-mm="1.0x">1.0x</span></output></div>
+                    <div class="media-adjustment-controls">
+                      <button class="btn-sm" type="button" aria-label="Decrease speed" data-en-aria-label="Decrease speed" data-mm-aria-label="အမြန်နှုန်း လျှော့ရန်" onclick="adjustMediaControl('dash-bgm', 'speed', -0.1)" data-en="−" data-mm="−">−</button>
+                      <input type="range" id="dash-bgm-speed" min="0.5" max="2" step="0.1" value="1" aria-label="Speed" data-en-aria-label="Speed" data-mm-aria-label="အမြန်နှုန်း" oninput="updateMediaControl('dash-bgm', 'speed', this.value)"  data-en="Speed" data-mm="အမြန်နှုန်း"/>
+                      <button class="btn-sm" type="button" aria-label="Increase speed" data-en-aria-label="Increase speed" data-mm-aria-label="အမြန်နှုန်း တိုးရန်" onclick="adjustMediaControl('dash-bgm', 'speed', 0.1)" data-en="+" data-mm="+">+</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -296,17 +332,17 @@
             <div class="card">
               <div class="tabs-nav right-align-tabs">
                 <button class="tab-btn active" data-tab="dash-video">
-                  Video
+                  <span data-en="Video" data-mm="ဗီဒီယို">Video</span>
                 </button>
                 <button class="tab-btn" data-tab="dash-captions">
-                  Captions
+                  <span data-en="Captions" data-mm="စာတန်းထိုး">Captions</span>
                 </button>
-                <button class="tab-btn" data-tab="dash-extra">Logo</button>
+                <button class="tab-btn" data-tab="dash-extra"><span data-en="Logo" data-mm="လိုဂို">Logo</span></button>
               </div>
 
               <div class="tabs-content">
                 <div id="dash-video" class="tab-pane active">
-                  <span class="section-label">Video Ratio</span>
+                  <span class="section-label"><span data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span></span>
                   <div
                     class="btn-group ratio-group"
                     data-target-preview="preview-dashboard"
@@ -320,8 +356,8 @@
                 <div id="dash-captions" class="tab-pane">
                   <div class="toggle-feature" style="margin-bottom: 15px">
                     <span
-                      ><i class="fa-solid fa-closed-captioning"></i> Enable
-                      Captions</span
+                      ><i class="fa-solid fa-closed-captioning"></i> <span data-en="Enable Captions" data-mm="စာတန်းထိုး ဖွင့်ရန်">Enable
+                      Captions</span></span
                     >
                     <label class="switch"
                       ><input
@@ -334,9 +370,9 @@
                   </div>
                   <div id="dash-caption-settings" style="display: none">
                     <div class="caption-preview-box" id="cap-preview-dash">
-                      မြန်မာစာတန်းထိုး နမူနာစာသား
+                      <span data-en="Sample Burmese caption text" data-mm="မြန်မာစာတန်းထိုး နမူနာစာသား">မြန်မာစာတန်းထိုး နမူနာစာသား</span>
                     </div>
-                    <span class="section-label">Font Size</span>
+                    <span class="section-label"><span data-en="Font Size" data-mm="ဖောင့်အရွယ်အစား">Font Size</span></span>
                     <div class="slider-group">
                       <input
                         type="range"
@@ -348,7 +384,7 @@
                         "
                       /><span id="cap-size-val-dash">18px</span>
                     </div>
-                    <span class="section-label">Text Color</span>
+                    <span class="section-label"><span data-en="Text Color" data-mm="စာသားအရောင်">Text Color</span></span>
                     <div class="color-picker">
                       <div
                         class="color-dot active"
@@ -367,7 +403,7 @@
                         "
                       />
                     </div>
-                    <span class="section-label">Outline Color</span>
+                    <span class="section-label"><span data-en="Outline Color" data-mm="အနားသတ်အရောင်">Outline Color</span></span>
                     <div class="color-picker">
                       <div
                         class="color-dot active"
@@ -386,7 +422,7 @@
                         "
                       />
                     </div>
-                    <span class="section-label">Outline Width</span>
+                    <span class="section-label"><span data-en="Outline Width" data-mm="အနားသတ်အထူ">Outline Width</span></span>
                     <div class="slider-group">
                       <input
                         type="range"
@@ -404,7 +440,7 @@
                     </div>
 
                     <div class="toggle-feature" style="margin-top: 15px">
-                      <span>Background Box</span>
+                      <span><span data-en="Background Box" data-mm="နောက်ခံအကွက်">Background Box</span></span>
                       <label class="switch"
                         ><input
                           type="checkbox"
@@ -424,7 +460,7 @@
                         border-radius: 8px;
                       "
                     >
-                      <span class="section-label">Box Color</span>
+                      <span class="section-label"><span data-en="Box Color" data-mm="အကွက်အရောင်">Box Color</span></span>
                       <div class="color-picker">
                         <div
                           class="color-dot active"
@@ -446,7 +482,7 @@
                           "
                         />
                       </div>
-                      <span class="section-label">Round Corner</span>
+                      <span class="section-label"><span data-en="Round Corner" data-mm="ထောင့်ဝိုင်းမှု">Round Corner</span></span>
                       <div class="slider-group">
                         <input
                           type="range"
@@ -467,7 +503,7 @@
                 </div>
 
                 <div id="dash-extra" class="tab-pane">
-                  <span class="section-label">Upload Logo</span>
+                  <span class="section-label"><span data-en="Upload Logo" data-mm="လိုဂို တင်ရန်">Upload Logo</span></span>
                   <div
                     class="upload-box"
                     id="dash-logo-upload-box"
@@ -475,7 +511,7 @@
                     onclick="document.getElementById('file-dash-logo').click()"
                   >
                     <i class="fa-solid fa-image" id="dash-logo-icon"></i>
-                    <p id="dash-logo-text">Upload Logo</p>
+                    <p id="dash-logo-text"><span data-en="Upload Logo" data-mm="လိုဂို တင်ရန်">Upload Logo</span></p>
                     <img
                       id="dash-logo-preview"
                       style="
@@ -497,7 +533,7 @@
                     id="dash-logo-settings"
                     style="margin-top: 15px"
                   >
-                    <span class="section-label">Logo Size</span>
+                    <span class="section-label"><span data-en="Logo Size" data-mm="လိုဂိုအရွယ်အစား">Logo Size</span></span>
                     <div class="slider-group">
                       <input
                         id="dash-logo-size"
@@ -508,7 +544,7 @@
                         oninput="updateLogoControl('dash', 'size', this.value)"
                       /><span id="dash-logo-size-value">50px</span>
                     </div>
-                    <span class="section-label">Opacity</span>
+                    <span class="section-label"><span data-en="Opacity" data-mm="အလင်းပိတ်မှု">Opacity</span></span>
                     <div class="slider-group">
                       <input
                         id="dash-logo-opacity"
@@ -525,7 +561,7 @@
                       onclick="removeOverlay('dash', 'logo')"
                       style="margin-top: 10px"
                     >
-                      <i class="fa-solid fa-trash"></i> Remove Logo
+                      <i class="fa-solid fa-trash"></i> <span data-en="Remove Logo" data-mm="လိုဂို ဖယ်ရှားရန်">Remove Logo</span>
                     </button>
                   </div>
                   <hr
@@ -535,7 +571,7 @@
                       border-top: 1px solid var(--border-color);
                     "
                   />
-                  <span class="section-label">Watermark (Text)</span>
+                  <span class="section-label"><span data-en="Watermark (Text)" data-mm="ရေစာ (စာသား)">Watermark (Text)</span></span>
                   <input
                     type="text"
                     class="input-field"
@@ -543,9 +579,15 @@
                     placeholder="Enter text..."
                     value=""
                     oninput="updateWatermark('dash', this.value)"
-                  />
+                   data-en="Enter text..." data-mm="စာသားထည့်ပါ..." data-en-placeholder="Enter text..." data-mm-placeholder="စာသားထည့်ပါ..."/>
+                  <label class="section-label" for="file-dash-watermark-image" data-en="Upload Watermark Image" data-mm="ရေစာပုံ တင်ရန်">Upload Watermark Image</label>
+                  <div class="watermark-image-controls">
+                    <button class="btn-outline" type="button" onclick="document.getElementById('file-dash-watermark-image').click()"><i class="fa-solid fa-image" aria-hidden="true"></i> <span data-en="Choose Image" data-mm="ပုံရွေးချယ်ရန်">Choose Image</span></button>
+                    <input type="file" id="file-dash-watermark-image" accept="image/*" hidden onchange="loadOverlay(this, 'dash', 'watermark-image')" />
+                    <button class="btn-outline" type="button" onclick="removeOverlay('dash', 'watermark-image')"><i class="fa-solid fa-trash" aria-hidden="true"></i> <span data-en="Remove Watermark Image" data-mm="ရေစာပုံ ဖယ်ရှားရန်">Remove Watermark Image</span></button>
+                  </div>
                   <div style="margin-top: 15px">
-                    <span class="section-label">Watermark Size</span>
+                    <span class="section-label"><span data-en="Watermark Size" data-mm="ရေစာအရွယ်အစား">Watermark Size</span></span>
                     <div class="slider-group">
                       <input
                         type="range"
@@ -560,9 +602,9 @@
                             this.value + 'px',
                           )
                         "
-                      /><span>px</span>
+                      /><span><span data-en="px" data-mm="px">px</span></span>
                     </div>
-                    <span class="section-label">Opacity</span>
+                    <span class="section-label"><span data-en="Opacity" data-mm="အလင်းပိတ်မှု">Opacity</span></span>
                     <div class="slider-group">
                       <input
                         type="range"
@@ -585,7 +627,7 @@
               </div>
             </div>
             <button class="btn-generate" onclick="generateVideoProcess('dashboard')">
-              <i class="fa-solid fa-rocket"></i> Generate & Export
+              <i class="fa-solid fa-rocket"></i> <span data-en="Generate" data-mm="ဖန်တီးရန်">Generate</span> & <span data-en="Export" data-mm="ထုတ်ယူရန်">Export</span>
             </button>
           </div>
         </div>
@@ -597,12 +639,12 @@
           <div class="left-column">
             <div class="card">
               <div class="card-title">
-                <i class="fa-solid fa-tv"></i> Video Preview
+                <i class="fa-solid fa-tv"></i> <span data-en="Video Preview" data-mm="ဗီဒီယို အစမ်းကြည့်ရှုမှု">Video Preview</span>
               </div>
               <div class="preview-container">
                 <div class="video-preview ratio-16-9" id="preview-autostudio">
                   <span class="preview-text"
-                    >Video preview will appear here</span
+                    ><span data-en="Video preview will appear here" data-mm="ဗီဒီယိုအစမ်းကြည့်ရှုမှုကို ဤနေရာတွင် ပြသပါမည်">Video preview will appear here</span></span
                   >
                   <button
                     class="btn-delete-visual"
@@ -618,7 +660,7 @@
                     style="display: none"
                   >
                     <div id="caption-text-auto" class="caption-text">
-                      မြန်မာစာတန်းထိုး နမူနာစာသား
+                      <span data-en="Sample Burmese caption text" data-mm="မြန်မာစာတန်းထိုး နမူနာစာသား">မြန်မာစာတန်းထိုး နမူနာစာသား</span>
                     </div>
                   </div>
                   <img
@@ -652,7 +694,7 @@
             </div>
             <div class="card">
               <div class="card-title">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Media Uploads
+                <i class="fa-solid fa-cloud-arrow-up"></i> <span data-en="Media Uploads" data-mm="မီဒီယာဖိုင်များ တင်ခြင်း">Media Uploads</span>
               </div>
               <div class="upload-row">
                 <div
@@ -660,7 +702,7 @@
                   onclick="document.getElementById('file-auto-audio').click()"
                 >
                   <i class="fa-solid fa-music"></i>
-                  <p>Upload Audio</p>
+                  <p><span data-en="Upload Audio" data-mm="အသံဖိုင် တင်ရန်">Upload Audio</span></p>
                   <input
                     type="file"
                     id="file-auto-audio"
@@ -676,7 +718,7 @@
                   onclick="document.getElementById('file-auto-visual').click()"
                 >
                   <i class="fa-regular fa-images"></i>
-                  <p>Upload Images/GIFs</p>
+                  <p><span data-en="Upload Images/GIFs" data-mm="ပုံများ/GIFs တင်ရန်">Upload Images/GIFs</span></p>
                   <input
                     type="file"
                     id="file-auto-visual"
@@ -710,7 +752,7 @@
                       class="fa-solid fa-music"
                       style="color: var(--primary-color)"
                     ></i>
-                    Main Audio</span
+                    <span data-en="Main Audio" data-mm="အဓိက အသံဖိုင်">Main Audio</span></span
                   >
                   <button
                     class="btn-icon-delete"
@@ -726,6 +768,24 @@
                   controls
                   style="width: 100%; height: 40px"
                 ></audio>
+                <div class="media-adjustments">
+                  <div class="media-adjustment">
+                    <div class="media-adjustment-heading"><span data-en="Volume" data-mm="အသံအတိုးအကျယ်">Volume</span><output id="auto-audio-volume-value">100%</output></div>
+                    <div class="media-adjustment-controls">
+                      <button class="btn-sm" type="button" aria-label="Decrease volume" data-en-aria-label="Decrease volume" data-mm-aria-label="အသံအတိုးအကျယ် လျှော့ရန်" onclick="adjustMediaControl('auto-audio', 'volume', -0.05)" data-en="−" data-mm="−">−</button>
+                      <input type="range" id="auto-audio-volume" min="0" max="1" step="0.01" value="1" aria-label="Volume" data-en-aria-label="Volume" data-mm-aria-label="အသံအတိုးအကျယ်" oninput="updateMediaControl('auto-audio', 'volume', this.value)"  data-en="Volume" data-mm="အသံအတိုးအကျယ်"/>
+                      <button class="btn-sm" type="button" aria-label="Increase volume" data-en-aria-label="Increase volume" data-mm-aria-label="အသံအတိုးအကျယ် တိုးရန်" onclick="adjustMediaControl('auto-audio', 'volume', 0.05)" data-en="+" data-mm="+">+</button>
+                    </div>
+                  </div>
+                  <div class="media-adjustment">
+                    <div class="media-adjustment-heading"><span data-en="Speed" data-mm="အမြန်နှုန်း">Speed</span><output id="auto-audio-speed-value"><span data-en="1.0x" data-mm="1.0x">1.0x</span></output></div>
+                    <div class="media-adjustment-controls">
+                      <button class="btn-sm" type="button" aria-label="Decrease speed" data-en-aria-label="Decrease speed" data-mm-aria-label="အမြန်နှုန်း လျှော့ရန်" onclick="adjustMediaControl('auto-audio', 'speed', -0.1)" data-en="−" data-mm="−">−</button>
+                      <input type="range" id="auto-audio-speed" min="0.5" max="2" step="0.1" value="1" aria-label="Speed" data-en-aria-label="Speed" data-mm-aria-label="အမြန်နှုန်း" oninput="updateMediaControl('auto-audio', 'speed', this.value)"  data-en="Speed" data-mm="အမြန်နှုန်း"/>
+                      <button class="btn-sm" type="button" aria-label="Increase speed" data-en-aria-label="Increase speed" data-mm-aria-label="အမြန်နှုန်း တိုးရန်" onclick="adjustMediaControl('auto-audio', 'speed', 0.1)" data-en="+" data-mm="+">+</button>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div style="margin-top: 15px">
                 <div
@@ -734,7 +794,7 @@
                   onclick="document.getElementById('file-auto-bgm').click()"
                 >
                   <i class="fa-solid fa-guitar"></i>
-                  <p>Upload Background Music</p>
+                  <p><span data-en="Upload Background Music" data-mm="နောက်ခံတေးဂီတ တင်ရန်">Upload Background Music</span></p>
                   <input
                     type="file"
                     id="file-auto-bgm"
@@ -761,7 +821,7 @@
                 >
                   <span style="font-size: 0.85rem; font-weight: 600"
                     ><i class="fa-solid fa-guitar" style="color: #4f75ff"></i>
-                    Background Music</span
+                    <span data-en="Background Music" data-mm="နောက်ခံတေးဂီတ">Background Music</span></span
                   >
                   <button
                     class="btn-icon-delete"
@@ -777,6 +837,24 @@
                   controls
                   style="width: 100%; height: 40px"
                 ></audio>
+                <div class="media-adjustments">
+                  <div class="media-adjustment">
+                    <div class="media-adjustment-heading"><span data-en="Volume" data-mm="အသံအတိုးအကျယ်">Volume</span><output id="auto-bgm-volume-value">100%</output></div>
+                    <div class="media-adjustment-controls">
+                      <button class="btn-sm" type="button" aria-label="Decrease volume" data-en-aria-label="Decrease volume" data-mm-aria-label="အသံအတိုးအကျယ် လျှော့ရန်" onclick="adjustMediaControl('auto-bgm', 'volume', -0.05)" data-en="−" data-mm="−">−</button>
+                      <input type="range" id="auto-bgm-volume" min="0" max="1" step="0.01" value="1" aria-label="Volume" data-en-aria-label="Volume" data-mm-aria-label="အသံအတိုးအကျယ်" oninput="updateMediaControl('auto-bgm', 'volume', this.value)"  data-en="Volume" data-mm="အသံအတိုးအကျယ်"/>
+                      <button class="btn-sm" type="button" aria-label="Increase volume" data-en-aria-label="Increase volume" data-mm-aria-label="အသံအတိုးအကျယ် တိုးရန်" onclick="adjustMediaControl('auto-bgm', 'volume', 0.05)" data-en="+" data-mm="+">+</button>
+                    </div>
+                  </div>
+                  <div class="media-adjustment">
+                    <div class="media-adjustment-heading"><span data-en="Speed" data-mm="အမြန်နှုန်း">Speed</span><output id="auto-bgm-speed-value"><span data-en="1.0x" data-mm="1.0x">1.0x</span></output></div>
+                    <div class="media-adjustment-controls">
+                      <button class="btn-sm" type="button" aria-label="Decrease speed" data-en-aria-label="Decrease speed" data-mm-aria-label="အမြန်နှုန်း လျှော့ရန်" onclick="adjustMediaControl('auto-bgm', 'speed', -0.1)" data-en="−" data-mm="−">−</button>
+                      <input type="range" id="auto-bgm-speed" min="0.5" max="2" step="0.1" value="1" aria-label="Speed" data-en-aria-label="Speed" data-mm-aria-label="အမြန်နှုန်း" oninput="updateMediaControl('auto-bgm', 'speed', this.value)"  data-en="Speed" data-mm="အမြန်နှုန်း"/>
+                      <button class="btn-sm" type="button" aria-label="Increase speed" data-en-aria-label="Increase speed" data-mm-aria-label="အမြန်နှုန်း တိုးရန်" onclick="adjustMediaControl('auto-bgm', 'speed', 0.1)" data-en="+" data-mm="+">+</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -784,13 +862,13 @@
             <div class="card">
               <div class="tabs-nav right-align-tabs">
                 <button class="tab-btn active" data-tab="auto-video">
-                  Video
+                  <span data-en="Video" data-mm="ဗီဒီယို">Video</span>
                 </button>
-                <button class="tab-btn" data-tab="auto-voice">Voice</button>
+                <button class="tab-btn" data-tab="auto-voice"><span data-en="Voice" data-mm="အသံ">Voice</span></button>
                 <button class="tab-btn" data-tab="auto-captions">
-                  Captions
+                  <span data-en="Captions" data-mm="စာတန်းထိုး">Captions</span>
                 </button>
-                <button class="tab-btn" data-tab="auto-extra">Logo</button>
+                <button class="tab-btn" data-tab="auto-extra"><span data-en="Logo" data-mm="လိုဂို">Logo</span></button>
               </div>
               <div class="tabs-content">
                 <div id="auto-video" class="tab-pane active">
@@ -803,29 +881,29 @@
                         margin-bottom: 10px;
                       "
                     >
-                      <i class="fa-solid fa-robot"></i> Generate Transcript
+                      <i class="fa-solid fa-robot"></i> <span data-en="Generate Transcript" data-mm="စကားပြောစာသား ဖန်တီးရန်">Generate Transcript</span>
                     </div>
                     <input
                       type="text"
                       id="ai-topic"
                       class="input-field"
                       placeholder="ခေါင်းစဉ်..."
-                    />
+                     data-en="ခေါင်းစဉ်..." data-mm="ခေါင်းစဉ်..." data-en-placeholder="ခေါင်းစဉ်..." data-mm-placeholder="ခေါင်းစဉ်..."/>
                     <button
                       class="btn-ai"
                       onclick="mockGenerateIdea()"
                       style="margin-top: 10px"
                     >
-                      <i class="fa-solid fa-bolt"></i> Generate
+                      <i class="fa-solid fa-bolt"></i> <span data-en="Generate" data-mm="ဖန်တီးရန်">Generate</span>
                     </button>
                     <textarea
                       id="ai-output"
                       class="input-field"
                       style="margin-top: 10px; min-height: 80px"
                       placeholder="Transcript..."
-                    ></textarea>
+                     data-en="Transcript..." data-mm="မှတ်တမ်းစာသား..." data-en-placeholder="Transcript..." data-mm-placeholder="မှတ်တမ်းစာသား..."></textarea>
                   </div>
-                  <span class="section-label">Video Ratio</span>
+                  <span class="section-label"><span data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span></span>
                   <div
                     class="btn-group ratio-group"
                     data-target-preview="preview-autostudio"
@@ -847,7 +925,7 @@
                     "
                   >
                     <span class="section-label" style="margin-top: 0"
-                      >Choose voice</span
+                      ><span data-en="Choose voice" data-mm="အသံရွေးချယ်ရန်">Choose voice</span></span
                     >
                     <select
                       class="input-field"
@@ -855,23 +933,23 @@
                       id="voice-select"
                       onchange="changeVoice(this.value)"
                     >
-                      <option value="thiha">Thiha (Male)</option>
-                      <option value="nilar">Nilar (Female)</option>
+                      <option value="thiha" data-en="Thiha (Male)" data-mm="Thiha (အမျိုးသား)">Thiha (Male)</option>
+                      <option value="nilar" data-en="Nilar (Female)" data-mm="Nilar (အမျိုးသမီး)">Nilar (Female)</option>
                     </select>
                   </div>
 
                   <div class="voice-card">
-                    <div class="voice-avatar" id="voice-avatar-letter">T</div>
+                    <div class="voice-avatar" id="voice-avatar-letter"><span data-en="T" data-mm="T">T</span></div>
                     <div class="voice-info">
-                      <h4 id="voice-name">Thiha</h4>
-                      <p id="voice-desc">Male • Myanmar (Burma)</p>
+                      <h4 id="voice-name"><span data-en="Thiha" data-mm="Thiha">Thiha</span></h4>
+                      <p id="voice-desc"><span data-en="Male • Myanmar (Burma)" data-mm="အမျိုးသား • မြန်မာ (ဗမာ)">Male • Myanmar (Burma)</span></p>
                     </div>
                     <button class="btn-play-voice" onclick="previewVoice()">
                       <i class="fa-solid fa-play"></i>
                     </button>
                   </div>
 
-                  <span class="section-label">Speed</span>
+                  <span class="section-label"><span data-en="Speed" data-mm="အမြန်နှုန်း">Speed</span></span>
                   <div class="slider-group">
                     <button class="btn-sm" onclick="adjustVoice('speed', -0.1)">
                       -
@@ -888,10 +966,10 @@
                     <button class="btn-sm" onclick="adjustVoice('speed', 0.1)">
                       +
                     </button>
-                    <span id="voice-speed-val">1.0x</span>
+                    <span id="voice-speed-val"><span data-en="1.0x" data-mm="1.0x">1.0x</span></span>
                   </div>
 
-                  <span class="section-label">Pitch</span>
+                  <span class="section-label"><span data-en="Pitch" data-mm="အသံအနိမ့်အမြင့်">Pitch</span></span>
                   <div class="slider-group">
                     <button class="btn-sm" onclick="adjustVoice('pitch', -1)">
                       -
@@ -908,15 +986,15 @@
                     <button class="btn-sm" onclick="adjustVoice('pitch', 1)">
                       +
                     </button>
-                    <span id="voice-pitch-val">0Hz</span>
+                    <span id="voice-pitch-val"><span data-en="0Hz" data-mm="0Hz">0Hz</span></span>
                   </div>
                 </div>
 
                 <div id="auto-captions" class="tab-pane">
                   <div class="toggle-feature" style="margin-bottom: 15px">
                     <span
-                      ><i class="fa-solid fa-closed-captioning"></i> Enable
-                      Captions</span
+                      ><i class="fa-solid fa-closed-captioning"></i> <span data-en="Enable Captions" data-mm="စာတန်းထိုး ဖွင့်ရန်">Enable
+                      Captions</span></span
                     >
                     <label class="switch"
                       ><input
@@ -929,9 +1007,9 @@
                   </div>
                   <div id="auto-caption-settings" style="display: none">
                     <div class="caption-preview-box" id="cap-preview-auto">
-                      မြန်မာစာတန်းထိုး နမူနာစာသား
+                      <span data-en="Sample Burmese caption text" data-mm="မြန်မာစာတန်းထိုး နမူနာစာသား">မြန်မာစာတန်းထိုး နမူနာစာသား</span>
                     </div>
-                    <span class="section-label">Font Size</span>
+                    <span class="section-label"><span data-en="Font Size" data-mm="ဖောင့်အရွယ်အစား">Font Size</span></span>
                     <div class="slider-group">
                       <input
                         type="range"
@@ -943,7 +1021,7 @@
                         "
                       /><span id="cap-size-val-auto">18px</span>
                     </div>
-                    <span class="section-label">Text Color</span>
+                    <span class="section-label"><span data-en="Text Color" data-mm="စာသားအရောင်">Text Color</span></span>
                     <div class="color-picker">
                       <div
                         class="color-dot active"
@@ -962,7 +1040,7 @@
                         "
                       />
                     </div>
-                    <span class="section-label">Outline Width</span>
+                    <span class="section-label"><span data-en="Outline Width" data-mm="အနားသတ်အထူ">Outline Width</span></span>
                     <div class="slider-group">
                       <input
                         type="range"
@@ -979,7 +1057,7 @@
                       /><span id="cap-outline-val-auto">2px</span>
                     </div>
                     <div class="toggle-feature" style="margin-top: 15px">
-                      <span>Background Box</span>
+                      <span><span data-en="Background Box" data-mm="နောက်ခံအကွက်">Background Box</span></span>
                       <label class="switch"
                         ><input
                           type="checkbox"
@@ -999,7 +1077,7 @@
                         border-radius: 8px;
                       "
                     >
-                      <span class="section-label">Box Color</span>
+                      <span class="section-label"><span data-en="Box Color" data-mm="အကွက်အရောင်">Box Color</span></span>
                       <div class="color-picker">
                         <div
                           class="color-dot active"
@@ -1021,7 +1099,7 @@
                           "
                         />
                       </div>
-                      <span class="section-label">Round Corner</span>
+                      <span class="section-label"><span data-en="Round Corner" data-mm="ထောင့်ဝိုင်းမှု">Round Corner</span></span>
                       <div class="slider-group">
                         <input
                           type="range"
@@ -1041,7 +1119,7 @@
                   </div>
                 </div>
                 <div id="auto-extra" class="tab-pane">
-                  <span class="section-label">Upload Logo</span>
+                  <span class="section-label"><span data-en="Upload Logo" data-mm="လိုဂို တင်ရန်">Upload Logo</span></span>
                   <div
                     class="upload-box"
                     id="auto-logo-upload-box"
@@ -1049,7 +1127,7 @@
                     onclick="document.getElementById('file-auto-logo').click()"
                   >
                     <i class="fa-solid fa-image" id="auto-logo-icon"></i>
-                    <p id="auto-logo-text">Upload Logo</p>
+                    <p id="auto-logo-text"><span data-en="Upload Logo" data-mm="လိုဂို တင်ရန်">Upload Logo</span></p>
                     <img
                       id="auto-logo-preview"
                       style="
@@ -1071,7 +1149,7 @@
                     id="auto-logo-settings"
                     style="margin-top: 15px"
                   >
-                    <span class="section-label">Logo Size</span>
+                    <span class="section-label"><span data-en="Logo Size" data-mm="လိုဂိုအရွယ်အစား">Logo Size</span></span>
                     <div class="slider-group">
                       <input
                         id="auto-logo-size"
@@ -1082,7 +1160,7 @@
                         oninput="updateLogoControl('auto', 'size', this.value)"
                       /><span id="auto-logo-size-value">50px</span>
                     </div>
-                    <span class="section-label">Opacity</span>
+                    <span class="section-label"><span data-en="Opacity" data-mm="အလင်းပိတ်မှု">Opacity</span></span>
                     <div class="slider-group">
                       <input
                         id="auto-logo-opacity"
@@ -1099,7 +1177,7 @@
                       onclick="removeOverlay('auto', 'logo')"
                       style="margin-top: 10px"
                     >
-                      <i class="fa-solid fa-trash"></i> Remove Logo
+                      <i class="fa-solid fa-trash"></i> <span data-en="Remove Logo" data-mm="လိုဂို ဖယ်ရှားရန်">Remove Logo</span>
                     </button>
                   </div>
                   <hr
@@ -1109,7 +1187,7 @@
                       border-top: 1px solid var(--border-color);
                     "
                   />
-                  <span class="section-label">Watermark (Text)</span>
+                  <span class="section-label"><span data-en="Watermark (Text)" data-mm="ရေစာ (စာသား)">Watermark (Text)</span></span>
                   <!-- ဒီလို ပြောင်းပါ -->
                   <input
                     type="text"
@@ -1118,9 +1196,15 @@
                     placeholder="Enter text..."
                     value=""
                     oninput="updateWatermark('auto', this.value)"
-                  />
+                   data-en="Enter text..." data-mm="စာသားထည့်ပါ..." data-en-placeholder="Enter text..." data-mm-placeholder="စာသားထည့်ပါ..."/>
+                  <label class="section-label" for="file-auto-watermark-image" data-en="Upload Watermark Image" data-mm="ရေစာပုံ တင်ရန်">Upload Watermark Image</label>
+                  <div class="watermark-image-controls">
+                    <button class="btn-outline" type="button" onclick="document.getElementById('file-auto-watermark-image').click()"><i class="fa-solid fa-image" aria-hidden="true"></i> <span data-en="Choose Image" data-mm="ပုံရွေးချယ်ရန်">Choose Image</span></button>
+                    <input type="file" id="file-auto-watermark-image" accept="image/*" hidden onchange="loadOverlay(this, 'auto', 'watermark-image')" />
+                    <button class="btn-outline" type="button" onclick="removeOverlay('auto', 'watermark-image')"><i class="fa-solid fa-trash" aria-hidden="true"></i> <span data-en="Remove Watermark Image" data-mm="ရေစာပုံ ဖယ်ရှားရန်">Remove Watermark Image</span></button>
+                  </div>
                   <div style="margin-top: 15px">
-                    <span class="section-label">Watermark Size</span>
+                    <span class="section-label"><span data-en="Watermark Size" data-mm="ရေစာအရွယ်အစား">Watermark Size</span></span>
                     <div class="slider-group">
                       <input
                         type="range"
@@ -1135,9 +1219,9 @@
                             this.value + 'px',
                           )
                         "
-                      /><span>px</span>
+                      /><span><span data-en="px" data-mm="px">px</span></span>
                     </div>
-                    <span class="section-label">Opacity</span>
+                    <span class="section-label"><span data-en="Opacity" data-mm="အလင်းပိတ်မှု">Opacity</span></span>
                     <div class="slider-group">
                       <input
                         type="range"
@@ -1160,7 +1244,7 @@
               </div>
             </div>
             <button class="btn-generate" onclick="generateVideoProcess('auto')">
-              <i class="fa-solid fa-rocket"></i> Generate & Export
+              <i class="fa-solid fa-rocket"></i> <span data-en="Generate" data-mm="ဖန်တီးရန်">Generate</span> & <span data-en="Export" data-mm="ထုတ်ယူရန်">Export</span>
             </button>
           </div>
         </div>
@@ -1172,7 +1256,7 @@
           <div class="left-column">
             <div class="card">
               <div class="card-title">
-                <i class="fa-solid fa-video"></i> Video Source
+                <i class="fa-solid fa-video"></i> <span data-en="Video Source" data-mm="ဗီဒီယိုရင်းမြစ်">Video Source</span>
               </div>
 
               <div id="comm-upload-area">
@@ -1182,7 +1266,7 @@
                     onclick="document.getElementById('file-comm-video').click()"
                   >
                     <i class="fa-solid fa-file-video"></i>
-                    <p>Upload Video</p>
+                    <p><span data-en="Upload Video" data-mm="ဗီဒီယိုတင်ရန်">Upload Video</span></p>
                     <input
                       type="file"
                       id="file-comm-video"
@@ -1201,7 +1285,7 @@
                     onclick="document.getElementById('comm-video-url').focus()"
                   >
                     <i class="fa-solid fa-link"></i>
-                    <p>Or Paste Link</p>
+                    <p><span data-en="Or Paste Link" data-mm="သို့မဟုတ် လင့်ခ်ကူးထည့်ရန်">Or Paste Link</span></p>
                   </div>
                 </div>
                 <input
@@ -1214,7 +1298,7 @@
                     if (this.value.length > 5)
                       loadCommentaryVideo(null, this.value);
                   "
-                />
+                 data-en="Paste YouTube/FB link..." data-mm="YouTube/FB လင့်ခ်ကို ကူးထည့်ပါ..." data-en-placeholder="Paste YouTube/FB link..." data-mm-placeholder="YouTube/FB လင့်ခ်ကို ကူးထည့်ပါ..."/>
 
                 <br /><br />
                 <button
@@ -1229,7 +1313,7 @@
                     cursor: pointer;
                   "
                 >
-                  <i class="fa-solid fa-lightbulb"></i> Generate Ideas
+                  <i class="fa-solid fa-lightbulb"></i> <span data-en="Generate Ideas" data-mm="အကြံဉာဏ်များ ဖန်တီးရန်">Generate Ideas</span>
                 </button>
               </div>
 
@@ -1240,7 +1324,7 @@
                   style="margin-bottom: 15px"
                 ></div>
                 <button class="btn-outline" onclick="resetCommentary()">
-                  <i class="fa-solid fa-arrow-left"></i> Change Video
+                  <i class="fa-solid fa-arrow-left"></i> <span data-en="Change Video" data-mm="ဗီဒီယိုပြောင်းရန်">Change Video</span>
                 </button>
               </div>
             </div>
@@ -1253,7 +1337,7 @@
               style="display: none; height: 100%; min-height: 400px"
             >
               <div class="card-title">
-                <i class="fa-solid fa-robot"></i> AI Idea Chat
+                <i class="fa-solid fa-robot"></i> <span data-en="AI Idea Chat" data-mm="AI အကြံဉာဏ် ချတ်">AI Idea Chat</span>
               </div>
               <div
                 id="chat-messages"
@@ -1276,7 +1360,7 @@
                     color: #000;
                   "
                 >
-                  မင်္ဂလာပါ! ဒီဗီဒီယိုအတွက် ဘယ်လို Idea မျိုး ထုတ်ပေးရမလဲ?
+                  <span data-en="မင်္ဂလာပါ! ဒီဗီဒီယိုအတွက် ဘယ်လို Idea မျိုး ထုတ်ပေးရမလဲ?" data-mm="မင်္ဂလာပါ။ ဤဗီဒီယိုအတွက် မည်သည့်အကြံဉာဏ်မျိုး လိုအပ်ပါသနည်း။">မင်္ဂလာပါ! ဒီဗီဒီယိုအတွက် ဘယ်လို Idea မျိုး ထုတ်ပေးရမလဲ?</span>
                 </div>
               </div>
               <div style="display: flex; gap: 10px">
@@ -1285,12 +1369,12 @@
                   id="chat-input"
                   class="input-field"
                   placeholder="Ask AI..."
-                />
+                 data-en="Ask AI..." data-mm="AI ကိုမေးရန်..." data-en-placeholder="Ask AI..." data-mm-placeholder="AI ကိုမေးရန်..."/>
                 <button
                   class="btn-generate"
                   style="width: auto; padding: 0 20px"
-                  onclick="sendChatMessage()"
-                >
+                  onclick="sendChatMessage()" aria-label="Send message"
+                 data-en="Send message" data-mm="စာပို့ရန်" data-en-aria-label="Send message" data-mm-aria-label="စာပို့ရန်">
                   <i class="fa-solid fa-paper-plane"></i>
                 </button>
               </div>
@@ -1299,17 +1383,17 @@
             <div class="card" id="comm-settings-area" style="display: none">
               <div class="tabs-nav right-align-tabs">
                 <button class="tab-btn active" data-tab="comm-video-tab">
-                  Video
+                  <span data-en="Video" data-mm="ဗီဒီယို">Video</span>
                 </button>
-                <button class="tab-btn" data-tab="comm-voice-tab">Voice</button>
+                <button class="tab-btn" data-tab="comm-voice-tab"><span data-en="Voice" data-mm="အသံ">Voice</span></button>
                 <button class="tab-btn" data-tab="comm-captions-tab">
-                  Captions
+                  <span data-en="Captions" data-mm="စာတန်းထိုး">Captions</span>
                 </button>
-                <button class="tab-btn" data-tab="comm-extra-tab">Logo</button>
+                <button class="tab-btn" data-tab="comm-extra-tab"><span data-en="Logo" data-mm="လိုဂို">Logo</span></button>
               </div>
               <div class="tabs-content">
                 <div id="comm-video-tab" class="tab-pane active">
-                  <span class="section-label">Video Ratio</span>
+                  <span class="section-label"><span data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span></span>
                   <div
                     class="btn-group ratio-group"
                     data-target-preview="preview-commentary"
@@ -1320,15 +1404,15 @@
                   </div>
                 </div>
                 <div id="comm-voice-tab" class="tab-pane">
-                  <span class="section-label">Voice Type</span>
+                  <span class="section-label"><span data-en="Voice Type" data-mm="အသံအမျိုးအစား">Voice Type</span></span>
                   <select class="input-field">
-                    <option>Thiha (Male)</option>
-                    <option>Nilar (Female)</option>
+                    <option data-en="Thiha (Male)" data-mm="Thiha (အမျိုးသား)">Thiha (Male)</option>
+                    <option data-en="Nilar (Female)" data-mm="Nilar (အမျိုးသမီး)">Nilar (Female)</option>
                   </select>
                 </div>
                 <div id="comm-captions-tab" class="tab-pane">
                   <div class="toggle-feature">
-                    <span>Enable Captions</span
+                    <span><span data-en="Enable Captions" data-mm="စာတန်းထိုး ဖွင့်ရန်">Enable Captions</span></span
                     ><label class="switch"
                       ><input type="checkbox" /><span class="slider"></span
                     ></label>
@@ -1336,7 +1420,7 @@
                 </div>
                 <div id="comm-extra-tab" class="tab-pane">
                   <div class="toggle-feature">
-                    <span>Logo</span
+                    <span><span data-en="Logo" data-mm="လိုဂို">Logo</span></span
                     ><label class="switch"
                       ><input type="checkbox" /><span class="slider"></span
                     ></label>
@@ -1353,76 +1437,76 @@
         <div class="credits-page">
           <div class="credits-heading-row">
             <div>
-              <span class="credits-eyebrow">RED CAT STUDIO</span>
-              <h2 class="credits-heading">Choose your package</h2>
-              <p class="credits-subheading">Pick the package that fits your next creation.</p>
+              <span class="credits-eyebrow"><span data-en="RED CAT STUDIO" data-mm="RED CAT STUDIO">RED CAT STUDIO</span></span>
+              <h2 class="credits-heading"><span data-en="Choose your package" data-mm="ပက်ကေ့ချ်ကို ရွေးချယ်ပါ">Choose your package</span></h2>
+              <p class="credits-subheading"><span data-en="Pick the package that fits your next creation." data-mm="သင်၏ နောက်ဖန်တီးမှုနှင့် ကိုက်ညီသော ပက်ကေ့ချ်ကို ရွေးချယ်ပါ။">Pick the package that fits your next creation.</span></p>
             </div>
-            <div class="currency-toggle" role="group" aria-label="Display currency">
-              <button class="currency-option active" type="button" data-currency="MMK" aria-pressed="true">MMK</button>
-              <button class="currency-option" type="button" data-currency="THB" aria-pressed="false">THB</button>
+            <div class="currency-toggle" role="group" aria-label="Display currency" data-en="Display currency" data-mm="ငွေကြေးပြသမှု" data-en-aria-label="Display currency" data-mm-aria-label="ငွေကြေးပြသမှု">
+              <button class="currency-option active" type="button" data-currency="MMK" aria-pressed="true"><span data-en="MMK" data-mm="MMK">MMK</span></button>
+              <button class="currency-option" type="button" data-currency="THB" aria-pressed="false"><span data-en="THB" data-mm="THB">THB</span></button>
             </div>
           </div>
 
           <div class="credits-grid">
             <article class="credits-card">
               <div class="credits-card-top">
-                <span class="credits-plan-label">START HERE</span>
-                <h3>Free</h3>
-                <p>Explore Red Cat Studio</p>
+                <span class="credits-plan-label"><span data-en="START HERE" data-mm="ဤနေရာမှ စတင်ပါ">START HERE</span></span>
+                <h3><span data-en="Free" data-mm="အခမဲ့">Free</span></h3>
+                <p><span data-en="Explore Red Cat Studio" data-mm="Red Cat Studio ကို လေ့လာကြည့်ပါ">Explore Red Cat Studio</span></p>
               </div>
-              <div class="credits-price"><span class="credits-amount">0</span><span class="credits-currency">Ks</span></div>
+              <div class="credits-price"><span class="credits-amount">0</span><span class="credits-currency"><span data-en="Ks" data-mm="Ks">Ks</span></span></div>
               <ul class="credits-features">
-                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Access to video creation tools</li>
-                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Captions, logo, and watermark</li>
-                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Download your finished videos</li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Access to video creation tools" data-mm="ဗီဒီယိုဖန်တီးရေး ကိရိယာများကို အသုံးပြုခွင့်">Access to video creation tools</span></li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Captions, logo, and watermark" data-mm="စာတန်းများ၊ လိုဂိုနှင့် ရေစာ">Captions, logo, and watermark</span></li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Download your finished videos" data-mm="ပြီးစီးသော ဗီဒီယိုများကို ဒေါင်းလုဒ်လုပ်ပါ">Download your finished videos</span></li>
               </ul>
-              <button class="credits-action secondary" type="button">Current package</button>
+              <button class="credits-action secondary" type="button"><span data-en="Current package" data-mm="လက်ရှိပက်ကေ့ချ်">Current package</span></button>
             </article>
 
             <article class="credits-card">
               <div class="credits-card-top">
-                <span class="credits-plan-label">PACKAGE 1</span>
-                <h3>Package 1</h3>
-                <p>A simple boost for your projects</p>
+                <span class="credits-plan-label"><span data-en="PACKAGE 1" data-mm="PACKAGE 1">PACKAGE 1</span></span>
+                <h3><span data-en="Package 1" data-mm="Package 1">Package 1</span></h3>
+                <p><span data-en="A simple boost for your projects" data-mm="သင့်ပရောဂျက်များအတွက် ရိုးရှင်းသော အထောက်အကူ">A simple boost for your projects</span></p>
               </div>
-              <div class="credits-price"><span class="credits-amount">7,000</span><span class="credits-currency">Ks</span></div>
+              <div class="credits-price"><span class="credits-amount">7,000</span><span class="credits-currency"><span data-en="Ks" data-mm="Ks">Ks</span></span></div>
               <ul class="credits-features">
-                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Video generation credits</li>
-                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Access to Studio tools</li>
-                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Download finished videos</li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Video generation credits" data-mm="ဗီဒီယိုဖန်တီးရန် ခရက်ဒစ်များ">Video generation credits</span></li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Access to Studio tools" data-mm="Studio ကိရိယာများကို အသုံးပြုခွင့်">Access to Studio tools</span></li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Download finished videos" data-mm="ပြီးစီးသော ဗီဒီယိုများကို ဒေါင်းလုဒ်လုပ်ပါ">Download finished videos</span></li>
               </ul>
-              <button class="credits-action secondary" type="button">Choose Package 1</button>
+              <button class="credits-action secondary" type="button"><span data-en="Choose Package 1" data-mm="Package 1 ကို ရွေးချယ်ပါ">Choose Package 1</span></button>
             </article>
 
             <article class="credits-card most-popular">
-              <span class="popular-badge">Most Popular</span>
+              <span class="popular-badge"><span data-en="Most Popular" data-mm="လူကြိုက်အများဆုံး">Most Popular</span></span>
               <div class="credits-card-top">
-                <span class="credits-plan-label">PACKAGE 2</span>
-                <h3>Package 2</h3>
-                <p>Our community’s favorite</p>
+                <span class="credits-plan-label"><span data-en="PACKAGE 2" data-mm="PACKAGE 2">PACKAGE 2</span></span>
+                <h3><span data-en="Package 2" data-mm="Package 2">Package 2</span></h3>
+                <p><span data-en="Our community’s favorite" data-mm="ကျွန်ုပ်တို့၏ အသိုင်းအဝိုင်းအတွင်း လူကြိုက်အများဆုံး">Our community’s favorite</span></p>
               </div>
-              <div class="credits-price"><span class="credits-amount">15,000</span><span class="credits-currency">Ks</span></div>
+              <div class="credits-price"><span class="credits-amount">15,000</span><span class="credits-currency"><span data-en="Ks" data-mm="Ks">Ks</span></span></div>
               <ul class="credits-features">
-                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Video generation credits</li>
-                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Access to Studio tools</li>
-                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Download finished videos</li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Video generation credits" data-mm="ဗီဒီယိုဖန်တီးရန် ခရက်ဒစ်များ">Video generation credits</span></li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Access to Studio tools" data-mm="Studio ကိရိယာများကို အသုံးပြုခွင့်">Access to Studio tools</span></li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Download finished videos" data-mm="ပြီးစီးသော ဗီဒီယိုများကို ဒေါင်းလုဒ်လုပ်ပါ">Download finished videos</span></li>
               </ul>
-              <button class="credits-action primary" type="button">Choose Package 2</button>
+              <button class="credits-action primary" type="button"><span data-en="Choose Package 2" data-mm="Package 2 ကို ရွေးချယ်ပါ">Choose Package 2</span></button>
             </article>
 
             <article class="credits-card">
               <div class="credits-card-top">
-                <span class="credits-plan-label">PACKAGE 3</span>
-                <h3>Package 3</h3>
-                <p>For your biggest ideas</p>
+                <span class="credits-plan-label"><span data-en="PACKAGE 3" data-mm="PACKAGE 3">PACKAGE 3</span></span>
+                <h3><span data-en="Package 3" data-mm="Package 3">Package 3</span></h3>
+                <p><span data-en="For your biggest ideas" data-mm="သင့်အကြီးမားဆုံး စိတ်ကူးများအတွက်">For your biggest ideas</span></p>
               </div>
-              <div class="credits-price"><span class="credits-amount">25,000</span><span class="credits-currency">Ks</span></div>
+              <div class="credits-price"><span class="credits-amount">25,000</span><span class="credits-currency"><span data-en="Ks" data-mm="Ks">Ks</span></span></div>
               <ul class="credits-features">
-                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Video generation credits</li>
-                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Access to Studio tools</li>
-                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Download finished videos</li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Video generation credits" data-mm="ဗီဒီယိုဖန်တီးရန် ခရက်ဒစ်များ">Video generation credits</span></li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Access to Studio tools" data-mm="Studio ကိရိယာများကို အသုံးပြုခွင့်">Access to Studio tools</span></li>
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Download finished videos" data-mm="ပြီးစီးသော ဗီဒီယိုများကို ဒေါင်းလုဒ်လုပ်ပါ">Download finished videos</span></li>
               </ul>
-              <button class="credits-action secondary" type="button">Choose Package 3</button>
+              <button class="credits-action secondary" type="button"><span data-en="Choose Package 3" data-mm="Package 3 ကို ရွေးချယ်ပါ">Choose Package 3</span></button>
             </article>
           </div>
         </div>
@@ -1433,73 +1517,73 @@
         <div class="history-page">
           <div class="history-expiry-banner">
             <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-            <span>Free account — each video is kept for 12 hours. Download it before it expires.</span>
+            <span><span data-en="Free account — each video is kept for 12 hours. Download it before it expires." data-mm="အခမဲ့အကောင့် — ဗီဒီယိုတစ်ခုစီကို 12 နာရီကြာ သိမ်းဆည်းထားပါမည်။ သက်တမ်းမကုန်မီ ဒေါင်းလုဒ်လုပ်ပါ။">Free account — each video is kept for 12 hours. Download it before it expires.</span></span>
           </div>
 
           <div class="history-toolbar">
             <label class="history-search">
               <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-              <input id="history-search-input" type="search" placeholder="Search by file name" aria-label="Search by file name" />
+              <input id="history-search-input" type="search" placeholder="Search by file name" aria-label="Search by file name"  data-en="Search by file name" data-mm="ဖိုင်အမည်ဖြင့် ရှာဖွေပါ" data-en-placeholder="Search by file name" data-mm-placeholder="ဖိုင်အမည်ဖြင့် ရှာဖွေပါ" data-en-aria-label="Search by file name" data-mm-aria-label="ဖိုင်အမည်ဖြင့် ရှာဖွေပါ"/>
             </label>
-            <label class="history-sort-label" for="history-sort">Sort</label>
-            <select class="history-sort" id="history-sort" aria-label="Sort video history">
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
+            <label class="history-sort-label" for="history-sort"><span data-en="Sort" data-mm="စီရန်">Sort</span></label>
+            <select class="history-sort" id="history-sort" aria-label="Sort video history" data-en="Sort video history" data-mm="ဗီဒီယိုမှတ်တမ်း စီရန်" data-en-aria-label="Sort video history" data-mm-aria-label="ဗီဒီယိုမှတ်တမ်း စီရန်">
+              <option value="newest" data-en="Newest first" data-mm="အသစ်ဆုံးကို အရင်ပြပါ">Newest first</option>
+              <option value="oldest" data-en="Oldest first" data-mm="အဟောင်းဆုံးကို အရင်ပြပါ">Oldest first</option>
             </select>
           </div>
 
-          <div class="history-filters" role="group" aria-label="Filter video history">
-            <button class="history-filter active" type="button" data-history-filter="all" aria-pressed="true">All</button>
-            <button class="history-filter" type="button" data-history-filter="ai-recap" aria-pressed="false">AI Recap</button>
-            <button class="history-filter" type="button" data-history-filter="pro" aria-pressed="false">Pro</button>
-            <button class="history-filter" type="button" data-history-filter="subtitle" aria-pressed="false">Subtitle</button>
-            <button class="history-filter" type="button" data-history-filter="manual" aria-pressed="false">Manual</button>
-            <button class="history-filter" type="button" data-history-filter="mm-my" aria-pressed="false">MM MY</button>
-            <button class="history-filter" type="button" data-history-filter="th-th" aria-pressed="false">TH TH</button>
-            <button class="history-filter" type="button" data-history-filter="gb-en" aria-pressed="false">GB EN</button>
+          <div class="history-filters" role="group" aria-label="Filter video history" data-en="Filter video history" data-mm="ဗီဒီယိုမှတ်တမ်း စစ်ထုတ်ရန်" data-en-aria-label="Filter video history" data-mm-aria-label="ဗီဒီယိုမှတ်တမ်း စစ်ထုတ်ရန်">
+            <button class="history-filter active" type="button" data-history-filter="all" aria-pressed="true"><span data-en="All" data-mm="အားလုံး">All</span></button>
+            <button class="history-filter" type="button" data-history-filter="ai-recap" aria-pressed="false"><span data-en="AI Recap" data-mm="AI အနှစ်ချုပ်">AI Recap</span></button>
+            <button class="history-filter" type="button" data-history-filter="pro" aria-pressed="false"><span data-en="Pro" data-mm="ပရို">Pro</span></button>
+            <button class="history-filter" type="button" data-history-filter="subtitle" aria-pressed="false"><span data-en="Subtitle" data-mm="စာတန်းထိုး">Subtitle</span></button>
+            <button class="history-filter" type="button" data-history-filter="manual" aria-pressed="false"><span data-en="Manual" data-mm="ကိုယ်တိုင်">Manual</span></button>
+            <button class="history-filter" type="button" data-history-filter="mm-my" aria-pressed="false"><span data-en="MM MY" data-mm="MM MY">MM MY</span></button>
+            <button class="history-filter" type="button" data-history-filter="th-th" aria-pressed="false"><span data-en="TH TH" data-mm="TH TH">TH TH</span></button>
+            <button class="history-filter" type="button" data-history-filter="gb-en" aria-pressed="false"><span data-en="GB EN" data-mm="GB EN">GB EN</span></button>
           </div>
 
           <div class="history-grid" id="history-grid">
             <article class="history-video-card" data-name="tiktok" data-category="manual" data-language="mm-my" data-created="2026-12-05T10:40:00">
               <div class="history-thumbnail">
-                <span class="history-language">MM MY</span>
+                <span class="history-language"><span data-en="MM MY" data-mm="MM MY">MM MY</span></span>
                 <i class="fa-solid fa-film" aria-hidden="true"></i>
                 <span class="history-duration">4:41</span>
               </div>
               <div class="history-card-content">
-                <div class="history-title-row"><h3>tiktok</h3><span class="history-type-badge">Manual</span></div>
-                <p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dec 5, 2026 · 10:40 AM</p>
-                <p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> Deletes in 10h 56m</p>
-                <button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Re-render</button>
+                <div class="history-title-row"><h3><span data-en="tiktok" data-mm="tiktok">tiktok</span></h3><span class="history-type-badge"><span data-en="Manual" data-mm="ကိုယ်တိုင်">Manual</span></span></div>
+                <p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> <span data-en="Dec 5, 2026 · 10:40 AM" data-mm="Dec 5, 2026 · 10:40 AM">Dec 5, 2026 · 10:40 AM</span></p>
+                <p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> <span data-en="Deletes in 10h 56m" data-mm="10h 56m အတွင်း ဖျက်ပါမည်">Deletes in 10h 56m</span></p>
+                <button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> <span data-en="Re-render" data-mm="ပြန်လည်ဖန်တီးပါ">Re-render</span></button>
               </div>
             </article>
 
             <article class="history-video-card" data-name="daily highlights" data-category="ai-recap" data-language="gb-en" data-created="2026-12-05T09:15:00">
-              <div class="history-thumbnail"><span class="history-language">GB EN</span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">3:18</span></div>
-              <div class="history-card-content"><div class="history-title-row"><h3>Daily highlights</h3><span class="history-type-badge">AI Recap</span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dec 5, 2026 · 9:15 AM</p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> Deletes in 9h 31m</p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Re-render</button></div>
+              <div class="history-thumbnail"><span class="history-language"><span data-en="GB EN" data-mm="GB EN">GB EN</span></span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">3:18</span></div>
+              <div class="history-card-content"><div class="history-title-row"><h3><span data-en="Daily highlights" data-mm="Daily highlights">Daily highlights</span></h3><span class="history-type-badge"><span data-en="AI Recap" data-mm="AI အနှစ်ချုပ်">AI Recap</span></span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> <span data-en="Dec 5, 2026 · 9:15 AM" data-mm="Dec 5, 2026 · 9:15 AM">Dec 5, 2026 · 9:15 AM</span></p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> <span data-en="Deletes in 9h 31m" data-mm="9h 31m အတွင်း ဖျက်ပါမည်">Deletes in 9h 31m</span></p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> <span data-en="Re-render" data-mm="ပြန်လည်ဖန်တီးပါ">Re-render</span></button></div>
             </article>
 
             <article class="history-video-card" data-name="travel cut" data-category="pro" data-language="th-th" data-created="2026-12-04T18:05:00">
-              <div class="history-thumbnail"><span class="history-language">TH TH</span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">2:05</span></div>
-              <div class="history-card-content"><div class="history-title-row"><h3>Travel cut</h3><span class="history-type-badge">Pro</span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dec 4, 2026 · 6:05 PM</p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> Deletes in 6h 20m</p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Re-render</button></div>
+              <div class="history-thumbnail"><span class="history-language"><span data-en="TH TH" data-mm="TH TH">TH TH</span></span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">2:05</span></div>
+              <div class="history-card-content"><div class="history-title-row"><h3><span data-en="Travel cut" data-mm="Travel cut">Travel cut</span></h3><span class="history-type-badge"><span data-en="Pro" data-mm="ပရို">Pro</span></span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> <span data-en="Dec 4, 2026 · 6:05 PM" data-mm="Dec 4, 2026 · 6:05 PM">Dec 4, 2026 · 6:05 PM</span></p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> <span data-en="Deletes in 6h 20m" data-mm="6h 20m အတွင်း ဖျက်ပါမည်">Deletes in 6h 20m</span></p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> <span data-en="Re-render" data-mm="ပြန်လည်ဖန်တီးပါ">Re-render</span></button></div>
             </article>
 
             <article class="history-video-card" data-name="subtitle demo" data-category="subtitle" data-language="mm-my" data-created="2026-12-04T15:30:00">
-              <div class="history-thumbnail"><span class="history-language">MM MY</span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">5:22</span></div>
-              <div class="history-card-content"><div class="history-title-row"><h3>Subtitle demo</h3><span class="history-type-badge">Subtitle</span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dec 4, 2026 · 3:30 PM</p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> Deletes in 3h 45m</p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Re-render</button></div>
+              <div class="history-thumbnail"><span class="history-language"><span data-en="MM MY" data-mm="MM MY">MM MY</span></span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">5:22</span></div>
+              <div class="history-card-content"><div class="history-title-row"><h3><span data-en="Subtitle demo" data-mm="Subtitle demo">Subtitle demo</span></h3><span class="history-type-badge"><span data-en="Subtitle" data-mm="စာတန်းထိုး">Subtitle</span></span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> <span data-en="Dec 4, 2026 · 3:30 PM" data-mm="Dec 4, 2026 · 3:30 PM">Dec 4, 2026 · 3:30 PM</span></p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> <span data-en="Deletes in 3h 45m" data-mm="3h 45m အတွင်း ဖျက်ပါမည်">Deletes in 3h 45m</span></p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> <span data-en="Re-render" data-mm="ပြန်လည်ဖန်တီးပါ">Re-render</span></button></div>
             </article>
 
             <article class="history-video-card" data-name="product story" data-category="manual" data-language="gb-en" data-created="2026-12-03T12:10:00">
-              <div class="history-thumbnail"><span class="history-language">GB EN</span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">1:39</span></div>
-              <div class="history-card-content"><div class="history-title-row"><h3>Product story</h3><span class="history-type-badge">Manual</span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dec 3, 2026 · 12:10 PM</p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> Deletes in 1h 04m</p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Re-render</button></div>
+              <div class="history-thumbnail"><span class="history-language"><span data-en="GB EN" data-mm="GB EN">GB EN</span></span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">1:39</span></div>
+              <div class="history-card-content"><div class="history-title-row"><h3><span data-en="Product story" data-mm="Product story">Product story</span></h3><span class="history-type-badge"><span data-en="Manual" data-mm="ကိုယ်တိုင်">Manual</span></span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> <span data-en="Dec 3, 2026 · 12:10 PM" data-mm="Dec 3, 2026 · 12:10 PM">Dec 3, 2026 · 12:10 PM</span></p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> <span data-en="Deletes in 1h 04m" data-mm="1h 04m အတွင်း ဖျက်ပါမည်">Deletes in 1h 04m</span></p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> <span data-en="Re-render" data-mm="ပြန်လည်ဖန်တီးပါ">Re-render</span></button></div>
             </article>
 
             <article class="history-video-card" data-name="week in review" data-category="ai-recap" data-language="th-th" data-created="2026-12-02T08:45:00">
-              <div class="history-thumbnail"><span class="history-language">TH TH</span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">2:50</span></div>
-              <div class="history-card-content"><div class="history-title-row"><h3>Week in review</h3><span class="history-type-badge">AI Recap</span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dec 2, 2026 · 8:45 AM</p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> Deletes in 56m</p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Re-render</button></div>
+              <div class="history-thumbnail"><span class="history-language"><span data-en="TH TH" data-mm="TH TH">TH TH</span></span><i class="fa-solid fa-film" aria-hidden="true"></i><span class="history-duration">2:50</span></div>
+              <div class="history-card-content"><div class="history-title-row"><h3><span data-en="Week in review" data-mm="Week in review">Week in review</span></h3><span class="history-type-badge"><span data-en="AI Recap" data-mm="AI အနှစ်ချုပ်">AI Recap</span></span></div><p class="history-datetime"><i class="fa-regular fa-calendar" aria-hidden="true"></i> <span data-en="Dec 2, 2026 · 8:45 AM" data-mm="Dec 2, 2026 · 8:45 AM">Dec 2, 2026 · 8:45 AM</span></p><p class="history-expiry"><i class="fa-regular fa-clock" aria-hidden="true"></i> <span data-en="Deletes in 56m" data-mm="56m အတွင်း ဖျက်ပါမည်">Deletes in 56m</span></p><button class="history-rerender" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> <span data-en="Re-render" data-mm="ပြန်လည်ဖန်တီးပါ">Re-render</span></button></div>
             </article>
           </div>
-          <p class="history-empty" id="history-empty" hidden>No videos match your search.</p>
+          <p class="history-empty" id="history-empty" hidden><span data-en="No videos match your search." data-mm="သင့်ရှာဖွေမှုနှင့် ကိုက်ညီသော ဗီဒီယိုများ မရှိပါ။">No videos match your search.</span></p>
         </div>
       </section>
 
@@ -1507,38 +1591,38 @@
       <section id="api-keys" class="page-section">
         <div class="card" style="margin-top: 20px">
           <p style="margin-bottom: 20px; color: var(--text-muted)">
-            API Key ရယူရန် အောက်ပါ Link များကို နှိပ်ပါ။
+            <span data-en="API Key ရယူရန် အောက်ပါ Link များကို နှိပ်ပါ။" data-mm="API Key များရယူရန် အောက်ပါလင့်ခ်များကို နှိပ်ပါ။">API Key ရယူရန် အောက်ပါ Link များကို နှိပ်ပါ။</span>
           </p>
           <div class="api-item">
             <div>
-              <h4>AI Ideas API (OpenAI)</h4>
+              <h4><span data-en="AI Ideas API (OpenAI)" data-mm="AI အကြံဉာဏ် API (OpenAI)">AI Ideas API (OpenAI)</span></h4>
               <a
                 href="https://platform.openai.com/api-keys"
                 target="_blank"
                 class="api-link"
-                >Get Key <i class="fa-solid fa-arrow-up-right-from-square"></i
+                ><span data-en="Get Key" data-mm="ရယူရန်">Get Key</span> <i class="fa-solid fa-arrow-up-right-from-square"></i
               ></a>
             </div>
-            <input type="password" class="input-field" placeholder="sk-..." />
+            <input type="password" class="input-field" placeholder="sk-..."  data-en="sk-..." data-mm="sk-..." data-en-placeholder="sk-..." data-mm-placeholder="sk-..."/>
           </div>
           <div class="api-item">
             <div>
-              <h4>Voice API (ElevenLabs)</h4>
+              <h4><span data-en="Voice API (ElevenLabs)" data-mm="အသံ API (ElevenLabs)">Voice API (ElevenLabs)</span></h4>
               <a
                 href="https://elevenlabs.io/app/settings/api-keys"
                 target="_blank"
                 class="api-link"
-                >Get Key <i class="fa-solid fa-arrow-up-right-from-square"></i
+                ><span data-en="Get Key" data-mm="ရယူရန်">Get Key</span> <i class="fa-solid fa-arrow-up-right-from-square"></i
               ></a>
             </div>
             <input
               type="password"
               class="input-field"
               placeholder="Enter ElevenLabs Key..."
-            />
+             data-en="Enter ElevenLabs Key..." data-mm="ElevenLabs Key ကို ထည့်ပါ..." data-en-placeholder="Enter ElevenLabs Key..." data-mm-placeholder="ElevenLabs Key ကို ထည့်ပါ..."/>
           </div>
           <button class="btn-generate" style="margin-top: 20px">
-            Save API Keys
+            <span data-en="Save API Keys" data-mm="API Key များကို သိမ်းဆည်းရန်">Save API Keys</span>
           </button>
         </div>
       </section>
@@ -1553,16 +1637,16 @@
             class="fa-brands fa-telegram"
             style="font-size: 4rem; color: #0088cc; margin-bottom: 20px"
           ></i>
-          <h3>Telegram Support</h3>
+          <h3><span data-en="Telegram Support" data-mm="Telegram အကူအညီ">Telegram Support</span></h3>
           <p style="color: var(--text-muted); margin: 15px 0">
-            အကူအညီ လိုအပ်ပါက ကျွန်တော်တို့ရဲ့ Telegram မှာ ဆက်သွယ်နိုင်ပါတယ်။
+            <span data-en="အကူအညီ လိုအပ်ပါက ကျွန်တော်တို့ရဲ့ Telegram မှာ ဆက်သွယ်နိုင်ပါတယ်။" data-mm="အကူအညီလိုအပ်ပါက ကျွန်ုပ်တို့၏ Telegram မှတစ်ဆင့် ဆက်သွယ်နိုင်ပါသည်။">အကူအညီ လိုအပ်ပါက ကျွန်တော်တို့ရဲ့ Telegram မှာ ဆက်သွယ်နိုင်ပါတယ်။</span>
           </p>
           <a
             href="https://t.me/yourusername"
             target="_blank"
             class="btn-generate"
             style="width: auto; display: inline-flex"
-            >Join Telegram Channel</a
+            ><span data-en="Join Telegram Channel" data-mm="Telegram ချန်နယ်သို့ ဝင်ရန်">Join Telegram Channel</span></a
           >
         </div>
       </section>
@@ -1573,7 +1657,7 @@
           <div class="left-column">
             <div class="card">
               <div class="card-title">
-                <i class="fa-solid fa-user-circle"></i> Account Info
+                <i class="fa-solid fa-user-circle"></i> <span data-en="Account Info" data-mm="အကောင့်အချက်အလက်">Account Info</span>
               </div>
               <div
                 style="
@@ -1583,15 +1667,15 @@
                   margin-bottom: 20px;
                 "
               >
-                <div class="avatar">RC</div>
+                <div class="avatar"><span data-en="RC" data-mm="RC">RC</span></div>
                 <div>
-                  <h3>Red Cat User</h3>
-                  <p style="color: var(--text-muted)">user@example.com</p>
+                  <h3><span data-en="Red Cat User" data-mm="Red Cat အသုံးပြုသူ">Red Cat User</span></h3>
+                  <p style="color: var(--text-muted)"><span data-en="user@example.com" data-mm="user@example.com">user@example.com</span></p>
                   <span
                     id="current-plan-badge"
                     class="badge"
                     style="background: #ffd700; color: #000; margin-top: 5px"
-                    >Free Plan</span
+                    ><span data-en="Free Plan" data-mm="အခမဲ့အစီအစဉ်">Free Plan</span></span
                   >
                 </div>
               </div>
@@ -1599,36 +1683,36 @@
                 class="btn-outline"
                 style="margin-bottom: 10px; width: 100%"
               >
-                Change Profile
+                <span data-en="Change Profile" data-mm="ပရိုဖိုင် ပြောင်းရန်">Change Profile</span>
               </button>
               <button
                 class="btn-login"
                 style="width: 100%; background: #ff4b4b; color: white"
               >
-                Logout
+                <span data-en="Logout" data-mm="အကောင့်မှ ထွက်ရန်">Logout</span>
               </button>
             </div>
           </div>
           <div class="right-column">
             <div class="card">
               <div class="card-title">
-                <i class="fa-solid fa-chart-pie"></i> Usage Statistics
+                <i class="fa-solid fa-chart-pie"></i> <span data-en="Usage Statistics" data-mm="အသုံးပြုမှုစာရင်းအင်း">Usage Statistics</span>
               </div>
               <div class="stat-item">
-                <span>Videos Generated:</span>
-                <strong id="usage-total-count">0 Videos</strong>
+                <span><span data-en="Videos Generated:" data-mm="ဖန်တီးထားသော ဗီဒီယိုများ:">Videos Generated:</span></span>
+                <strong id="usage-total-count"><span data-en="0 Videos" data-mm="ဗီဒီယို 0 ခု">0 Videos</span></strong>
               </div>
               <div class="stat-item">
-                <span>Today:</span>
+                <span><span data-en="Today:" data-mm="ယနေ့:">Today:</span></span>
                 <strong id="usage-daily-count">0 / 3</strong>
               </div>
               <div class="stat-item">
-                <span>This Week:</span>
+                <span><span data-en="This Week:" data-mm="ယခုအပတ်:">This Week:</span></span>
                 <strong id="usage-weekly-count">0 / 15</strong>
               </div>
               <div class="stat-item">
-                <span>Credit Balance:</span>
-                <strong style="color: #4f75ff">50 / 100 Credits</strong>
+                <span><span data-en="Credit Balance:" data-mm="ခရက်ဒစ်လက်ကျန်:">Credit Balance:</span></span>
+                <strong style="color: #4f75ff"><span data-en="50 / 100 Credits" data-mm="ခရက်ဒစ် 50 / 100">50 / 100 Credits</span></strong>
               </div>
               <div class="progress-bar">
                 <div class="progress" style="width: 50%"></div>
@@ -1640,7 +1724,7 @@
                   margin-top: 10px;
                 "
               >
-                50% used this month
+                <span data-en="50% used this month" data-mm="ဤလအတွင်း 50% အသုံးပြုပြီး">50% used this month</span>
               </p>
             </div>
           </div>

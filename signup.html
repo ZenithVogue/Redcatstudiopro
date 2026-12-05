@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="my">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ff4b4b" />
-    <title>Create account | Red Cat Studio</title>
+    <title data-en="Create account | Red Cat Studio" data-mm="အကောင့်ဖွင့်ရန် | Red Cat Studio">အကောင့်ဖွင့်ရန် | Red Cat Studio</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -24,56 +24,62 @@
       } catch (_) {}
     </script>
     <main class="auth-shell">
+      <label class="auth-language-label" for="auth-language" data-en="Language" data-mm="ဘာသာစကား">ဘာသာစကား</label>
+      <select class="auth-language" id="auth-language" onchange="changeAuthLanguage(this.value)" aria-label="Language" data-en="Language" data-mm="ဘာသာစကား" data-en-aria-label="Language" data-mm-aria-label="ဘာသာစကား">
+        <option value="my" data-en="Burmese" data-mm="မြန်မာ">မြန်မာ</option>
+        <option value="en" data-en="English" data-mm="အင်္ဂလိပ်">English</option>
+      </select>
+
       <a class="auth-brand" href="index.html">
         <i class="fa-solid fa-cat" aria-hidden="true"></i>
-        <span>Red Cat Studio</span>
+        <span data-en="Red Cat Studio" data-mm="Red Cat Studio">Red Cat Studio</span>
       </a>
       <section class="auth-card" aria-labelledby="signup-title">
-        <h1 id="signup-title">Create your account</h1>
-        <p class="auth-intro">Sign up to start creating videos with Red Cat Studio.</p>
+        <h1 id="signup-title" data-en="Create your account" data-mm="သင့်အကောင့်ကို ဖန်တီးပါ">သင့်အကောင့်ကို ဖန်တီးပါ</h1>
+        <p class="auth-intro" data-en="Sign up to start creating videos with Red Cat Studio." data-mm="Red Cat Studio ဖြင့် ဗီဒီယိုများ စတင်ဖန်တီးရန် စာရင်းသွင်းပါ။">Red Cat Studio ဖြင့် ဗီဒီယိုများ စတင်ဖန်တီးရန် စာရင်းသွင်းပါ။</p>
         <form
           class="auth-form"
           onsubmit="showAuthPlaceholder(event, 'signup-message')"
         >
           <div class="auth-field">
-            <label for="signup-name">Name</label>
+            <label for="signup-name" data-en="Name" data-mm="အမည်">အမည်</label>
             <input
               class="input-field"
               id="signup-name"
               type="text"
               autocomplete="name"
-              placeholder="Your name"
+              placeholder="သင့်အမည်" data-en="Your name" data-mm="သင့်အမည်" data-en-placeholder="Your name" data-mm-placeholder="သင့်အမည်"
               required
             />
           </div>
           <div class="auth-field">
-            <label for="signup-email">Email</label>
+            <label for="signup-email" data-en="Email" data-mm="အီးမေးလ်">အီးမေးလ်</label>
             <input
               class="input-field"
               id="signup-email"
               type="email"
               autocomplete="email"
-              placeholder="you@example.com"
+              placeholder="you@example.com" data-en="you@example.com" data-mm="you@example.com" data-en-placeholder="you@example.com" data-mm-placeholder="you@example.com"
               required
             />
           </div>
           <div class="auth-field">
-            <label for="signup-password">Password</label>
+            <label for="signup-password" data-en="Password" data-mm="စကားဝှက်">စကားဝှက်</label>
             <input
               class="input-field"
               id="signup-password"
               type="password"
               autocomplete="new-password"
               minlength="8"
-              placeholder="At least 8 characters"
+              placeholder="အနည်းဆုံး စာလုံး ၈ လုံး" data-en="At least 8 characters" data-mm="အနည်းဆုံး စာလုံး ၈ လုံး" data-en-placeholder="At least 8 characters" data-mm-placeholder="အနည်းဆုံး စာလုံး ၈ လုံး"
               required
             />
           </div>
-          <button class="auth-submit" type="submit">Create account</button>
+          <button class="auth-submit" type="submit" data-en="Create account" data-mm="အကောင့်ဖွင့်ရန်">အကောင့်ဖွင့်ရန်</button>
         </form>
-        <p class="auth-message" id="signup-message" role="status" aria-live="polite"></p>
+        <p class="auth-message" id="signup-message" role="status" aria-live="polite" data-en="" data-mm=""></p>
         <p class="auth-switch">
-          Already have an account? <a href="login.html">Login</a>
+          <span data-en="Already have an account?" data-mm="အကောင့်ရှိပြီးသားလား။">အကောင့်ရှိပြီးသားလား။</span> <a href="login.html" data-en="Login" data-mm="ဝင်ရောက်ရန်">ဝင်ရောက်ရန်</a>
         </p>
       </section>
     </main>
@@ -81,8 +87,34 @@
       function showAuthPlaceholder(event, messageId) {
         event.preventDefault();
         document.getElementById(messageId).textContent =
-          "Account creation is not connected yet.";
+          document.documentElement.lang === "en" ? "Account creation is not connected yet." : "အကောင့်ဖွင့်စနစ်ကို မချိတ်ဆက်ရသေးပါ။";
       }
+      function changeAuthLanguage(language) {
+        const lang = language === "en" ? "en" : "my";
+        const locale = lang === "en" ? "en" : "mm";
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-en][data-mm]").forEach((el) => {
+          const en = el.getAttribute("data-en") || "";
+          const mm = el.getAttribute("data-mm") || "";
+          const current = (el.textContent || "").trim();
+          if (el.tagName === "OPTION" || (el.children.length === 0 && (current === en || current === mm))) {
+            el.textContent = locale === "en" ? en : mm;
+          }
+        });
+        document.querySelectorAll("[data-en-placeholder][data-mm-placeholder]").forEach((el) => {
+          el.placeholder = el.getAttribute(`data-${locale}-placeholder`);
+        });
+        document.querySelectorAll("[data-en-aria-label][data-mm-aria-label]").forEach((el) => {
+          el.setAttribute("aria-label", el.getAttribute(`data-${locale}-aria-label`));
+        });
+        localStorage.setItem("redcat-language", lang);
+      }
+      document.addEventListener("DOMContentLoaded", () => {
+        const saved = localStorage.getItem("redcat-language") === "en" ? "en" : "my";
+        const selector = document.getElementById("auth-language");
+        if (selector) selector.value = saved;
+        changeAuthLanguage(saved);
+      });
     </script>
   </body>
 </html>

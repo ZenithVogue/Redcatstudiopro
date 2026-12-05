@@ -1,3 +1,46 @@
+// ================== English / Burmese UI localization ==================
+const LANGUAGE_STORAGE_KEY = "redcat-language";
+
+function getUiLanguage() {
+  return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "en" ? "en" : "my";
+}
+
+function uiText(english, burmese) {
+  return getUiLanguage() === "en" ? english : burmese;
+}
+
+function changeLanguage(lang) {
+  const language = lang === "en" ? "en" : "my";
+  const attributeLanguage = language === "en" ? "en" : "mm";
+  document.documentElement.lang = language;
+
+  document.querySelectorAll("[data-en][data-mm]").forEach((element) => {
+    const english = element.getAttribute("data-en") || "";
+    const burmese = element.getAttribute("data-mm") || "";
+    const translated = attributeLanguage === "en" ? english : burmese;
+    const placeholder = element.getAttribute(`data-${attributeLanguage}-placeholder`);
+    const ariaLabel = element.getAttribute(`data-${attributeLanguage}-aria-label`);
+    if (placeholder !== null) element.setAttribute("placeholder", placeholder);
+    if (ariaLabel !== null) element.setAttribute("aria-label", ariaLabel);
+
+    // Only replace standalone text when it matches one of the translations.
+    // This keeps icon-only buttons, nested markup, and their event handlers intact.
+    const tag = element.tagName;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+    if (tag === "OPTION" || tag === "TITLE" || element.children.length === 0) {
+      const currentText = (element.textContent || "").trim();
+      if (tag === "OPTION" || tag === "TITLE" || currentText === english || currentText === burmese) {
+        element.textContent = translated;
+      }
+    }
+  });
+
+  localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  const selector = document.getElementById("voice-lang-select");
+  if (selector && selector.value !== language) selector.value = language;
+  if (typeof updateVoiceList === "function") updateVoiceList(language);
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   // Theme Toggle
   const themeToggle = document.getElementById("themeToggle");
@@ -151,7 +194,7 @@ function previewMedia(input, previewId) {
       const video = document.createElement("video");
       video.src = URL.createObjectURL(file);
       video.controls = true;
-      video.autoplay = true;
+      video.autoplay = false;
       video.loop = true;
       previewBox.appendChild(video);
     }
@@ -172,22 +215,27 @@ function previewMedia(input, previewId, deleteBtnId) {
     const textSpan = previewBox.querySelector(".preview-text");
     if (textSpan) textSpan.style.display = "none";
 
-    const oldMedia = previewBox.querySelector("img, video");
+    const oldMedia = previewBox.querySelector(".uploaded-visual");
     if (oldMedia) oldMedia.remove();
 
     if (fileType.startsWith("image/")) {
       const img = document.createElement("img");
+      img.className = "uploaded-visual";
       img.src = URL.createObjectURL(file);
+      img.style.cssText = "position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:contain;";
       img.style.width = "100%";
       img.style.height = "100%";
       img.style.objectFit = "contain";
       previewBox.appendChild(img);
     } else if (fileType.startsWith("video/")) {
       const video = document.createElement("video");
+      video.className = "uploaded-visual";
       video.src = URL.createObjectURL(file);
       video.controls = true;
-      video.autoplay = true;
+      video.autoplay = false;
       video.loop = true;
+      video.preload = "metadata";
+      video.style.cssText = "position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:contain;";
       video.style.width = "100%";
       video.style.height = "100%";
       video.style.objectFit = "contain";
@@ -213,7 +261,7 @@ function removeVisual(type) {
   const input = document.getElementById(inputId);
 
   // ပုံ/ဗီဒီယို ဖျက်မယ်
-  const media = previewBox.querySelector("img, video");
+  const media = previewBox.querySelector(".uploaded-visual");
   if (media) media.remove();
 
   // စာသား ပြန်ပြမယ်
@@ -235,7 +283,9 @@ function loadAudio(input, playerBoxId) {
     audioTag.src = URL.createObjectURL(file);
     playerBox.style.display = "block";
     // တင်ပြီးတာနဲ့ တစ်ခါတည်း နားထောင်ကြည့်လို့ရအောင်
-    audioTag.play().catch((e) => console.log("Play blocked:", e));
+    audioTag.pause();
+    audioTag.currentTime = 0;
+    audioTag.preload = "metadata";
   }
 }
 
@@ -404,19 +454,24 @@ function previewMedia(input, previewId, deleteBtnId) {
     const textSpan = previewBox.querySelector(".preview-text");
     if (textSpan) textSpan.style.display = "none";
 
-    const oldMedia = previewBox.querySelector("img, video");
+    const oldMedia = previewBox.querySelector(".uploaded-visual");
     if (oldMedia) oldMedia.remove();
 
     if (fileType.startsWith("image/")) {
       const img = document.createElement("img");
+      img.className = "uploaded-visual";
       img.src = URL.createObjectURL(file);
+      img.style.cssText = "position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:contain;";
       previewBox.appendChild(img);
     } else if (fileType.startsWith("video/")) {
       const video = document.createElement("video");
+      video.className = "uploaded-visual";
       video.src = URL.createObjectURL(file);
       video.controls = true;
-      video.autoplay = true;
+      video.autoplay = false;
       video.loop = true;
+      video.preload = "metadata";
+      video.style.cssText = "position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:contain;";
       previewBox.appendChild(video);
     }
     if (deleteBtn) deleteBtn.style.display = "flex";
@@ -435,7 +490,7 @@ function removeVisual(type) {
   const deleteBtn = document.getElementById(deleteBtnId);
   const input = document.getElementById(inputId);
 
-  const media = previewBox.querySelector("img, video");
+  const media = previewBox.querySelector(".uploaded-visual");
   if (media) media.remove();
 
   const textSpan = previewBox.querySelector(".preview-text");
@@ -453,7 +508,9 @@ function loadAudio(input, playerBoxId, audioId) {
     const file = input.files[0];
     audioTag.src = URL.createObjectURL(file);
     playerBox.style.display = "block";
-    audioTag.play().catch((e) => console.log("Play blocked:", e));
+    audioTag.pause();
+    audioTag.currentTime = 0;
+    audioTag.preload = "metadata";
   }
 }
 
@@ -747,69 +804,91 @@ function updateWatermark(type, text) {
 
 // Logo တင်ရင် Preview ပြပြီး Delete လုပ်လို့ရအောင် လုပ်ခြင်း
 function loadOverlay(input, type, overlayType) {
-  if (input.files && input.files[0]) {
-    const file = input.files[0];
-    const previewBox = document.getElementById(
-      `preview-${type === "dash" ? "dashboard" : "autostudio"}`,
-    );
-    const overlayImg = document.getElementById(
-      `overlay-${overlayType}-${type}`,
-    );
-    const settingsId = `${type}-${overlayType}-settings`;
-    const sizeControl = document.getElementById(`${type}-logo-size`);
-    const opacityControl = document.getElementById(`${type}-logo-opacity`);
+  if (!input.files || !input.files[0]) return;
 
-    if (overlayType === "logo") {
-      // Right Sidebar က Preview Box မှာ ပြမယ်
-      const previewImg = document.getElementById(`${type}-logo-preview`);
-      const icon = document.getElementById(`${type}-logo-icon`);
-      const txt = document.getElementById(`${type}-logo-text`);
+  const file = input.files[0];
+  const previewId = type === "dash" ? "preview-dashboard" : "preview-autostudio";
+  const previewBox = document.getElementById(previewId);
+  if (!previewBox) return;
 
+  const isLogo = overlayType === "logo";
+  const imageId = isLogo
+    ? `overlay-logo-${type}`
+    : `overlay-watermark-image-${type}`;
+  let overlayImg = document.getElementById(imageId);
+  if (!overlayImg) {
+    overlayImg = document.createElement("img");
+    overlayImg.id = imageId;
+    overlayImg.className = "overlay-element";
+    previewBox.appendChild(overlayImg);
+  }
+
+  if (isLogo) {
+    const previewImg = document.getElementById(`${type}-logo-preview`);
+    const icon = document.getElementById(`${type}-logo-icon`);
+    const text = document.getElementById(`${type}-logo-text`);
+    if (previewImg) {
       previewImg.src = URL.createObjectURL(file);
       previewImg.style.display = "block";
-      icon.style.display = "none";
-      txt.style.display = "none";
-
-      // Video ပေါ်မှာ ပြမယ်
-      overlayImg.src = URL.createObjectURL(file);
-      overlayImg.style.display = "block";
-      overlayImg.style.position = "absolute";
-      overlayImg.style.left = "10px";
-      overlayImg.style.top = "10px";
-      overlayImg.style.right = "auto";
-      overlayImg.style.bottom = "auto";
-      overlayImg.style.transform = "none";
-      overlayImg.style.width = `${sizeControl ? sizeControl.value : 50}px`;
-      overlayImg.style.height = "auto";
-      overlayImg.style.maxWidth = "100%";
-      overlayImg.style.maxHeight = "100%";
-      overlayImg.style.objectFit = "contain";
-      overlayImg.style.opacity = opacityControl ? opacityControl.value : "1";
-      overlayImg.draggable = false;
-      overlayImg.style.zIndex = "5";
-      document.getElementById(settingsId).style.display = "block";
-
-      makeDraggable(overlayImg);
-      clampElementToPreview(overlayImg);
     }
+    if (icon) icon.style.display = "none";
+    if (text) text.style.display = "none";
   }
-}
 
+  overlayImg.src = URL.createObjectURL(file);
+  overlayImg.classList.add("overlay-element", isLogo ? "overlay-logo" : "overlay-watermark-image");
+  overlayImg.style.display = "block";
+  overlayImg.style.position = "absolute";
+  overlayImg.style.left = isLogo ? "auto" : "10px";
+  overlayImg.style.right = isLogo ? "10px" : "auto";
+  overlayImg.style.top = isLogo ? "10px" : "auto";
+  overlayImg.style.bottom = isLogo ? "auto" : "10px";
+  overlayImg.style.width = isLogo
+    ? `${document.getElementById(`${type}-logo-size`)?.value || 50}px`
+    : "80px";
+  overlayImg.style.height = "auto";
+  overlayImg.style.maxWidth = "100%";
+  overlayImg.style.maxHeight = "100%";
+  overlayImg.style.objectFit = "contain";
+  overlayImg.style.opacity = isLogo
+    ? document.getElementById(`${type}-logo-opacity`)?.value || "1"
+    : "0.75";
+  overlayImg.style.zIndex = "6";
+  overlayImg.draggable = false;
+
+  const settingsId = isLogo ? `${type}-logo-settings` : null;
+  if (settingsId) {
+    const settings = document.getElementById(settingsId);
+    if (settings) settings.style.display = "block";
+  }
+
+  makeDraggable(overlayImg);
+  clampElementToPreview(overlayImg);
+}
 function removeOverlay(type, overlayType) {
-  const overlayImg = document.getElementById(`overlay-${overlayType}-${type}`);
+  const imageId = overlayType === "watermark-image"
+    ? `overlay-watermark-image-${type}`
+    : `overlay-logo-${type}`;
+  const overlayImg = document.getElementById(imageId);
+  if (overlayImg) {
+    overlayImg.removeAttribute("src");
+    overlayImg.style.display = "none";
+  }
 
   if (overlayType === "logo") {
-    overlayImg.style.display = "none";
-    overlayImg.src = "";
-
-    // Upload Box ကို ပုံမှန်ပြန်ထားမယ်
-    document.getElementById(`${type}-logo-preview`).style.display = "none";
-    document.getElementById(`${type}-logo-icon`).style.display = "block";
-    document.getElementById(`${type}-logo-text`).style.display = "block";
-    document.getElementById(`file-${type}-logo`).value = "";
+    const previewImg = document.getElementById(`${type}-logo-preview`);
+    const icon = document.getElementById(`${type}-logo-icon`);
+    const text = document.getElementById(`${type}-logo-text`);
+    if (previewImg) previewImg.style.display = "none";
+    if (icon) icon.style.display = "block";
+    if (text) text.style.display = "block";
+    const input = document.getElementById(`file-${type}-logo`);
+    if (input) input.value = "";
+  } else {
+    const input = document.getElementById(`file-${type}-watermark-image`);
+    if (input) input.value = "";
   }
 }
-
 function updateOverlayStyle(type, overlayType, property, value) {
   const overlayId =
     overlayType === "watermark"
@@ -1085,7 +1164,8 @@ function loadCommentaryVideo(input, url = null) {
     const video = document.createElement("video");
     video.src = URL.createObjectURL(input.files[0]);
     video.controls = true;
-    video.autoplay = true;
+    video.autoplay = false;
+    video.preload = "metadata";
     video.style.width = "100%";
     video.style.height = "100%";
     video.style.objectFit = "contain";
@@ -1121,7 +1201,7 @@ function showCommentaryIdeas() {
 const API_URL = "https://redcatpro-backend.onrender.com/generate";
 
 document.addEventListener("DOMContentLoaded", () => {
-  updateVoiceList("my"); // Default မြန်မာ
+  changeLanguage(getUiLanguage());
 });
 
 function refreshPlanUsageUI() {
@@ -1134,15 +1214,21 @@ function refreshPlanUsageUI() {
   const dailyCount = document.getElementById("usage-daily-count");
   const weeklyCount = document.getElementById("usage-weekly-count");
 
-  if (planBadge) planBadge.textContent = `${summary.plan.name} Plan`;
-  if (totalCount) totalCount.textContent = `${summary.usage.totalCount} Videos`;
+  const planName = String(summary.plan.name || "Free");
+  const localizedPlanName = planName.toLowerCase() === "free"
+    ? uiText("Free", "အခမဲ့")
+    : planName.toLowerCase() === "paid"
+      ? uiText("Paid", "အခပေး")
+      : planName;
+  if (planBadge) planBadge.textContent = `${localizedPlanName} ${uiText("Plan", "အစီအစဉ်")}`;
+  if (totalCount) totalCount.textContent = `${summary.usage.totalCount} ${uiText("Videos", "ဗီဒီယိုများ")}`;
   if (dailyCount) {
     const limit = summary.plan.limits.dailyExports;
-    dailyCount.textContent = `${summary.usage.dailyCount} / ${limit ?? "Unlimited"}`;
+    dailyCount.textContent = `${summary.usage.dailyCount} / ${limit ?? uiText("Unlimited", "အကန့်အသတ်မရှိ")}`;
   }
   if (weeklyCount) {
     const limit = summary.plan.limits.weeklyExports;
-    weeklyCount.textContent = `${summary.usage.weeklyCount} / ${limit ?? "Unlimited"}`;
+    weeklyCount.textContent = `${summary.usage.weeklyCount} / ${limit ?? uiText("Unlimited", "အကန့်အသတ်မရှိ")}`;
   }
 }
 
@@ -1152,7 +1238,7 @@ function showRenderStatus(previewBox) {
   const status = document.createElement("div");
   status.className = "render-status";
   status.setAttribute("role", "status");
-  status.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><p>Rendering video… Please wait.</p>';
+  status.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><p>${uiText("Rendering video… Please wait.", "ဗီဒီယိုကို ဖန်တီးနေပါသည်… ခဏစောင့်ပါ။")}</p>`;
   status.style.cssText = "position:absolute; inset:0; z-index:15; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; color:white; background:rgba(0,0,0,.58); text-align:center; pointer-events:none;";
   previewBox.appendChild(status);
   return status;
@@ -1188,7 +1274,7 @@ function showGeneratedVideo(studio, blob) {
   download.className = "btn-generate generated-video-download";
   download.href = videoUrl;
   download.download = "motivation_video.mp4";
-  download.innerHTML = '<i class="fa-solid fa-download" aria-hidden="true"></i> Download';
+  download.innerHTML = `<i class="fa-solid fa-download" aria-hidden="true"></i> ${uiText("Download", "ဒေါင်းလုဒ်လုပ်ရန်")}`;
   download.style.cssText = "position:absolute; bottom:10px; right:10px; z-index:20; width:auto;";
   previewBox.appendChild(download);
 
@@ -1207,7 +1293,7 @@ async function generateVideoProcess(studio) {
 
   const originalMarkup = button.innerHTML;
   button.disabled = true;
-  button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Rendering…';
+  button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Rendering…", "ဖန်တီးနေပါသည်…")}`;
 
   try {
     const result = await window.RedCatPlanUsage.runIfAllowed(async () => {
@@ -1254,11 +1340,16 @@ async function generateVideoProcess(studio) {
       refreshPlanUsageUI();
     } else if (result.code === "plan-limit-reached") {
       const period = result.allowance.reason === "weekly-limit" ? "weekly" : "daily";
-      window.alert(`The ${result.allowance.planKey} plan's ${period} export limit has been reached.`);
+      const localizedPlan = result.allowance.planKey === "free" ? uiText("Free", "အခမဲ့") : uiText("Paid", "အခပေး");
+      const localizedPeriod = period === "weekly" ? uiText("weekly", "အပတ်စဉ်") : uiText("daily", "နေ့စဉ်");
+      window.alert(uiText(
+        `The ${result.allowance.planKey} plan's ${period} export limit has been reached.`,
+        `${localizedPlan} အစီအစဉ်၏ ${localizedPeriod} ထုတ်ယူမှုကန့်သတ်ချက် ပြည့်သွားပါပြီ။`,
+      ));
     } else if (result.code === "missing-inputs") {
-      window.alert("Please upload both an audio file and an image/video before exporting.");
+      window.alert(uiText("Please upload both an audio file and an image/video before exporting.", "ထုတ်ယူမီ အသံဖိုင်နှင့် ပုံ/ဗီဒီယို နှစ်မျိုးလုံးကို တင်ပေးပါ။"));
     } else {
-      window.alert("Video export failed. Please check the backend service and try again. No usage was recorded.");
+      window.alert(uiText("Video export failed. Please check the backend service and try again. No usage was recorded.", "ဗီဒီယိုထုတ်ယူမှု မအောင်မြင်ပါ။ Backend ဝန်ဆောင်မှုကို စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။ အသုံးပြုမှုစာရင်းတွင် မထည့်သွင်းထားပါ။"));
     }
   } finally {
     button.disabled = false;
@@ -1383,3 +1474,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderHistory();
 });
+
+
+function updateMediaControl(audioId, property, rawValue) {
+  const audio = document.getElementById(audioId);
+  const slider = document.getElementById(`${audioId}-${property}`);
+  const output = document.getElementById(`${audioId}-${property}-value`);
+  if (!audio || !slider) return;
+
+  const min = Number(slider.min);
+  const max = Number(slider.max);
+  const step = Number(slider.step) || 0.01;
+  let value = Number(rawValue);
+  if (!Number.isFinite(value)) return;
+  value = Math.min(max, Math.max(min, value));
+  value = Math.round(value / step) * step;
+  slider.value = String(value);
+
+  if (property === "volume") {
+    audio.volume = value;
+    if (output) output.textContent = `${Math.round(value * 100)}%`;
+  } else if (property === "speed") {
+    audio.playbackRate = value;
+    if (output) output.textContent = `${value.toFixed(1)}x`;
+  }
+}
+
+function adjustMediaControl(audioId, property, delta) {
+  const slider = document.getElementById(`${audioId}-${property}`);
+  if (!slider) return;
+  const nextValue = Number(slider.value) + Number(delta);
+  updateMediaControl(audioId, property, nextValue);
+}

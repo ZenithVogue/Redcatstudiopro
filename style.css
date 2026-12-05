@@ -2503,3 +2503,75 @@ body.dark-mode .history-expiry-banner {
     grid-column: 1 / -1;
   }
 }
+
+/* Audio volume and playback-speed controls */
+.media-adjustments {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+.media-adjustment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.media-adjustment-heading output {
+  min-width: 42px;
+  color: var(--text-color);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.media-adjustment-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.media-adjustment-controls input[type="range"] {
+  flex: 1;
+  min-width: 40px;
+  accent-color: var(--primary-color);
+}
+.media-adjustment-controls .btn-sm {
+  min-width: 30px;
+  padding: 4px 8px;
+  color: var(--text-color);
+}
+.watermark-image-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.watermark-image-controls .btn-outline {
+  width: auto;
+  flex: 1 1 140px;
+  padding: 9px 10px;
+  font-size: 0.82rem;
+}
+.video-preview > .uploaded-visual {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.video-preview > img.overlay-element {
+  height: auto;
+  object-fit: contain;
+  touch-action: none;
+  user-select: none;
+}
+
+/* Burmese UI text uses a Myanmar-capable font while preserving the existing theme. */
+html[lang="my"] body { font-family: "Noto Sans Myanmar", Inter, sans-serif; }
+.auth-language-label { margin-right: 8px; color: var(--text-color); font-size: 0.9rem; }
+.auth-language { position: absolute; top: 18px; right: 18px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--card-bg); color: var(--text-color); }
+.auth-shell { position: relative; }
