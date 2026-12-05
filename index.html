@@ -15,8 +15,22 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <header class="mobile-header">
+      <a class="mobile-logo" href="index.html" aria-label="Red Cat Studio home">
+        <i class="fa-solid fa-cat" aria-hidden="true"></i>
+        <span>Red Cat Studio</span>
+      </a>
+      <button
+        class="mobile-menu-toggle"
+        id="mobile-menu-toggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-controls="app-sidebar"
+        aria-expanded="false"
+      >☰</button>
+    </header>
     <!-- Sidebar (Left) -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="app-sidebar">
       <div class="logo-area">
         <i class="fa-solid fa-cat"></i> Red Cat Studio
       </div>
@@ -67,9 +81,9 @@
       <header class="top-header">
         <div class="header-left"></div>
         <div class="header-right">
-          <button class="btn-login" id="btn-login">
+          <a class="btn-login" id="btn-login" href="login.html">
             Create Account / Login
-          </button>
+          </a>
           <div class="user-credits" id="user-credits" style="display: none">
             <span class="credit-badge"
               ><i class="fa-solid fa-coins"></i> 150 Credits</span

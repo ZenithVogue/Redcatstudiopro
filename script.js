@@ -1267,3 +1267,48 @@ async function generateVideoProcess(studio) {
 
 document.addEventListener("DOMContentLoaded", refreshPlanUsageUI);
 window.addEventListener("redcat:session-updated", refreshPlanUsageUI);
+
+document.addEventListener("DOMContentLoaded", () => {
+  const themeToggle = document.getElementById("themeToggle");
+  if (themeToggle) {
+    let savedTheme = null;
+    try {
+      savedTheme = localStorage.getItem("redcat-theme");
+    } catch (_) {}
+
+    if (savedTheme === "dark") themeToggle.checked = false;
+    else if (savedTheme === "light") themeToggle.checked = true;
+    document.body.classList.toggle("dark-mode", !themeToggle.checked);
+
+    themeToggle.addEventListener("change", () => {
+      document.body.classList.toggle("dark-mode", !themeToggle.checked);
+      try {
+        localStorage.setItem(
+          "redcat-theme",
+          themeToggle.checked ? "light" : "dark",
+        );
+      } catch (_) {}
+    });
+  }
+
+  const menuToggle = document.getElementById("mobile-menu-toggle");
+  const sidebar = document.querySelector(".sidebar");
+  if (!menuToggle || !sidebar) return;
+
+  menuToggle.addEventListener("click", () => {
+    const isOpen = sidebar.classList.toggle("active");
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Close navigation menu" : "Open navigation menu",
+    );
+  });
+
+  document.querySelectorAll(".nav-menu li").forEach((navItem) => {
+    navItem.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open navigation menu");
+    });
+  });
+});
