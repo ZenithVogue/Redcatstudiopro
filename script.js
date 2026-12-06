@@ -38,7 +38,7 @@ function changeLanguage(lang) {
   localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
   const selector = document.getElementById("voice-lang-select");
   if (selector && selector.value !== language) selector.value = language;
-  if (typeof updateVoiceList === "function") updateVoiceList(language);
+  if (typeof refreshVoicePanels === "function") refreshVoicePanels();
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -1056,99 +1056,302 @@ function applyOutline(type) {
   }
 }
 
-// ================== Voice Tab Logic (အသစ်) ==================
-let voiceData = {
+// ================== Dashboard and Auto-Studio Voice Tabs ==================
+const voiceData = {
   my: [
-    { id: "thiha", name: "Thiha", desc: "Male • Myanmar", letter: "T" },
-    { id: "nilar", name: "Nilar", desc: "Female • Myanmar", letter: "N" },
+    { id: "thiha", name: "Thiha", gender: "male", language: "Myanmar", letter: "T" },
+    { id: "nilar", name: "Nilar", gender: "female", language: "Myanmar", letter: "N" },
   ],
   en: [
-    { id: "andrew", name: "Andrew", desc: "Male • US", letter: "A" },
-    { id: "aria", name: "Aria", desc: "Female • US", letter: "A" },
-    { id: "guy", name: "Guy", desc: "Male • US", letter: "G" },
+    { id: "andrew", name: "Andrew", gender: "male", language: "US English", letter: "A" },
+    { id: "aria", name: "Aria", gender: "female", language: "US English", letter: "A" },
+    { id: "guy", name: "Guy", gender: "male", language: "US English", letter: "G" },
+  ],
+  th: [
+    { id: "niran", name: "Niran", gender: "male", language: "Thai", letter: "N" },
+    { id: "mali", name: "Mali", gender: "female", language: "Thai", letter: "M" },
   ],
 };
 
-function updateVoiceList(lang) {
-  const select = document.getElementById("voice-select");
-  select.innerHTML = "";
-  voiceData[lang].forEach((v) => {
-    select.innerHTML += `<option value="${v.id}">${v.name} (${v.desc.split("•")[0].trim()})</option>`;
+const voicePanelState = {
+  dash: { language: "my", selectedVoice: "thiha", filter: "all", search: "", expanded: false },
+  auto: { language: "my", selectedVoice: "thiha", filter: "all", search: "", expanded: false },
+};
+
+function getVoicePanelState(studio) {
+  return voicePanelState[studio === "dash" ? "dash" : "auto"];
+}
+
+function voiceDescription(voice) {
+  const useBurmese = typeof getUiLanguage === "function" && getUiLanguage() === "my";
+  const gender = useBurmese
+    ? (voice.gender === "male" ? "အမျိုးသား" : "အမျိုးသမီး")
+    : (voice.gender === "male" ? "Male" : "Female");
+  const languageNames = useBurmese
+    ? { Myanmar: "မြန်မာ", "US English": "အင်္ဂလိပ် (အမေရိကန်)", Thai: "ထိုင်း" }
+    : { Myanmar: "Myanmar", "US English": "US English", Thai: "Thai" };
+  return `${gender} • ${languageNames[voice.language] || voice.language}`;
+}
+
+function toggleVoiceList(studio) {
+  const state = getVoicePanelState(studio);
+  const browser = document.getElementById(`voice-browser-${studio}`);
+  const toggle = document.getElementById(`voice-main-toggle-${studio}`);
+  if (!browser || !toggle) return;
+  state.expanded = !state.expanded;
+  browser.hidden = !state.expanded;
+  toggle.setAttribute("aria-expanded", String(state.expanded));
+  document.getElementById(`voice-list-chevron-${studio}`)?.classList.toggle("is-open", state.expanded);
+}
+
+function toggleVoiceLanguageMenu(studio) {
+  const menu = document.getElementById(`voice-language-menu-${studio}`);
+  const button = document.getElementById(`voice-language-button-${studio}`);
+  if (!menu || !button) return;
+  const willOpen = menu.hidden;
+  document.querySelectorAll(".voice-language-menu").forEach((item) => { item.hidden = true; });
+  document.querySelectorAll(".voice-language-toggle").forEach((item) => item.setAttribute("aria-expanded", "false"));
+  menu.hidden = !willOpen;
+  button.setAttribute("aria-expanded", String(willOpen));
+}
+
+document.addEventListener("click", (event) => {
+  if (event.target.closest(".voice-language-control")) return;
+  document.querySelectorAll(".voice-language-menu").forEach((menu) => { menu.hidden = true; });
+  document.querySelectorAll(".voice-language-toggle").forEach((button) => button.setAttribute("aria-expanded", "false"));
+});
+
+function selectVoiceLanguage(studio, language) {
+  if (!voiceData[language]) return;
+  const state = getVoicePanelState(studio);
+  state.language = language;
+  state.selectedVoice = voiceData[language][0]?.id || "";
+  state.filter = "all";
+  state.search = "";
+  const labels = { my: "မြန်မာ", en: "English", th: "ไทย" };
+  const label = document.getElementById(`voice-language-label-${studio}`);
+  const search = document.getElementById(`voice-search-${studio}`);
+  const menu = document.getElementById(`voice-language-menu-${studio}`);
+  const toggle = document.getElementById(`voice-language-button-${studio}`);
+  if (label) label.textContent = labels[language];
+  if (search) search.value = "";
+  document.querySelectorAll(`[data-voice-panel="${studio}"] [data-voice-filter]`).forEach((item) => {
+    const active = item.dataset.voiceFilter === "all";
+    item.classList.toggle("active", active);
+    item.setAttribute("aria-pressed", String(active));
   });
-  // ပထမဆုံး Voice ကို ရွေးထားမယ်
-  changeVoice(voiceData[lang][0].id);
+  if (menu) {
+    menu.hidden = true;
+    menu.querySelectorAll("[data-language]").forEach((item) => item.classList.toggle("selected", item.dataset.language === language));
+  }
+  if (toggle) toggle.setAttribute("aria-expanded", "false");
+  renderVoicePanel(studio);
 }
 
-function changeVoice(voiceId) {
-  let selectedVoice = null;
-  for (let lang in voiceData) {
-    let found = voiceData[lang].find((v) => v.id === voiceId);
-    if (found) {
-      selectedVoice = found;
-      break;
-    }
-  }
-  if (selectedVoice) {
-    document.getElementById("voice-avatar-letter").innerText =
-      selectedVoice.letter;
-    document.getElementById("voice-name").innerText = selectedVoice.name;
-    document.getElementById("voice-desc").innerText = selectedVoice.desc;
-  }
+// Kept as the compatibility hook for the app-wide language selector.
+function updateVoiceList(language) {
+  const voiceLanguage = voiceData[language] ? language : "my";
+  ["dash", "auto"].forEach((studio) => selectVoiceLanguage(studio, voiceLanguage));
 }
 
-function updateVoiceValue(type, val) {
+function refreshVoicePanels() {
+  ["dash", "auto"].forEach((studio) => renderVoicePanel(studio));
+}
+
+function changeVoice(voiceId, studio = "auto") {
+  const language = Object.keys(voiceData).find((key) => voiceData[key].some((voice) => voice.id === voiceId));
+  if (!language) return;
+  const state = getVoicePanelState(studio);
+  state.language = language;
+  state.selectedVoice = voiceId;
+  renderVoicePanel(studio);
+}
+
+function searchVoices(studio, query) {
+  getVoicePanelState(studio).search = String(query || "").trim().toLocaleLowerCase();
+  renderVoiceList(studio);
+}
+
+function setVoiceFilter(studio, filter, button) {
+  getVoicePanelState(studio).filter = filter;
+  const group = button?.closest(".voice-filter-row") || document.querySelector(`[data-voice-panel="${studio}"] .voice-filter-row`);
+  if (group) {
+    group.querySelectorAll("[data-voice-filter]").forEach((item) => {
+      const active = item.dataset.voiceFilter === filter;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+  }
+  renderVoiceList(studio);
+}
+
+function selectVoice(studio, voiceId) {
+  const state = getVoicePanelState(studio);
+  state.selectedVoice = voiceId;
+  renderVoicePanel(studio);
+}
+
+function renderVoicePanel(studio) {
+  const state = getVoicePanelState(studio);
+  const voice = (voiceData[state.language] || []).find((item) => item.id === state.selectedVoice) || voiceData[state.language]?.[0];
+  if (!voice) return;
+  const avatar = document.getElementById(`voice-avatar-${studio}`);
+  const name = document.getElementById(`voice-name-${studio}`);
+  const description = document.getElementById(`voice-desc-${studio}`);
+  const languageMenu = document.getElementById(`voice-language-menu-${studio}`);
+  const mainPreview = document.querySelector(`[data-voice-panel="${studio}"] .voice-selected-card > .voice-preview-button`);
+  if (avatar) avatar.textContent = voice.letter;
+  if (name) name.textContent = voice.name;
+  if (description) description.textContent = voiceDescription(voice);
+  languageMenu?.querySelectorAll("[data-language]").forEach((item) => item.classList.toggle("selected", item.dataset.language === state.language));
+  if (mainPreview) {
+    mainPreview.dataset.voiceName = voice.name;
+    mainPreview.setAttribute("aria-label", `${uiText("Preview", "နမူနာနားထောင်ရန်")} ${voice.name}`);
+    mainPreview.setAttribute("onclick", `previewVoice('${studio}', '${voice.id}', this)`);
+  }
+  renderVoiceList(studio);
+}
+
+function renderVoiceList(studio) {
+  const state = getVoicePanelState(studio);
+  const list = document.getElementById(`voice-list-${studio}`);
+  if (!list) return;
+  list.replaceChildren();
+  const voices = (voiceData[state.language] || []).filter((voice) => {
+    const matchesName = voice.name.toLocaleLowerCase().includes(state.search);
+    const matchesGender = state.filter === "all" || voice.gender === state.filter;
+    return matchesName && matchesGender;
+  });
+  if (!voices.length) {
+    const empty = document.createElement("p");
+    empty.className = "voice-empty-state";
+    empty.textContent = uiText("No voices found.", "အသံ မတွေ့ပါ။");
+    list.appendChild(empty);
+    return;
+  }
+  voices.forEach((voice) => {
+    const row = document.createElement("div");
+    row.className = `voice-option${voice.id === state.selectedVoice ? " selected" : ""}`;
+    row.setAttribute("role", "option");
+    row.setAttribute("aria-selected", String(voice.id === state.selectedVoice));
+
+    const selectButton = document.createElement("button");
+    selectButton.className = "voice-option-select";
+    selectButton.type = "button";
+    selectButton.setAttribute("aria-label", `${uiText("Select", "ရွေးချယ်ရန်")} ${voice.name}`);
+    selectButton.onclick = () => selectVoice(studio, voice.id);
+
+    const avatar = document.createElement("span");
+    avatar.className = "voice-option-avatar";
+    avatar.textContent = voice.letter;
+    const copy = document.createElement("span");
+    copy.className = "voice-option-copy";
+    const title = document.createElement("span");
+    title.className = "voice-option-name";
+    title.textContent = voice.name;
+    const meta = document.createElement("span");
+    meta.className = "voice-option-description";
+    meta.textContent = voiceDescription(voice);
+    copy.append(title, meta);
+    selectButton.append(avatar, copy);
+
+    const preview = document.createElement("button");
+    preview.className = "voice-preview-button voice-preview-button-small";
+    preview.type = "button";
+    preview.setAttribute("aria-label", `${uiText("Preview", "နမူနာနားထောင်ရန်")} ${voice.name}`);
+    preview.innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>';
+    preview.onclick = () => previewVoice(studio, voice.id, preview);
+    row.append(selectButton, preview);
+    list.appendChild(row);
+  });
+}
+
+function updateVoiceValue(type, value, studio = "auto") {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return;
+  const output = document.getElementById(type === "speed" ? `voice-speed-val-${studio}` : `voice-pitch-val-${studio}`);
   if (type === "speed") {
-    document.getElementById("voice-speed-val").innerText =
-      parseFloat(val).toFixed(1) + "x";
-    // ဒီနေရာမှာ Preview Audio ရဲ့ Speed ကို ပြောင်းလို့ရတယ်
-    if (previewAudioObj) previewAudioObj.playbackRate = parseFloat(val);
-  } else {
-    document.getElementById("voice-pitch-val").innerText = val + "Hz";
+    const slider = document.getElementById(`voice-speed-slider-${studio}`);
+    if (slider) slider.value = String(amount);
+    if (output) output.textContent = `${amount.toFixed(1)}x`;
+    if (previewAudioObj) previewAudioObj.playbackRate = amount;
+  } else if (type === "pitch") {
+    const slider = document.getElementById(`voice-pitch-slider-${studio}`);
+    if (slider) slider.value = String(amount);
+    if (output) output.textContent = `${amount > 0 ? "+" : ""}${Math.round(amount)}Hz`;
   }
 }
 
-function adjustVoice(type, amount) {
-  const sliderId =
-    type === "speed" ? "voice-speed-slider" : "voice-pitch-slider";
-  const slider = document.getElementById(sliderId);
-  let newVal = parseFloat(slider.value) + amount;
-
-  if (type === "speed") {
-    newVal = Math.max(0.5, Math.min(2.0, newVal));
-    slider.value = newVal;
-    updateVoiceValue("speed", newVal.toFixed(1));
-  } else {
-    newVal = Math.max(-10, Math.min(10, newVal));
-    slider.value = newVal;
-    updateVoiceValue("pitch", newVal);
-  }
+function adjustVoice(type, amount, studio = "auto") {
+  const slider = document.getElementById(type === "speed" ? `voice-speed-slider-${studio}` : `voice-pitch-slider-${studio}`);
+  if (!slider) return;
+  const min = Number(slider.min);
+  const max = Number(slider.max);
+  const step = Number(slider.step) || 1;
+  const next = Math.min(max, Math.max(min, Number(slider.value) + Number(amount)));
+  const rounded = Math.round(next / step) * step;
+  slider.value = String(rounded);
+  updateVoiceValue(type, rounded, studio);
 }
 
-// Preview Audio အတွက် Mockup (အသံဖိုင် မရှိသေးရင် ဒါပဲသုံးမယ်)
 let previewAudioObj = null;
-function previewVoice() {
-  const speed = parseFloat(document.getElementById("voice-speed-slider").value);
+let activeVoicePreviewButton = null;
+let activeVoicePreviewTimer = null;
 
-  // ဒီနေရာမှာ တကယ့် API ကနေ ရလာတဲ့ အသံဖိုင်ကို သုံးရပါမယ်။
-  // အခုတော့ Mockup အနေနဲ့ Browser ရဲ့ သဘာဝအသံကို သုံးပြပါမယ်။
-  if (!previewAudioObj) {
-    previewAudioObj = new Audio(
-      "https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg",
-    ); // နမူနာ အသံ
-  }
-
-  previewAudioObj.playbackRate = speed; // Speed ကို အသုံးချမယ်
-  previewAudioObj.play();
-
-  // ခလုတ်ကို ခေတ္တပြောင်းပြမယ်
-  const btn = document.querySelector(".btn-play-voice");
-  const originalHTML = btn.innerHTML;
-  btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
-  setTimeout(() => {
-    btn.innerHTML = originalHTML;
-  }, 1500);
+function resetVoicePreviewButton(button) {
+  if (!button) return;
+  button.innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>';
+  button.classList.remove("is-playing", "is-loading");
+  const voiceName = button.dataset.voiceName || "";
+  button.setAttribute("aria-label", `${uiText("Preview", "နမူနာနားထောင်ရန်")} ${voiceName}`.trim());
 }
 
+async function previewVoice(studio = "auto", voiceId = null, button = null) {
+  const state = getVoicePanelState(studio);
+  const voice = (voiceData[state.language] || []).find((item) => item.id === (voiceId || state.selectedVoice));
+  if (!voice) return;
+  if (!button) button = document.querySelector(`[data-voice-panel="${studio}"] .voice-selected-card > .voice-preview-button`);
+  if (activeVoicePreviewButton && activeVoicePreviewButton !== button) resetVoicePreviewButton(activeVoicePreviewButton);
+  if (previewAudioObj && !previewAudioObj.paused && activeVoicePreviewButton === button) {
+    previewAudioObj.pause();
+    resetVoicePreviewButton(button);
+    activeVoicePreviewButton = null;
+    return;
+  }
+  if (!previewAudioObj) {
+    previewAudioObj = new Audio("https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg");
+    previewAudioObj.preload = "none";
+  }
+  if (activeVoicePreviewTimer) clearTimeout(activeVoicePreviewTimer);
+  activeVoicePreviewButton = button;
+  if (!button) return;
+  button.dataset.voiceName = voice.name;
+  button.setAttribute("aria-label", `${uiText("Loading preview for", "အသံနမူနာ ဖွင့်နေသည်")} ${voice.name}`);
+  button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>';
+  button.classList.add("is-loading");
+  const speed = Number(document.getElementById(`voice-speed-slider-${studio}`)?.value || 1);
+  previewAudioObj.playbackRate = speed;
+  previewAudioObj.currentTime = 0;
+  try {
+    await previewAudioObj.play();
+    button.classList.remove("is-loading");
+    button.classList.add("is-playing");
+    button.innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i>';
+    button.setAttribute("aria-label", `${uiText("Pause preview for", "နမူနာအသံကို ခေတ္တရပ်ရန်")} ${voice.name}`);
+    previewAudioObj.onended = () => {
+      resetVoicePreviewButton(button);
+      activeVoicePreviewButton = null;
+    };
+    activeVoicePreviewTimer = setTimeout(() => {
+      previewAudioObj.pause();
+      resetVoicePreviewButton(button);
+      activeVoicePreviewButton = null;
+    }, 3500);
+  } catch (error) {
+    resetVoicePreviewButton(button);
+    activeVoicePreviewButton = null;
+  }
+}
 // ================== Commentary Studio Logic ==================
 function loadCommentaryVideo(input, url = null) {
   // Upload အကွက်ကို ဖျောက်မယ်၊ Preview အကွက်ကို ပြမယ်

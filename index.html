@@ -334,6 +334,7 @@
                 <button class="tab-btn active" data-tab="dash-video">
                   <span data-en="Video" data-mm="ဗီဒီယို">Video</span>
                 </button>
+                <button class="tab-btn" data-tab="dash-voice"><span data-en="Voice" data-mm="အသံ">Voice</span></button>
                 <button class="tab-btn" data-tab="dash-captions">
                   <span data-en="Captions" data-mm="စာတန်းထိုး">Captions</span>
                 </button>
@@ -350,6 +351,79 @@
                     <div class="btn-option active" data-ratio="16-9">16:9</div>
                     <div class="btn-option" data-ratio="9-16">9:16</div>
                     <div class="btn-option" data-ratio="1-1">1:1</div>
+                  </div>
+                </div>
+
+                <div id="dash-voice" class="tab-pane">
+                  <div class="voice-panel" data-voice-panel="dash">
+                    <div class="voice-panel-header">
+                      <div class="voice-panel-heading">
+                        <span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span>
+                        <h3 class="voice-panel-title" data-en="Choose voice" data-mm="အသံရွေးချယ်ရန်">Choose voice</h3>
+                      </div>
+                      <div class="voice-language-control">
+                        <button class="voice-language-toggle" id="voice-language-button-dash" type="button" aria-label="Choose voice language" data-en-aria-label="Choose voice language" data-mm-aria-label="အသံဘာသာစကား ရွေးချယ်ရန်" aria-expanded="false" aria-controls="voice-language-menu-dash" onclick="toggleVoiceLanguageMenu('dash')">
+                          <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                          <span id="voice-language-label-dash">မြန်မာ</span>
+                          <i class="fa-solid fa-chevron-down voice-language-chevron" aria-hidden="true"></i>
+                        </button>
+                        <div class="voice-language-menu" id="voice-language-menu-dash" role="menu" hidden>
+                          <button type="button" role="menuitem" data-language="my" onclick="selectVoiceLanguage('dash', 'my')">မြန်မာ</button>
+                          <button type="button" role="menuitem" data-language="en" onclick="selectVoiceLanguage('dash', 'en')">English</button>
+                          <button type="button" role="menuitem" data-language="th" onclick="selectVoiceLanguage('dash', 'th')">ไทย</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="voice-picker">
+                      <div class="voice-selected-card">
+                        <button class="voice-main-toggle" id="voice-main-toggle-dash" type="button" aria-expanded="false" aria-controls="voice-browser-dash" onclick="toggleVoiceList('dash')">
+                          <span class="voice-avatar" id="voice-avatar-dash">T</span>
+                          <span class="voice-selected-copy">
+                            <span class="voice-selected-name" id="voice-name-dash">Thiha</span>
+                            <span class="voice-selected-description" id="voice-desc-dash">Male • Myanmar</span>
+                          </span>
+                          <i class="fa-solid fa-chevron-down voice-list-chevron" id="voice-list-chevron-dash" aria-hidden="true"></i>
+                        </button>
+                        <button class="voice-preview-button" type="button" aria-label="Preview Thiha" data-en-aria-label="Preview Thiha" data-mm-aria-label="Thiha အသံ နားထောင်ရန်" onclick="previewVoice('dash', 'thiha', this)">
+                          <i class="fa-solid fa-play" aria-hidden="true"></i>
+                        </button>
+                      </div>
+
+                      <div class="voice-browser" id="voice-browser-dash" hidden>
+                        <label class="voice-search" for="voice-search-dash">
+                          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                          <input id="voice-search-dash" type="search" placeholder="Search voices..." data-en="Search voices..." data-mm="အသံများကို ရှာဖွေရန်..." data-en-placeholder="Search voices..." data-mm-placeholder="အသံများကို ရှာဖွေရန်..." oninput="searchVoices('dash', this.value)" />
+                        </label>
+                        <div class="voice-filter-row" role="group" aria-label="Filter voices" data-en-aria-label="Filter voices" data-mm-aria-label="အသံများကို စစ်ထုတ်ရန်">
+                          <button class="voice-filter-pill active" type="button" data-voice-filter="all" aria-pressed="true" data-en="All" data-mm="အားလုံး" onclick="setVoiceFilter('dash', 'all', this)">All</button>
+                          <button class="voice-filter-pill" type="button" data-voice-filter="male" aria-pressed="false" data-en="Male" data-mm="အမျိုးသား" onclick="setVoiceFilter('dash', 'male', this)">Male</button>
+                          <button class="voice-filter-pill" type="button" data-voice-filter="female" aria-pressed="false" data-en="Female" data-mm="အမျိုးသမီး" onclick="setVoiceFilter('dash', 'female', this)">Female</button>
+                        </div>
+                        <div class="voice-list" id="voice-list-dash" role="listbox" aria-label="Available voices" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ"></div>
+                      </div>
+                    </div>
+
+                    <div class="voice-controls" aria-label="Voice adjustments">
+                      <div class="voice-control-row">
+                        <label class="voice-control-label" for="voice-speed-slider-dash" data-en="Speed" data-mm="အမြန်နှုန်း">Speed</label>
+                        <div class="voice-control-inputs">
+                          <button class="voice-step-button" type="button" aria-label="Decrease speed" data-en-aria-label="Decrease speed" data-mm-aria-label="အမြန်နှုန်း လျှော့ရန်" onclick="adjustVoice('speed', -0.1, 'dash')">−</button>
+                          <input class="voice-range" type="range" id="voice-speed-slider-dash" min="0.5" max="2" step="0.1" value="1" oninput="updateVoiceValue('speed', this.value, 'dash')" />
+                          <button class="voice-step-button" type="button" aria-label="Increase speed" data-en-aria-label="Increase speed" data-mm-aria-label="အမြန်နှုန်း တိုးရန်" onclick="adjustVoice('speed', 0.1, 'dash')">+</button>
+                          <output class="voice-control-value" id="voice-speed-val-dash">1.0x</output>
+                        </div>
+                      </div>
+                      <div class="voice-control-row">
+                        <label class="voice-control-label" for="voice-pitch-slider-dash" data-en="Pitch" data-mm="အသံအနိမ့်အမြင့်">Pitch</label>
+                        <div class="voice-control-inputs">
+                          <button class="voice-step-button" type="button" aria-label="Decrease pitch" data-en-aria-label="Decrease pitch" data-mm-aria-label="အသံအနိမ့်အမြင့် လျှော့ရန်" onclick="adjustVoice('pitch', -1, 'dash')">−</button>
+                          <input class="voice-range" type="range" id="voice-pitch-slider-dash" min="-10" max="10" step="1" value="0" oninput="updateVoiceValue('pitch', this.value, 'dash')" />
+                          <button class="voice-step-button" type="button" aria-label="Increase pitch" data-en-aria-label="Increase pitch" data-mm-aria-label="အသံအနိမ့်အမြင့် တိုးရန်" onclick="adjustVoice('pitch', 1, 'dash')">+</button>
+                          <output class="voice-control-value" id="voice-pitch-val-dash">+0Hz</output>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -916,77 +990,75 @@
 
                 <!-- Voice Tab -->
                 <div id="auto-voice" class="tab-pane">
-                  <div
-                    style="
-                      display: flex;
-                      justify-content: space-between;
-                      align-items: center;
-                      margin-bottom: 15px;
-                    "
-                  >
-                    <span class="section-label" style="margin-top: 0"
-                      ><span data-en="Choose voice" data-mm="အသံရွေးချယ်ရန်">Choose voice</span></span
-                    >
-                    <select
-                      class="input-field"
-                      style="width: auto; padding: 5px 10px"
-                      id="voice-select"
-                      onchange="changeVoice(this.value)"
-                    >
-                      <option value="thiha" data-en="Thiha (Male)" data-mm="Thiha (အမျိုးသား)">Thiha (Male)</option>
-                      <option value="nilar" data-en="Nilar (Female)" data-mm="Nilar (အမျိုးသမီး)">Nilar (Female)</option>
-                    </select>
-                  </div>
-
-                  <div class="voice-card">
-                    <div class="voice-avatar" id="voice-avatar-letter"><span data-en="T" data-mm="T">T</span></div>
-                    <div class="voice-info">
-                      <h4 id="voice-name"><span data-en="Thiha" data-mm="Thiha">Thiha</span></h4>
-                      <p id="voice-desc"><span data-en="Male • Myanmar (Burma)" data-mm="အမျိုးသား • မြန်မာ (ဗမာ)">Male • Myanmar (Burma)</span></p>
+                  <div class="voice-panel" data-voice-panel="auto">
+                    <div class="voice-panel-header">
+                      <div class="voice-panel-heading">
+                        <span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span>
+                        <h3 class="voice-panel-title" data-en="Choose voice" data-mm="အသံရွေးချယ်ရန်">Choose voice</h3>
+                      </div>
+                      <div class="voice-language-control">
+                        <button class="voice-language-toggle" id="voice-language-button-auto" type="button" aria-label="Choose voice language" data-en-aria-label="Choose voice language" data-mm-aria-label="အသံဘာသာစကား ရွေးချယ်ရန်" aria-expanded="false" aria-controls="voice-language-menu-auto" onclick="toggleVoiceLanguageMenu('auto')">
+                          <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                          <span id="voice-language-label-auto">မြန်မာ</span>
+                          <i class="fa-solid fa-chevron-down voice-language-chevron" aria-hidden="true"></i>
+                        </button>
+                        <div class="voice-language-menu" id="voice-language-menu-auto" role="menu" hidden>
+                          <button type="button" role="menuitem" data-language="my" onclick="selectVoiceLanguage('auto', 'my')">မြန်မာ</button>
+                          <button type="button" role="menuitem" data-language="en" onclick="selectVoiceLanguage('auto', 'en')">English</button>
+                          <button type="button" role="menuitem" data-language="th" onclick="selectVoiceLanguage('auto', 'th')">ไทย</button>
+                        </div>
+                      </div>
                     </div>
-                    <button class="btn-play-voice" onclick="previewVoice()">
-                      <i class="fa-solid fa-play"></i>
-                    </button>
-                  </div>
 
-                  <span class="section-label"><span data-en="Speed" data-mm="အမြန်နှုန်း">Speed</span></span>
-                  <div class="slider-group">
-                    <button class="btn-sm" onclick="adjustVoice('speed', -0.1)">
-                      -
-                    </button>
-                    <input
-                      type="range"
-                      id="voice-speed-slider"
-                      min="0.5"
-                      max="2.0"
-                      step="0.1"
-                      value="1.0"
-                      oninput="updateVoiceValue('speed', this.value)"
-                    />
-                    <button class="btn-sm" onclick="adjustVoice('speed', 0.1)">
-                      +
-                    </button>
-                    <span id="voice-speed-val"><span data-en="1.0x" data-mm="1.0x">1.0x</span></span>
-                  </div>
+                    <div class="voice-picker">
+                      <div class="voice-selected-card">
+                        <button class="voice-main-toggle" id="voice-main-toggle-auto" type="button" aria-expanded="false" aria-controls="voice-browser-auto" onclick="toggleVoiceList('auto')">
+                          <span class="voice-avatar" id="voice-avatar-auto">T</span>
+                          <span class="voice-selected-copy">
+                            <span class="voice-selected-name" id="voice-name-auto">Thiha</span>
+                            <span class="voice-selected-description" id="voice-desc-auto">Male • Myanmar</span>
+                          </span>
+                          <i class="fa-solid fa-chevron-down voice-list-chevron" id="voice-list-chevron-auto" aria-hidden="true"></i>
+                        </button>
+                        <button class="voice-preview-button" type="button" aria-label="Preview Thiha" data-en-aria-label="Preview Thiha" data-mm-aria-label="Thiha အသံ နားထောင်ရန်" onclick="previewVoice('auto', 'thiha', this)">
+                          <i class="fa-solid fa-play" aria-hidden="true"></i>
+                        </button>
+                      </div>
 
-                  <span class="section-label"><span data-en="Pitch" data-mm="အသံအနိမ့်အမြင့်">Pitch</span></span>
-                  <div class="slider-group">
-                    <button class="btn-sm" onclick="adjustVoice('pitch', -1)">
-                      -
-                    </button>
-                    <input
-                      type="range"
-                      id="voice-pitch-slider"
-                      min="-10"
-                      max="10"
-                      step="1"
-                      value="0"
-                      oninput="updateVoiceValue('pitch', this.value)"
-                    />
-                    <button class="btn-sm" onclick="adjustVoice('pitch', 1)">
-                      +
-                    </button>
-                    <span id="voice-pitch-val"><span data-en="0Hz" data-mm="0Hz">0Hz</span></span>
+                      <div class="voice-browser" id="voice-browser-auto" hidden>
+                        <label class="voice-search" for="voice-search-auto">
+                          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                          <input id="voice-search-auto" type="search" placeholder="Search voices..." data-en="Search voices..." data-mm="အသံများကို ရှာဖွေရန်..." data-en-placeholder="Search voices..." data-mm-placeholder="အသံများကို ရှာဖွေရန်..." oninput="searchVoices('auto', this.value)" />
+                        </label>
+                        <div class="voice-filter-row" role="group" aria-label="Filter voices" data-en-aria-label="Filter voices" data-mm-aria-label="အသံများကို စစ်ထုတ်ရန်">
+                          <button class="voice-filter-pill active" type="button" data-voice-filter="all" aria-pressed="true" data-en="All" data-mm="အားလုံး" onclick="setVoiceFilter('auto', 'all', this)">All</button>
+                          <button class="voice-filter-pill" type="button" data-voice-filter="male" aria-pressed="false" data-en="Male" data-mm="အမျိုးသား" onclick="setVoiceFilter('auto', 'male', this)">Male</button>
+                          <button class="voice-filter-pill" type="button" data-voice-filter="female" aria-pressed="false" data-en="Female" data-mm="အမျိုးသမီး" onclick="setVoiceFilter('auto', 'female', this)">Female</button>
+                        </div>
+                        <div class="voice-list" id="voice-list-auto" role="listbox" aria-label="Available voices" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ"></div>
+                      </div>
+                    </div>
+
+                    <div class="voice-controls" aria-label="Voice adjustments">
+                      <div class="voice-control-row">
+                        <label class="voice-control-label" for="voice-speed-slider-auto" data-en="Speed" data-mm="အမြန်နှုန်း">Speed</label>
+                        <div class="voice-control-inputs">
+                          <button class="voice-step-button" type="button" aria-label="Decrease speed" data-en-aria-label="Decrease speed" data-mm-aria-label="အမြန်နှုန်း လျှော့ရန်" onclick="adjustVoice('speed', -0.1, 'auto')">−</button>
+                          <input class="voice-range" type="range" id="voice-speed-slider-auto" min="0.5" max="2" step="0.1" value="1" oninput="updateVoiceValue('speed', this.value, 'auto')" />
+                          <button class="voice-step-button" type="button" aria-label="Increase speed" data-en-aria-label="Increase speed" data-mm-aria-label="အမြန်နှုန်း တိုးရန်" onclick="adjustVoice('speed', 0.1, 'auto')">+</button>
+                          <output class="voice-control-value" id="voice-speed-val-auto">1.0x</output>
+                        </div>
+                      </div>
+                      <div class="voice-control-row">
+                        <label class="voice-control-label" for="voice-pitch-slider-auto" data-en="Pitch" data-mm="အသံအနိမ့်အမြင့်">Pitch</label>
+                        <div class="voice-control-inputs">
+                          <button class="voice-step-button" type="button" aria-label="Decrease pitch" data-en-aria-label="Decrease pitch" data-mm-aria-label="အသံအနိမ့်အမြင့် လျှော့ရန်" onclick="adjustVoice('pitch', -1, 'auto')">−</button>
+                          <input class="voice-range" type="range" id="voice-pitch-slider-auto" min="-10" max="10" step="1" value="0" oninput="updateVoiceValue('pitch', this.value, 'auto')" />
+                          <button class="voice-step-button" type="button" aria-label="Increase pitch" data-en-aria-label="Increase pitch" data-mm-aria-label="အသံအနိမ့်အမြင့် တိုးရန်" onclick="adjustVoice('pitch', 1, 'auto')">+</button>
+                          <output class="voice-control-value" id="voice-pitch-val-auto">+0Hz</output>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
