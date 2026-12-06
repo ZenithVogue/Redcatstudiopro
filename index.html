@@ -356,6 +356,14 @@
 
                 <div id="dash-voice" class="tab-pane">
                   <div class="voice-panel" data-voice-panel="dash">
+                    <div class="tts-generator" style="margin-bottom: 18px">
+                      <textarea id="tts-script" class="input-field" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ... (Enter script for TTS)" rows="4" style="width: 100%; resize: vertical; margin-bottom: 10px" data-en="Script for text-to-speech" data-mm="အသံအတွက် ဇာတ်ညွှန်း" data-en-placeholder="Enter script for TTS" data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..."></textarea>
+                      <button id="tts-generate-dash" class="btn-generate" type="button" style="width: 100%" onclick="generateMockVoice('dash')">
+                        <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                        <span data-en="Generate Voice (အသံထုတ်မယ်)" data-mm="အသံထုတ်မယ်">Generate Voice (အသံထုတ်မယ်)</span>
+                      </button>
+                      <audio id="tts-audio-dash" controls style="width: 100%; margin-top: 10px" hidden></audio>
+                    </div>
                     <div class="voice-panel-header">
                       <div class="voice-panel-heading">
                         <span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span>
@@ -991,6 +999,14 @@
                 <!-- Voice Tab -->
                 <div id="auto-voice" class="tab-pane">
                   <div class="voice-panel" data-voice-panel="auto">
+                    <div class="tts-generator" style="margin-bottom: 18px">
+                      <textarea id="tts-script-auto" class="input-field" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ... (Enter script for TTS)" rows="4" style="width: 100%; resize: vertical; margin-bottom: 10px" data-en="Script for text-to-speech" data-mm="အသံအတွက် ဇာတ်ညွှန်း" data-en-placeholder="Enter script for TTS" data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..."></textarea>
+                      <button id="tts-generate-auto" class="btn-generate" type="button" style="width: 100%" onclick="generateMockVoice('auto')">
+                        <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                        <span data-en="Generate Voice (အသံထုတ်မယ်)" data-mm="အသံထုတ်မယ်">Generate Voice (အသံထုတ်မယ်)</span>
+                      </button>
+                      <audio id="tts-audio-auto" controls style="width: 100%; margin-top: 10px" hidden></audio>
+                    </div>
                     <div class="voice-panel-header">
                       <div class="voice-panel-heading">
                         <span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span>

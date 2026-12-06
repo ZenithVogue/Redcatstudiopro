@@ -1299,6 +1299,80 @@ let previewAudioObj = null;
 let activeVoicePreviewButton = null;
 let activeVoicePreviewTimer = null;
 
+function createMockVoiceAudioUrl() {
+  const sampleRate = 8000;
+  const sampleCount = sampleRate / 2;
+  const buffer = new ArrayBuffer(44 + sampleCount);
+  const view = new DataView(buffer);
+  const writeText = (offset, text) => {
+    for (let i = 0; i < text.length; i += 1) {
+      view.setUint8(offset + i, text.charCodeAt(i));
+    }
+  };
+
+  writeText(0, "RIFF");
+  view.setUint32(4, 36 + sampleCount, true);
+  writeText(8, "WAVE");
+  writeText(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // Mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate, true); // 8-bit mono = one byte per sample
+  view.setUint16(32, 1, true);
+  view.setUint16(34, 8, true);
+  writeText(36, "data");
+  view.setUint32(40, sampleCount, true);
+
+  for (let i = 0; i < sampleCount; i += 1) {
+    const fade = Math.min(1, i / 160, (sampleCount - i) / 240);
+    const beep = Math.sin((2 * Math.PI * 660 * i) / sampleRate);
+    view.setUint8(44 + i, 128 + Math.round(38 * fade * beep));
+  }
+
+  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
+
+async function generateMockVoice(studio = "dash") {
+  const suffix = studio === "auto" ? "auto" : "dash";
+  const scriptId = suffix === "auto" ? "tts-script-auto" : "tts-script";
+  const scriptInput = document.getElementById(scriptId);
+  const button = document.getElementById(`tts-generate-${suffix}`);
+  const player = document.getElementById(`tts-audio-${suffix}`);
+  if (!scriptInput || !button || !player) return;
+
+  if (!scriptInput.value.trim()) {
+    window.alert(uiText("Enter a script first.", "ဇာတ်ညွှန်းကို အရင်ရိုက်ထည့်ပါ။"));
+    scriptInput.focus();
+    return;
+  }
+
+  const originalMarkup = button.innerHTML;
+  const previousUrl = player.dataset.objectUrl;
+  if (previousUrl) URL.revokeObjectURL(previousUrl);
+  player.pause();
+  player.removeAttribute("src");
+  player.hidden = true;
+  button.disabled = true;
+  button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>${uiText("Generating voice…", "အသံထုတ်နေသည်…")}</span>`;
+
+  try {
+    // Mock the TTS request delay, then provide a short playable beep.
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const audioUrl = createMockVoiceAudioUrl();
+    player.dataset.objectUrl = audioUrl;
+    player.src = audioUrl;
+    player.hidden = false;
+    player.load();
+  } catch (error) {
+    console.error("Mock voice generation failed:", error);
+    window.alert(uiText("Could not create the voice preview.", "အသံနမူနာ ဖန်တီးမရပါ။"));
+  } finally {
+    button.disabled = false;
+    button.innerHTML = originalMarkup;
+  }
+}
+
 function resetVoicePreviewButton(button) {
   if (!button) return;
   button.innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>';
