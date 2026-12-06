@@ -1504,8 +1504,9 @@ async function generateVideoProcess(studio) {
       const prefix = studio === "dashboard" ? "dash" : "auto";
       const audioInput = document.getElementById(`file-${prefix}-audio`);
       const visualInput = document.getElementById(`file-${prefix}-visual`);
-      const audioFile = audioInput && audioInput.files && audioInput.files[0];
-      const visualFile = visualInput && visualInput.files && visualInput.files[0];
+      const audioFile = audioInput?.files?.[0];
+      const visualFile = visualInput?.files?.[0];
+
       if (!audioFile || !visualFile) {
         return { success: false, code: "missing-inputs" };
       }
@@ -1513,26 +1514,71 @@ async function generateVideoProcess(studio) {
       const previewId = studio === "dashboard" ? "preview-dashboard" : "preview-autostudio";
       const previewBox = document.getElementById(previewId);
       const status = previewBox ? showRenderStatus(previewBox) : null;
-      const formData = new FormData();
-      formData.append("audio", audioFile);
-      formData.append("visual", visualFile);
-
-      const ratioGroup = document.querySelector(`#${sectionId} .ratio-group`);
-      const activeRatio = ratioGroup && ratioGroup.querySelector(".btn-option.active");
-      formData.append("ratio", activeRatio ? activeRatio.getAttribute("data-ratio") : "16-9");
-
-      const bgmInput = document.getElementById(`file-${prefix}-bgm`);
-      if (bgmInput && bgmInput.files && bgmInput.files[0]) {
-        formData.append("bgm", bgmInput.files[0]);
-      }
 
       try {
-        const response = await fetch(API_URL, { method: "POST", body: formData });
-        if (!response.ok) return { success: false, code: "backend-error" };
+        const formData = new FormData();
+        formData.append("audio", audioFile, audioFile.name);
+        formData.append("visual", visualFile, visualFile.name);
+
+        // Preserve the existing backend ratio contract: 16-9, 9-16, or 1-1.
+        const ratioGroup = document.querySelector(`#${sectionId} .ratio-group`);
+        const activeRatio = ratioGroup?.querySelector(".btn-option.active");
+        formData.append(
+          "ratio",
+          activeRatio?.getAttribute("data-ratio") || "16-9",
+        );
+
+        const bgmInput = document.getElementById(`file-${prefix}-bgm`);
+        const bgmFile = bgmInput?.files?.[0];
+        if (bgmFile) formData.append("bgm", bgmFile, bgmFile.name);
+
+        // The current UI's caption text is the preview text; the toggle and
+        // style controls are separate elements in index.html.
+        const captionToggle = document.getElementById(`toggle-${prefix}-caption`);
+        const captionTextElement = document.getElementById(`caption-text-${prefix}`);
+        const captionSizeSlider = document.querySelector(
+          `#${prefix}-caption-settings input[type="range"]`,
+        );
+        const captionColorInput = document.getElementById(`cap-color-wheel-${prefix}`);
+        const captionsData = {
+          enabled: Boolean(captionToggle?.checked),
+          text: captionTextElement?.innerText?.trim() || "",
+          size: Number.parseFloat(captionSizeSlider?.value || "18") || 18,
+          color: captionColorInput?.value || "#FFD700",
+        };
+        formData.append("captions_data", JSON.stringify(captionsData));
+
+        const logoInput = document.getElementById(`file-${prefix}-logo`);
+        const logoFile = logoInput?.files?.[0];
+        if (logoFile) formData.append("logo", logoFile, logoFile.name);
+
+        const watermarkInput = document.getElementById(`${prefix}-wm-text`);
+        const watermarkText = watermarkInput?.value?.trim() || "";
+        formData.append("watermark_text", watermarkText);
+
+        // Preserve the UI's logo size and opacity controls as optional settings.
+        const logoSize = document.getElementById(`${prefix}-logo-size`);
+        const logoOpacity = document.getElementById(`${prefix}-logo-opacity`);
+        formData.append("logo_width", logoSize?.value || "100");
+        formData.append("logo_opacity", logoOpacity?.value || "1");
+
+        const response = await fetch(API_URL, {
+          method: "POST",
+          body: formData,
+        });
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error("Video backend error:", response.status, errorText);
+          return { success: false, code: "backend-error" };
+        }
+
         const blob = await response.blob();
-        if (!blob || blob.size === 0) return { success: false, code: "empty-export" };
+        if (!blob || blob.size === 0) {
+          return { success: false, code: "empty-export" };
+        }
         return { success: true, blob };
       } catch (error) {
+        console.error("Video generation request failed:", error);
         return { success: false, code: "generation-failed", error };
       } finally {
         if (status) status.remove();
@@ -1560,7 +1606,6 @@ async function generateVideoProcess(studio) {
     button.innerHTML = originalMarkup;
   }
 }
-
 document.addEventListener("DOMContentLoaded", refreshPlanUsageUI);
 window.addEventListener("redcat:session-updated", refreshPlanUsageUI);
 
