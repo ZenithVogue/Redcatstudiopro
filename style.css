@@ -3502,3 +3502,302 @@ body.dark-mode .voice-step-button:hover {
     padding: 12px;
   }
 }
+
+
+/* Language-independent layout: translated text must never resize shared UI chrome. */
+body {
+  line-height: 1.4;
+}
+
+.sidebar {
+  box-sizing: border-box;
+  flex: 0 0 280px;
+  width: 280px;
+  min-width: 280px;
+  max-width: 280px;
+}
+
+.logo-area {
+  flex: 0 0 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.nav-menu {
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.nav-menu li {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  min-width: 0;
+  flex: 0 0 44px;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.nav-menu li > i {
+  flex: 0 0 1.15rem;
+}
+
+.nav-menu li > span {
+  display: block;
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.sidebar-bottom {
+  flex: 0 0 auto;
+}
+
+.setting-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 30px;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.25;
+}
+
+.setting-item > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main-content {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dashboard-grid {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.dashboard-grid > *,
+.card {
+  min-width: 0;
+}
+
+.card {
+  box-sizing: border-box;
+  padding: 20px;
+}
+
+.card-title {
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.card-title > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Keep text controls on one line and give tab/button rows a fixed vertical rhythm. */
+.btn-login,
+.btn-upgrade,
+.btn-generate,
+.btn-outline,
+.btn-ai,
+.btn-gold,
+.btn-option,
+.tab-btn,
+.auth-submit,
+.credits-action,
+.history-filter,
+.history-rerender {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 40px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-login,
+.btn-upgrade,
+.btn-generate,
+.btn-outline,
+.btn-ai,
+.btn-gold,
+.tab-btn,
+.auth-submit,
+.credits-action,
+.history-filter,
+.history-rerender {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-login {
+  width: 190px;
+  max-width: 100%;
+  padding: 0 14px;
+}
+
+.btn-login > span,
+.btn-upgrade > span,
+.btn-generate > span,
+.btn-outline > span,
+.btn-ai > span,
+.tab-btn > span,
+.auth-submit > span,
+.credits-action > span,
+.history-filter > span,
+.history-rerender > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabs-nav {
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.tab-btn {
+  height: 40px;
+  flex: 1 1 0;
+  padding: 0 8px;
+}
+
+.btn-option {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+}
+
+/* Keep touch layouts fixed-width while allowing the sidebar to slide off canvas. */
+@media (max-width: 768px) {
+  .sidebar {
+    flex: 0 0 280px;
+    width: 280px;
+    min-width: 280px;
+    max-width: 280px;
+    left: -280px;
+  }
+
+  .sidebar.active {
+    left: 0;
+  }
+
+  .main-content {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Upload tiles have a fixed text slot so Burmese/English wrapping cannot resize cards. */
+.upload-row .upload-box {
+  box-sizing: border-box;
+  display: flex;
+  height: 112px;
+  min-height: 112px;
+  max-height: 112px;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.upload-row .upload-box > i {
+  flex: 0 0 auto;
+  margin-bottom: 6px;
+  line-height: 1;
+}
+
+.upload-row .upload-box > p {
+  display: -webkit-box;
+  max-width: 100%;
+  max-height: 2.5em;
+  overflow: hidden;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.history-filter {
+  width: 92px;
+  min-width: 92px;
+  max-width: 92px;
+  flex: 0 0 92px;
+  justify-content: center;
+  padding: 0 8px;
+}
+
+#voice-lang-select {
+  box-sizing: border-box;
+  width: 104px;
+  min-width: 104px;
+  max-width: 104px;
+  height: 30px;
+  line-height: 1.2;
+}
+
+button {
+  line-height: 1.2;
+}
+
+.voice-selected-copy,
+.voice-option-copy,
+.voice-selected-name,
+.voice-option-name,
+.voice-selected-description,
+.voice-option-description {
+  line-height: 1.2;
+}
+
+.credits-card-top {
+  box-sizing: border-box;
+  height: 102px;
+  min-height: 102px;
+  max-height: 102px;
+  overflow: hidden;
+}
+
+.credits-features {
+  box-sizing: border-box;
+  height: 138px;
+  min-height: 138px;
+  max-height: 138px;
+  overflow: hidden;
+}
+
+.history-sort-label {
+  box-sizing: border-box;
+  width: 80px;
+  min-width: 80px;
+  max-width: 80px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

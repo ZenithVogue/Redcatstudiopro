@@ -28,9 +28,10 @@ function changeLanguage(lang) {
     const tag = element.tagName;
     if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
     if (tag === "OPTION" || tag === "TITLE" || element.children.length === 0) {
-      const currentText = (element.textContent || "").trim();
+      const currentText = (element.innerText || element.textContent || "").trim();
       if (tag === "OPTION" || tag === "TITLE" || currentText === english || currentText === burmese) {
-        element.textContent = translated;
+        // Language switching changes text only; layout and inline styles stay untouched.
+        element.innerText = translated;
       }
     }
   });
