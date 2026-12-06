@@ -2947,3 +2947,80 @@ body.dark-mode .switch .slider {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Stable sidebar footprint and non-wrapping navigation labels. */
+.sidebar {
+  box-sizing: border-box;
+  flex: 0 0 280px;
+  width: 280px;
+  min-width: 280px;
+  max-width: 280px;
+}
+
+.nav-menu {
+  width: 100%;
+  min-width: 0;
+}
+
+.nav-menu li {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.nav-menu li > i {
+  flex: 0 0 1.15rem;
+  width: 1.15rem;
+  text-align: center;
+}
+
+.nav-menu li > span {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main-content {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.dashboard-grid {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.dashboard-grid > * {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    flex: none;
+    width: 280px;
+    min-width: 280px;
+    max-width: 280px;
+    left: -280px;
+  }
+
+  .sidebar.active {
+    left: 0;
+  }
+
+  .main-content {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
