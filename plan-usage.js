@@ -15,8 +15,7 @@
     free: Object.freeze({
       name: "Free",
       limits: Object.freeze({
-        // TEMP: quota limits are disabled while Free-plan state repair is tested.
-        dailyExports: null,
+        dailyExports: 3,
         weeklyExports: null,
         maxDurationSeconds: 60,
         maxResolution: "720p",

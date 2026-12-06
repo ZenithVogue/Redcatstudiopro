@@ -40,6 +40,7 @@ function changeLanguage(lang) {
   const selector = document.getElementById("voice-lang-select");
   if (selector && selector.value !== language) selector.value = language;
   if (typeof refreshVoicePanels === "function") refreshVoicePanels();
+  if (typeof refreshPlanUsageUI === "function") refreshPlanUsageUI();
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -492,10 +493,13 @@ function removeVisual(type) {
   const input = document.getElementById(inputId);
 
   const media = previewBox.querySelector(".uploaded-visual");
-  if (media) media.remove();
+  if (media) {
+    if (media.src && media.src.startsWith("blob:")) URL.revokeObjectURL(media.src);
+    media.remove();
+  }
 
   const textSpan = previewBox.querySelector(".preview-text");
-  if (textSpan) textSpan.style.display = "block";
+  if (textSpan) textSpan.style.display = textSpan.classList.contains("preview-empty-state") ? "flex" : "block";
 
   input.value = "";
   deleteBtn.style.display = "none";
@@ -521,9 +525,48 @@ function removeAudio(playerBoxId, inputId) {
   const input = document.getElementById(inputId);
 
   audioTag.pause();
-  audioTag.src = "";
+  if (audioTag.src && audioTag.src.startsWith("blob:")) URL.revokeObjectURL(audioTag.src);
+  audioTag.removeAttribute("src");
+  audioTag.load();
   playerBox.style.display = "none";
   input.value = "";
+}
+
+function clearDashboardMedia() {
+  removeAudio("dash-audio-player-box", "file-dash-audio");
+  removeAudio("dash-bgm-player-box", "file-dash-bgm");
+  removeVisual("dashboard");
+  removeOverlay("dash", "logo");
+  removeOverlay("dash", "watermark-image");
+  const watermarkText = document.getElementById("dash-wm-text");
+  if (watermarkText) {
+    watermarkText.value = "";
+    updateWatermark("dash", "");
+  }
+
+  const voicePlayer = document.getElementById("tts-audio-dash");
+  if (voicePlayer) {
+    if (voicePlayer.dataset.objectUrl) URL.revokeObjectURL(voicePlayer.dataset.objectUrl);
+    delete voicePlayer.dataset.objectUrl;
+    delete voicePlayer.dataset.audioFilename;
+    const voiceNote = document.getElementById("tts-audio-dash-note");
+    if (voiceNote) voiceNote.hidden = true;
+    voicePlayer.pause();
+    voicePlayer.removeAttribute("src");
+    voicePlayer.hidden = true;
+    voicePlayer.load();
+  }
+
+  const previewBox = document.getElementById("preview-dashboard");
+  if (previewBox) {
+    if (generatedVideoUrls.dashboard) URL.revokeObjectURL(generatedVideoUrls.dashboard);
+    delete generatedVideoUrls.dashboard;
+    previewBox.querySelectorAll(".generated-output-video, .btn-download-small").forEach((element) => element.remove());
+    const previewText = previewBox.querySelector(".preview-text");
+    if (previewText) previewText.style.display = "flex";
+  }
+  const deleteButton = document.getElementById("delete-dash-visual");
+  if (deleteButton) deleteButton.style.display = "none";
 }
 
 // ================== Captions Logic ==================
@@ -872,6 +915,7 @@ function removeOverlay(type, overlayType) {
     : `overlay-logo-${type}`;
   const overlayImg = document.getElementById(imageId);
   if (overlayImg) {
+    if (overlayImg.src && overlayImg.src.startsWith("blob:")) URL.revokeObjectURL(overlayImg.src);
     overlayImg.removeAttribute("src");
     overlayImg.style.display = "none";
   }
@@ -880,7 +924,11 @@ function removeOverlay(type, overlayType) {
     const previewImg = document.getElementById(`${type}-logo-preview`);
     const icon = document.getElementById(`${type}-logo-icon`);
     const text = document.getElementById(`${type}-logo-text`);
-    if (previewImg) previewImg.style.display = "none";
+    if (previewImg) {
+      if (previewImg.src && previewImg.src.startsWith("blob:")) URL.revokeObjectURL(previewImg.src);
+      previewImg.removeAttribute("src");
+      previewImg.style.display = "none";
+    }
     if (icon) icon.style.display = "block";
     if (text) text.style.display = "block";
     const input = document.getElementById(`file-${type}-logo`);
@@ -1207,8 +1255,9 @@ function renderVoicePanel(studio) {
   languageMenu?.querySelectorAll("[data-language]").forEach((item) => item.classList.toggle("selected", item.dataset.language === state.language));
   if (mainPreview) {
     mainPreview.dataset.voiceName = voice.name;
+    mainPreview.dataset.studio = studio;
+    mainPreview.dataset.voiceId = voice.id;
     mainPreview.setAttribute("aria-label", `${uiText("Preview", "နမူနာနားထောင်ရန်")} ${voice.name}`);
-    mainPreview.setAttribute("onclick", `previewVoice('${studio}', '${voice.id}', this)`);
   }
   renderVoiceList(studio);
 }
@@ -1259,9 +1308,11 @@ function renderVoiceList(studio) {
     const preview = document.createElement("button");
     preview.className = "voice-preview-button voice-preview-button-small";
     preview.type = "button";
+    preview.dataset.studio = studio;
+    preview.dataset.voiceId = voice.id;
+    preview.dataset.voiceName = voice.name;
     preview.setAttribute("aria-label", `${uiText("Preview", "နမူနာနားထောင်ရန်")} ${voice.name}`);
     preview.innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>';
-    preview.onclick = () => previewVoice(studio, voice.id, preview);
     row.append(selectButton, preview);
     list.appendChild(row);
   });
@@ -1297,51 +1348,28 @@ function adjustVoice(type, amount, studio = "auto") {
 
 let previewAudioObj = null;
 let activeVoicePreviewButton = null;
-let activeVoicePreviewTimer = null;
+let activeVoicePreviewController = null;
+let activeVoicePreviewObjectUrl = null;
+let activeVoicePreviewRequestId = 0;
 
-function createMockVoiceAudioUrl() {
-  const sampleRate = 8000;
-  const sampleCount = sampleRate / 2;
-  const buffer = new ArrayBuffer(44 + sampleCount);
-  const view = new DataView(buffer);
-  const writeText = (offset, text) => {
-    for (let i = 0; i < text.length; i += 1) {
-      view.setUint8(offset + i, text.charCodeAt(i));
-    }
-  };
-
-  writeText(0, "RIFF");
-  view.setUint32(4, 36 + sampleCount, true);
-  writeText(8, "WAVE");
-  writeText(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); // PCM
-  view.setUint16(22, 1, true); // Mono
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate, true); // 8-bit mono = one byte per sample
-  view.setUint16(32, 1, true);
-  view.setUint16(34, 8, true);
-  writeText(36, "data");
-  view.setUint32(40, sampleCount, true);
-
-  for (let i = 0; i < sampleCount; i += 1) {
-    const fade = Math.min(1, i / 160, (sampleCount - i) / 240);
-    const beep = Math.sin((2 * Math.PI * 660 * i) / sampleRate);
-    view.setUint8(44 + i, 128 + Math.round(38 * fade * beep));
-  }
-
-  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
-}
-
-async function generateMockVoice(studio = "dash") {
+async function generateVoice(studio = "dash") {
   const suffix = studio === "auto" ? "auto" : "dash";
   const scriptId = suffix === "auto" ? "tts-script-auto" : "tts-script";
   const scriptInput = document.getElementById(scriptId);
   const button = document.getElementById(`tts-generate-${suffix}`);
   const player = document.getElementById(`tts-audio-${suffix}`);
+  const voiceSelector = suffix === "dash" ? document.getElementById("tts-voice-dash") : null;
+  const autoVoiceState = suffix === "auto" ? getVoicePanelState("auto") : null;
+  const selectedAutoVoice = autoVoiceState
+    ? (voiceData[autoVoiceState.language] || []).find((voice) => voice.id === autoVoiceState.selectedVoice)
+    : null;
+  const voiceId = suffix === "dash"
+    ? (voiceSelector?.value || "my-MM-ThihaNeural")
+    : getEdgeTtsVoiceId(selectedAutoVoice || voiceData.my[0]);
   if (!scriptInput || !button || !player) return;
 
-  if (!scriptInput.value.trim()) {
+  const text = scriptInput.value.trim();
+  if (!text) {
     window.alert(uiText("Enter a script first.", "ဇာတ်ညွှန်းကို အရင်ရိုက်ထည့်ပါ။"));
     scriptInput.focus();
     return;
@@ -1350,6 +1378,8 @@ async function generateMockVoice(studio = "dash") {
   const originalMarkup = button.innerHTML;
   const previousUrl = player.dataset.objectUrl;
   if (previousUrl) URL.revokeObjectURL(previousUrl);
+  delete player.dataset.objectUrl;
+  delete player.dataset.audioFilename;
   player.pause();
   player.removeAttribute("src");
   player.hidden = true;
@@ -1357,16 +1387,32 @@ async function generateMockVoice(studio = "dash") {
   button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>${uiText("Generating voice…", "အသံထုတ်နေသည်…")}</span>`;
 
   try {
-    // Mock the TTS request delay, then provide a short playable beep.
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    const audioUrl = createMockVoiceAudioUrl();
+    const formData = new FormData();
+    formData.append("text", text);
+    formData.append("voice", voiceId);
+    console.log("Sending voice generation request to:", TTS_API_URL, voiceId);
+    const response = await fetch(TTS_API_URL, { method: "POST", body: formData });
+    if (!response.ok) {
+      const details = await response.text();
+      throw new Error(`TTS request failed (${response.status}): ${details}`);
+    }
+    const audioBlob = await response.blob();
+    if (!audioBlob.size) throw new Error("The TTS endpoint returned an empty audio file.");
+    const audioUrl = URL.createObjectURL(audioBlob);
     player.dataset.objectUrl = audioUrl;
+    player.dataset.audioFilename = "generated-voice.mp3";
     player.src = audioUrl;
     player.hidden = false;
     player.load();
+    const voiceNote = suffix === "dash" ? document.getElementById("tts-audio-dash-note") : null;
+    if (voiceNote) voiceNote.hidden = false;
   } catch (error) {
-    console.error("Mock voice generation failed:", error);
-    window.alert(uiText("Could not create the voice preview.", "အသံနမူနာ ဖန်တီးမရပါ။"));
+    delete player.dataset.objectUrl;
+    delete player.dataset.audioFilename;
+    const voiceNote = suffix === "dash" ? document.getElementById("tts-audio-dash-note") : null;
+    if (voiceNote) voiceNote.hidden = true;
+    console.error("Voice generation failed:", error);
+    window.alert(uiText("Could not generate the voice. Please try again.", "အသံဖန်တီးမရပါ။ ထပ်မံကြိုးစားပါ။"));
   } finally {
     button.disabled = false;
     button.innerHTML = originalMarkup;
@@ -1381,52 +1427,147 @@ function resetVoicePreviewButton(button) {
   button.setAttribute("aria-label", `${uiText("Preview", "နမူနာနားထောင်ရန်")} ${voiceName}`.trim());
 }
 
-async function previewVoice(studio = "auto", voiceId = null, button = null) {
-  const state = getVoicePanelState(studio);
-  const voice = (voiceData[state.language] || []).find((item) => item.id === (voiceId || state.selectedVoice));
-  if (!voice) return;
-  if (!button) button = document.querySelector(`[data-voice-panel="${studio}"] .voice-selected-card > .voice-preview-button`);
-  if (activeVoicePreviewButton && activeVoicePreviewButton !== button) resetVoicePreviewButton(activeVoicePreviewButton);
-  if (previewAudioObj && !previewAudioObj.paused && activeVoicePreviewButton === button) {
+function getEdgeTtsVoiceId(voice) {
+  const voiceIds = {
+    thiha: "my-MM-ThihaNeural",
+    nilar: "my-MM-NilarNeural",
+    andrew: "en-US-AndrewNeural",
+    aria: "en-US-AriaNeural",
+    guy: "en-US-GuyNeural",
+    niran: "th-TH-NiwatNeural",
+    mali: "th-TH-PremwadeeNeural",
+  };
+  return voiceIds[voice.id] || "my-MM-ThihaNeural";
+}
+
+function getVoicePreviewSample(voice) {
+  if (voice.language === "Myanmar") {
+    const name = voice.id === "thiha" ? "သီဟ" : voice.id === "nilar" ? "နီလာ" : voice.name;
+    const speaker = voice.gender === "female" ? "ကျွန်မ" : "ကျွန်တော်";
+    return `မင်္ဂလာပါ၊ ${speaker}က ${name} ဖြစ်ပါတယ်။`;
+  }
+  if (voice.language === "US English") {
+    return `Hello, I am ${voice.name}, your AI assistant.`;
+  }
+  return voice.gender === "female"
+    ? `สวัสดีค่ะ ฉันชื่อ ${voice.name} ยินดีที่ได้รู้จักค่ะ`
+    : `สวัสดีครับ ผมชื่อ ${voice.name} ยินดีที่ได้รู้จักครับ`;
+}
+
+function stopVoicePreview() {
+  activeVoicePreviewRequestId += 1;
+  if (activeVoicePreviewController) activeVoicePreviewController.abort();
+  activeVoicePreviewController = null;
+
+  if (previewAudioObj) {
     previewAudioObj.pause();
-    resetVoicePreviewButton(button);
-    activeVoicePreviewButton = null;
+    previewAudioObj.onended = null;
+    previewAudioObj.onerror = null;
+    previewAudioObj.removeAttribute("src");
+    previewAudioObj.load();
+    previewAudioObj = null;
+  }
+  if (activeVoicePreviewObjectUrl) {
+    URL.revokeObjectURL(activeVoicePreviewObjectUrl);
+    activeVoicePreviewObjectUrl = null;
+  }
+  if (activeVoicePreviewButton) resetVoicePreviewButton(activeVoicePreviewButton);
+  activeVoicePreviewButton = null;
+}
+
+async function playVoicePreview(voiceId, sampleText, button, studio = "dash", voiceName = "") {
+  if (!button) return;
+  if (activeVoicePreviewButton === button) {
+    stopVoicePreview();
     return;
   }
-  if (!previewAudioObj) {
-    previewAudioObj = new Audio("https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg");
-    previewAudioObj.preload = "none";
-  }
-  if (activeVoicePreviewTimer) clearTimeout(activeVoicePreviewTimer);
-  activeVoicePreviewButton = button;
+  stopVoicePreview();
   if (!button) return;
-  button.dataset.voiceName = voice.name;
-  button.setAttribute("aria-label", `${uiText("Loading preview for", "အသံနမူနာ ဖွင့်နေသည်")} ${voice.name}`);
+
+  const requestId = activeVoicePreviewRequestId;
+  const controller = new AbortController();
+  activeVoicePreviewController = controller;
+  activeVoicePreviewButton = button;
+  button.dataset.voiceName = voiceName;
+  button.setAttribute("aria-label", `${uiText("Loading preview for", "အသံနမူနာ ဖွင့်နေသည်")} ${voiceName}`);
   button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>';
   button.classList.add("is-loading");
-  const speed = Number(document.getElementById(`voice-speed-slider-${studio}`)?.value || 1);
-  previewAudioObj.playbackRate = speed;
-  previewAudioObj.currentTime = 0;
+
   try {
+    const formData = new FormData();
+    formData.append("text", sampleText);
+    formData.append("voice", voiceId);
+    console.log("Requesting voice preview from:", TTS_API_URL, voiceId);
+    const response = await fetch(TTS_API_URL, {
+      method: "POST",
+      body: formData,
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      const details = await response.text();
+      throw new Error(`TTS preview failed (${response.status}): ${details}`);
+    }
+    const audioBlob = await response.blob();
+    if (!audioBlob.size) throw new Error("The TTS preview endpoint returned an empty file.");
+    if (requestId !== activeVoicePreviewRequestId) return;
+
+    activeVoicePreviewObjectUrl = URL.createObjectURL(audioBlob);
+    previewAudioObj = new Audio(activeVoicePreviewObjectUrl);
+    previewAudioObj.preload = "auto";
+    previewAudioObj.playbackRate = Number(document.getElementById(`voice-speed-slider-${studio}`)?.value || 1);
+    previewAudioObj.onended = () => {
+      if (requestId === activeVoicePreviewRequestId) stopVoicePreview();
+    };
+    previewAudioObj.onerror = () => {
+      if (requestId !== activeVoicePreviewRequestId) return;
+      console.error("Could not play the generated voice preview.");
+      stopVoicePreview();
+    };
     await previewAudioObj.play();
+    if (requestId !== activeVoicePreviewRequestId) return;
+
     button.classList.remove("is-loading");
     button.classList.add("is-playing");
     button.innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i>';
-    button.setAttribute("aria-label", `${uiText("Pause preview for", "နမူနာအသံကို ခေတ္တရပ်ရန်")} ${voice.name}`);
-    previewAudioObj.onended = () => {
-      resetVoicePreviewButton(button);
-      activeVoicePreviewButton = null;
-    };
-    activeVoicePreviewTimer = setTimeout(() => {
-      previewAudioObj.pause();
-      resetVoicePreviewButton(button);
-      activeVoicePreviewButton = null;
-    }, 3500);
+    button.setAttribute("aria-label", `${uiText("Pause preview for", "နမူနာအသံကို ခေတ္တရပ်ရန်")} ${voiceName}`);
   } catch (error) {
-    resetVoicePreviewButton(button);
-    activeVoicePreviewButton = null;
+    if (requestId !== activeVoicePreviewRequestId) return;
+    stopVoicePreview();
+    if (error.name !== "AbortError") {
+      console.error("Voice preview failed:", error);
+      window.alert(uiText("Could not load this voice preview. Please try again.", "အသံနမူနာ ဖွင့်မရပါ။ ထပ်မံကြိုးစားပါ။"));
+    }
   }
 }
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest(".voice-preview-button");
+  if (!button) return;
+
+  const panel = button.closest("[data-voice-panel]");
+  const studio = button.dataset.studio || panel?.dataset.voicePanel;
+  const selectedVoiceId = button.dataset.voiceId;
+  if (!studio || !selectedVoiceId) {
+    console.error("Voice preview button is missing its voice/studio data attributes.", button);
+    return;
+  }
+
+  const state = getVoicePanelState(studio);
+  const voice = (voiceData[state.language] || []).find((item) => item.id === selectedVoiceId);
+  if (!voice) {
+    console.error("Could not find the selected voice for preview:", selectedVoiceId);
+    return;
+  }
+
+  event.preventDefault();
+  void playVoicePreview(
+    getEdgeTtsVoiceId(voice),
+    getVoicePreviewSample(voice),
+    button,
+    studio,
+    voice.name,
+  );
+});
 // ================== Commentary Studio Logic ==================
 function loadCommentaryVideo(input, url = null) {
   // Upload အကွက်ကို ဖျောက်မယ်၊ Preview အကွက်ကို ပြမယ်
@@ -1477,6 +1618,7 @@ function showCommentaryIdeas() {
 // Voice List ကို စတင် သတ်မှတ်မယ်
 // GitHub main API endpoint ကို ထိန်းသိမ်းထားပြီး export success သာ usage တိုးစေမည်။
 const API_URL = "https://redcatpro-backend.onrender.com/generate";
+const TTS_API_URL = "https://redcatpro-backend.onrender.com/tts";
 
 document.addEventListener("DOMContentLoaded", () => {
   changeLanguage(getUiLanguage());
@@ -1491,6 +1633,7 @@ function refreshPlanUsageUI() {
   const totalCount = document.getElementById("usage-total-count");
   const dailyCount = document.getElementById("usage-daily-count");
   const weeklyCount = document.getElementById("usage-weekly-count");
+  const dashboardExportStatus = document.getElementById("dashboard-export-status");
 
   const planName = String(summary.plan.name || "Free");
   const localizedPlanName = planName.toLowerCase() === "free"
@@ -1507,6 +1650,13 @@ function refreshPlanUsageUI() {
   if (weeklyCount) {
     const limit = summary.plan.limits.weeklyExports;
     weeklyCount.textContent = `${summary.usage.weeklyCount} / ${limit ?? uiText("Unlimited", "အကန့်အသတ်မရှိ")}`;
+  }
+  if (dashboardExportStatus) {
+    const planLabel = `${localizedPlanName} ${uiText("Plan", "အစီအစဉ်")}`;
+    const dailyLimit = summary.plan.limits.dailyExports;
+    dashboardExportStatus.textContent = dailyLimit == null
+      ? `${planLabel}: ${uiText("Unlimited exports today", "ယနေ့ ထုတ်ယူမှု အကန့်အသတ်မရှိ")}`
+      : `${planLabel}: ${Math.max(0, dailyLimit - summary.usage.dailyCount)}/${dailyLimit} ${uiText("Exports remaining today", "ယနေ့ ထုတ်ယူရန် ကျန်ရှိသည်")}`;
   }
 }
 
@@ -1529,7 +1679,7 @@ function showGeneratedVideo(studio, blob) {
   const previewBox = document.getElementById(previewId);
   if (!previewBox) return;
 
-  previewBox.querySelectorAll("video, img:not(.overlay-element), .generated-video-download").forEach((element) => element.remove());
+  previewBox.querySelectorAll("video, img:not(.overlay-element), .btn-download-small").forEach((element) => element.remove());
   const oldUrl = generatedVideoUrls[studio];
   if (oldUrl) URL.revokeObjectURL(oldUrl);
 
@@ -1549,11 +1699,10 @@ function showGeneratedVideo(studio, blob) {
   if (placeholder) placeholder.style.display = "none";
 
   const download = document.createElement("a");
-  download.className = "btn-generate generated-video-download";
+  download.className = "btn-download-small";
   download.href = videoUrl;
   download.download = "motivation_video.mp4";
   download.innerHTML = `<i class="fa-solid fa-download" aria-hidden="true"></i> ${uiText("Download", "ဒေါင်းလုဒ်လုပ်ရန်")}`;
-  download.style.cssText = "position:absolute; bottom:10px; right:10px; z-index:20; width:auto;";
   previewBox.appendChild(download);
 
   const deleteButton = document.getElementById(deleteButtonId);
@@ -1585,12 +1734,25 @@ async function generateVideoProcess(studio) {
       const prefix = studio === "dashboard" ? "dash" : "auto";
       const audioInput = document.getElementById(`file-${prefix}-audio`);
       const visualInput = document.getElementById(`file-${prefix}-visual`);
-      const audioFile = audioInput?.files?.[0];
+      const uploadedAudioFile = audioInput?.files?.[0];
+      const generatedVoicePlayer = document.getElementById(`tts-audio-${prefix}`);
+      const generatedVoiceUrl = generatedVoicePlayer?.dataset.objectUrl;
       const visualFile = visualInput?.files?.[0];
 
-      if (!audioFile || !visualFile) {
-        console.warn("Generate aborted before fetch: audio and visual uploads are both required.");
+      if ((!generatedVoiceUrl && !uploadedAudioFile) || !visualFile) {
+        console.warn("Generate aborted before fetch: provide audio (or generate a voice) and a visual.");
         return { success: false, code: "missing-inputs" };
+      }
+
+      let audioFile = uploadedAudioFile;
+      let audioFilename = uploadedAudioFile?.name || "generated-voice.wav";
+      if (generatedVoiceUrl) {
+        const voiceResponse = await fetch(generatedVoiceUrl);
+        if (!voiceResponse.ok) {
+          throw new Error(`Could not read generated voice audio (${voiceResponse.status}).`);
+        }
+        audioFile = await voiceResponse.blob();
+        audioFilename = generatedVoicePlayer.dataset.audioFilename || audioFilename;
       }
 
       const previewId = studio === "dashboard" ? "preview-dashboard" : "preview-autostudio";
@@ -1599,7 +1761,11 @@ async function generateVideoProcess(studio) {
 
       try {
         const formData = new FormData();
-        formData.append("audio", audioFile, audioFile.name);
+        formData.append(
+          "audio",
+          audioFile,
+          audioFilename,
+        );
         formData.append("visual", visualFile, visualFile.name);
 
         // Preserve the existing backend ratio contract: 16-9, 9-16, or 1-1.
@@ -1683,7 +1849,10 @@ async function generateVideoProcess(studio) {
         `${localizedPlan} အစီအစဉ်၏ ${localizedPeriod} ထုတ်ယူမှုကန့်သတ်ချက် ပြည့်သွားပါပြီ။`,
       ));
     } else if (result.code === "missing-inputs") {
-      window.alert(uiText("Please upload both an audio file and an image/video before exporting.", "ထုတ်ယူမီ အသံဖိုင်နှင့် ပုံ/ဗီဒီယို နှစ်မျိုးလုံးကို တင်ပေးပါ။"));
+      const missingMessage = studio === "auto"
+        ? uiText("Generate a voice and upload an image/video before exporting.", "ထုတ်ယူမီ အသံဖန်တီးပြီး ပုံ/ဗီဒီယို တင်ပေးပါ။")
+        : uiText("Generate a voice or upload an audio file and an image/video before exporting.", "ထုတ်ယူမီ အသံဖန်တီးပါ သို့မဟုတ် အသံဖိုင်နှင့် ပုံ/ဗီဒီယို တင်ပေးပါ။");
+      window.alert(missingMessage);
     } else {
       window.alert(uiText("Video export failed. Please check the backend service and try again. No usage was recorded.", "ဗီဒီယိုထုတ်ယူမှု မအောင်မြင်ပါ။ Backend ဝန်ဆောင်မှုကို စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။ အသုံးပြုမှုစာရင်းတွင် မထည့်သွင်းထားပါ။"));
     }

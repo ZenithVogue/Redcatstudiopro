@@ -103,9 +103,10 @@
               </div>
               <div class="preview-container">
                 <div class="video-preview ratio-16-9" id="preview-dashboard">
-                  <span class="preview-text"
-                    ><span data-en="Video preview will appear here" data-mm="ဗီဒီယိုအစမ်းကြည့်ရှုမှုကို ဤနေရာတွင် ပြသပါမည်">Video preview will appear here</span></span
-                  >
+                  <span class="preview-text preview-empty-state">
+                    <i class="fa-solid fa-film" aria-hidden="true"></i>
+                    <span data-en="Your video preview will appear here" data-mm="သင့်ဗီဒီယိုကို ဤနေရာတွင် ကြည့်ရှုနိုင်ပါမည်">Your video preview will appear here</span>
+                  </span>
                   <button
                     class="btn-delete-visual"
                     id="delete-dash-visual"
@@ -153,11 +154,19 @@
                   ></div>
                 </div>
               </div>
+              <div class="dashboard-tip" role="note">
+                <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>
+                <span data-en="Tip: Upload at least one audio file and one image/GIF to create a video." data-mm="အကြံပြုချက် - ဗီဒီယိုထုတ်ရန် အနည်းဆုံး အသံဖိုင် ၁ ခုနှင့် ပုံ/GIF ၁ ခု တင်ရန် လိုအပ်ပါသည်။">Tip: Upload at least one audio file and one image/GIF to create a video.</span>
+              </div>
             </div>
 
             <div class="card">
-              <div class="card-title">
-                <i class="fa-solid fa-cloud-arrow-up"></i> <span data-en="Media Uploads" data-mm="မီဒီယာဖိုင်များ တင်ခြင်း">Media Uploads</span>
+              <div class="card-title media-uploads-heading">
+                <span class="media-uploads-heading-label"><i class="fa-solid fa-cloud-arrow-up"></i> <span data-en="Media Uploads" data-mm="မီဒီယာဖိုင်များ တင်ခြင်း">Media Uploads</span></span>
+                <button class="btn-clear-media" type="button" onclick="clearDashboardMedia()">
+                  <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                  <span data-en="Clear All" data-mm="အကုန်ရှင်းမည်">Clear All</span>
+                </button>
               </div>
               <div class="upload-row">
                 <div
@@ -357,12 +366,19 @@
                 <div id="dash-voice" class="tab-pane">
                   <div class="voice-panel" data-voice-panel="dash">
                     <div class="tts-generator" style="margin-bottom: 18px">
-                      <textarea id="tts-script" class="input-field" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ... (Enter script for TTS)" rows="4" style="width: 100%; resize: vertical; margin-bottom: 10px" data-en="Script for text-to-speech" data-mm="အသံအတွက် ဇာတ်ညွှန်း" data-en-placeholder="Enter script for TTS" data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..."></textarea>
-                      <button id="tts-generate-dash" class="btn-generate" type="button" style="width: 100%" onclick="generateMockVoice('dash')">
+                      <textarea id="tts-script" class="input-field" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..." rows="4" style="width: 100%; resize: vertical; margin-bottom: 10px" data-en="Script for text-to-speech" data-mm="အသံအတွက် ဇာတ်ညွှန်း" data-en-placeholder="Enter script for TTS" data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..."></textarea>
+                      <select id="tts-voice-dash" class="input-field tts-voice-select" aria-label="Choose a voice" data-en-aria-label="Choose a voice" data-mm-aria-label="အသံရွေးချယ်ရန်">
+                        <option value="my-MM-ThihaNeural" data-en="Myanmar (Male)" data-mm="မြန်မာ (အထီး)">မြန်မာ (အထီး)</option>
+                        <option value="my-MM-NilarNeural" data-en="Myanmar (Female)" data-mm="မြန်မာ (အမ)">မြန်မာ (အမ)</option>
+                        <option value="en-US-GuyNeural" data-en="English (Male)" data-mm="အင်္ဂလိပ် (အမျိုးသား)">English (Male)</option>
+                        <option value="en-US-JennyNeural" data-en="English (Female)" data-mm="အင်္ဂလိပ် (အမျိုးသမီး)">English (Female)</option>
+                      </select>
+                      <button id="tts-generate-dash" class="btn-generate" type="button" style="width: 100%" onclick="generateVoice('dash')">
                         <i class="fa-solid fa-microphone" aria-hidden="true"></i>
                         <span data-en="Generate Voice (အသံထုတ်မယ်)" data-mm="အသံထုတ်မယ်">Generate Voice (အသံထုတ်မယ်)</span>
                       </button>
                       <audio id="tts-audio-dash" controls style="width: 100%; margin-top: 10px" hidden></audio>
+                      <p id="tts-audio-dash-note" class="tts-audio-note" data-en="This generated voice will be used as the video's main audio." data-mm="ဖန်တီးထားသောအသံကို ဗီဒီယို၏ အဓိကအသံအဖြစ် အသုံးပြုပါမည်။" hidden>This generated voice will be used as the video's main audio.</p>
                     </div>
                     <div class="voice-panel-header">
                       <div class="voice-panel-heading">
@@ -393,7 +409,7 @@
                           </span>
                           <i class="fa-solid fa-chevron-down voice-list-chevron" id="voice-list-chevron-dash" aria-hidden="true"></i>
                         </button>
-                        <button class="voice-preview-button" type="button" aria-label="Preview Thiha" data-en-aria-label="Preview Thiha" data-mm-aria-label="Thiha အသံ နားထောင်ရန်" onclick="previewVoice('dash', 'thiha', this)">
+                        <button class="voice-preview-button" type="button" aria-label="Preview Thiha" data-studio="dash" data-voice-id="thiha" data-en-aria-label="Preview Thiha" data-mm-aria-label="Thiha အသံ နားထောင်ရန်">
                           <i class="fa-solid fa-play" aria-hidden="true"></i>
                         </button>
                       </div>
@@ -708,9 +724,14 @@
                 </div>
               </div>
             </div>
+            <div id="dashboard-export-status" class="dashboard-export-status" role="status" aria-live="polite" data-en="Free Plan: 2/3 Exports remaining today" data-mm="အခမဲ့အစီအစဉ်: ယနေ့ ထုတ်ယူမှု 2/3 ခု ကျန်ရှိသည်">Free Plan: 2/3 Exports remaining today</div>
             <button class="btn-generate" onclick="generateVideoProcess('dashboard')">
               <i class="fa-solid fa-rocket"></i> <span data-en="Generate" data-mm="ဖန်တီးရန်">Generate</span> & <span data-en="Export" data-mm="ထုတ်ယူရန်">Export</span>
             </button>
+            <a class="upgrade-inline-link" href="#buy-credits" onclick="document.querySelector('.nav-menu li[data-target=buy-credits]').click(); return false;">
+              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              <span data-en="Upgrade to Pro for Unlimited Exports" data-mm="အကန့်အသတ်မရှိ ထုတ်ယူရန် Pro သို့ အဆင့်မြှင့်ပါ">Upgrade to Pro for Unlimited Exports</span>
+            </a>
           </div>
         </div>
       </section>
@@ -778,9 +799,9 @@
               <div class="card-title">
                 <i class="fa-solid fa-cloud-arrow-up"></i> <span data-en="Media Uploads" data-mm="မီဒီယာဖိုင်များ တင်ခြင်း">Media Uploads</span>
               </div>
-              <div class="upload-row">
+              <div class="upload-row auto-studio-upload-row">
                 <div
-                  class="upload-box"
+                  class="upload-box auto-audio-upload"
                   onclick="document.getElementById('file-auto-audio').click()"
                 >
                   <i class="fa-solid fa-music"></i>
@@ -796,7 +817,7 @@
                   />
                 </div>
                 <div
-                  class="upload-box"
+                  class="upload-box auto-visual-upload"
                   onclick="document.getElementById('file-auto-visual').click()"
                 >
                   <i class="fa-regular fa-images"></i>
@@ -1001,7 +1022,7 @@
                   <div class="voice-panel" data-voice-panel="auto">
                     <div class="tts-generator" style="margin-bottom: 18px">
                       <textarea id="tts-script-auto" class="input-field" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ... (Enter script for TTS)" rows="4" style="width: 100%; resize: vertical; margin-bottom: 10px" data-en="Script for text-to-speech" data-mm="အသံအတွက် ဇာတ်ညွှန်း" data-en-placeholder="Enter script for TTS" data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..."></textarea>
-                      <button id="tts-generate-auto" class="btn-generate" type="button" style="width: 100%" onclick="generateMockVoice('auto')">
+                      <button id="tts-generate-auto" class="btn-generate" type="button" style="width: 100%" onclick="generateVoice('auto')">
                         <i class="fa-solid fa-microphone" aria-hidden="true"></i>
                         <span data-en="Generate Voice (အသံထုတ်မယ်)" data-mm="အသံထုတ်မယ်">Generate Voice (အသံထုတ်မယ်)</span>
                       </button>
@@ -1036,7 +1057,7 @@
                           </span>
                           <i class="fa-solid fa-chevron-down voice-list-chevron" id="voice-list-chevron-auto" aria-hidden="true"></i>
                         </button>
-                        <button class="voice-preview-button" type="button" aria-label="Preview Thiha" data-en-aria-label="Preview Thiha" data-mm-aria-label="Thiha အသံ နားထောင်ရန်" onclick="previewVoice('auto', 'thiha', this)">
+                        <button class="voice-preview-button" type="button" aria-label="Preview Thiha" data-studio="auto" data-voice-id="thiha" data-en-aria-label="Preview Thiha" data-mm-aria-label="Thiha အသံ နားထောင်ရန်">
                           <i class="fa-solid fa-play" aria-hidden="true"></i>
                         </button>
                       </div>
