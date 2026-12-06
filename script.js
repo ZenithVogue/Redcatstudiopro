@@ -1561,7 +1561,14 @@ function showGeneratedVideo(studio, blob) {
 }
 
 async function generateVideoProcess(studio) {
+  console.log("Generate clicked!", studio);
   if (studio !== "dashboard" && studio !== "auto") return;
+  const planUsage = window.RedCatPlanUsage;
+  if (!planUsage || typeof planUsage.runIfAllowed !== "function") {
+    console.error("RedCatPlanUsage is unavailable; check that plan-usage.js loads before script.js.");
+    window.alert(uiText("The export controls failed to load. Refresh the page and try again.", "ထုတ်ယူမှုစနစ် မဖွင့်နိုင်ပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။"));
+    return;
+  }
 
   const sectionId = studio === "auto" ? "auto-studio" : "dashboard";
   const button = document.querySelector(
@@ -1574,7 +1581,7 @@ async function generateVideoProcess(studio) {
   button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Rendering…", "ဖန်တီးနေပါသည်…")}`;
 
   try {
-    const result = await window.RedCatPlanUsage.runIfAllowed(async () => {
+    const result = await planUsage.runIfAllowed(async () => {
       const prefix = studio === "dashboard" ? "dash" : "auto";
       const audioInput = document.getElementById(`file-${prefix}-audio`);
       const visualInput = document.getElementById(`file-${prefix}-visual`);
@@ -1582,6 +1589,7 @@ async function generateVideoProcess(studio) {
       const visualFile = visualInput?.files?.[0];
 
       if (!audioFile || !visualFile) {
+        console.warn("Generate aborted before fetch: audio and visual uploads are both required.");
         return { success: false, code: "missing-inputs" };
       }
 
@@ -1636,9 +1644,13 @@ async function generateVideoProcess(studio) {
         formData.append("logo_width", logoSize?.value || "100");
         formData.append("logo_opacity", logoOpacity?.value || "1");
 
+        console.log("Sending request to:", API_URL);
         const response = await fetch(API_URL, {
           method: "POST",
           body: formData,
+        }).catch((error) => {
+          console.error("Network error while requesting video generation:", error);
+          throw error;
         });
         if (!response.ok) {
           const errorText = await response.text();
