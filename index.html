@@ -393,69 +393,15 @@
 
                 <div id="dash-voice" class="tab-pane">
                   <div class="voice-panel" data-voice-panel="dash">
-                    <div class="tts-generator" style="margin-bottom: 18px">
-                      <textarea id="tts-script" class="input-field" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..." rows="4" style="width: 100%; resize: vertical; margin-bottom: 10px" data-en="Script for text-to-speech" data-mm="အသံအတွက် ဇာတ်ညွှန်း" data-en-placeholder="Enter script for TTS" data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..."></textarea>
-                      <select id="tts-voice-dash" class="input-field tts-voice-select" aria-label="Choose a voice" data-en-aria-label="Choose a voice" data-mm-aria-label="အသံရွေးချယ်ရန်">
-                        <option value="my-MM-ThihaNeural" data-en="Myanmar (Male)" data-mm="မြန်မာ (အထီး)">မြန်မာ (အထီး)</option>
-                        <option value="my-MM-NilarNeural" data-en="Myanmar (Female)" data-mm="မြန်မာ (အမ)">မြန်မာ (အမ)</option>
-                        <option value="en-US-GuyNeural" data-en="English (Male)" data-mm="အင်္ဂလိပ် (အမျိုးသား)">English (Male)</option>
-                        <option value="en-US-JennyNeural" data-en="English (Female)" data-mm="အင်္ဂလိပ် (အမျိုးသမီး)">English (Female)</option>
-                      </select>
-                      <button id="tts-generate-dash" class="btn-generate" type="button" style="width: 100%" onclick="generateVoice('dash')">
-                        <i class="fa-solid fa-microphone" aria-hidden="true"></i>
-                        <span data-en="Generate Voice (အသံထုတ်မယ်)" data-mm="အသံထုတ်မယ်">Generate Voice (အသံထုတ်မယ်)</span>
-                      </button>
-                      <audio id="tts-audio-dash" controls style="width: 100%; margin-top: 10px" hidden></audio>
-                      <p id="tts-audio-dash-note" class="tts-audio-note" data-en="This generated voice will be used as the video's main audio." data-mm="ဖန်တီးထားသောအသံကို ဗီဒီယို၏ အဓိကအသံအဖြစ် အသုံးပြုပါမည်။" hidden>This generated voice will be used as the video's main audio.</p>
-                    </div>
                     <div class="voice-panel-header">
                       <div class="voice-panel-heading">
                         <span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span>
-                        <h3 class="voice-panel-title" data-en="Choose voice" data-mm="အသံရွေးချယ်ရန်">Choose voice</h3>
-                      </div>
-                      <div class="voice-language-control">
-                        <button class="voice-language-toggle" id="voice-language-button-dash" type="button" aria-label="Choose voice language" data-en-aria-label="Choose voice language" data-mm-aria-label="အသံဘာသာစကား ရွေးချယ်ရန်" aria-expanded="false" aria-controls="voice-language-menu-dash" onclick="toggleVoiceLanguageMenu('dash')">
-                          <i class="fa-solid fa-globe" aria-hidden="true"></i>
-                          <span id="voice-language-label-dash">မြန်မာ</span>
-                          <i class="fa-solid fa-chevron-down voice-language-chevron" aria-hidden="true"></i>
-                        </button>
-                        <div class="voice-language-menu" id="voice-language-menu-dash" role="menu" hidden>
-                          <button type="button" role="menuitem" data-language="my" onclick="selectVoiceLanguage('dash', 'my')">မြန်မာ</button>
-                          <button type="button" role="menuitem" data-language="en" onclick="selectVoiceLanguage('dash', 'en')">English</button>
-                          <button type="button" role="menuitem" data-language="th" onclick="selectVoiceLanguage('dash', 'th')">ไทย</button>
-                        </div>
+                        <h3 class="voice-panel-title" data-en="Choose Voice" data-mm="အသံ ရွေးချယ်ရန်">Choose Voice</h3>
                       </div>
                     </div>
-
                     <div class="voice-picker">
-                      <div class="voice-selected-card">
-                        <button class="voice-main-toggle" id="voice-main-toggle-dash" type="button" aria-expanded="false" aria-controls="voice-browser-dash" onclick="toggleVoiceList('dash')">
-                          <span class="voice-avatar" id="voice-avatar-dash">T</span>
-                          <span class="voice-selected-copy">
-                            <span class="voice-selected-name" id="voice-name-dash">Thiha</span>
-                            <span class="voice-selected-description" id="voice-desc-dash">Male • Myanmar</span>
-                          </span>
-                          <i class="fa-solid fa-chevron-down voice-list-chevron" id="voice-list-chevron-dash" aria-hidden="true"></i>
-                        </button>
-                        <button class="voice-preview-button" type="button" aria-label="Preview Thiha" data-studio="dash" data-voice-id="thiha" data-en-aria-label="Preview Thiha" data-mm-aria-label="Thiha အသံ နားထောင်ရန်">
-                          <i class="fa-solid fa-play" aria-hidden="true"></i>
-                        </button>
-                      </div>
-
-                      <div class="voice-browser" id="voice-browser-dash" hidden>
-                        <label class="voice-search" for="voice-search-dash">
-                          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                          <input id="voice-search-dash" type="search" placeholder="Search voices..." data-en="Search voices..." data-mm="အသံများကို ရှာဖွေရန်..." data-en-placeholder="Search voices..." data-mm-placeholder="အသံများကို ရှာဖွေရန်..." oninput="searchVoices('dash', this.value)" />
-                        </label>
-                        <div class="voice-filter-row" role="group" aria-label="Filter voices" data-en-aria-label="Filter voices" data-mm-aria-label="အသံများကို စစ်ထုတ်ရန်">
-                          <button class="voice-filter-pill active" type="button" data-voice-filter="all" aria-pressed="true" data-en="All" data-mm="အားလုံး" onclick="setVoiceFilter('dash', 'all', this)">All</button>
-                          <button class="voice-filter-pill" type="button" data-voice-filter="male" aria-pressed="false" data-en="Male" data-mm="အမျိုးသား" onclick="setVoiceFilter('dash', 'male', this)">Male</button>
-                          <button class="voice-filter-pill" type="button" data-voice-filter="female" aria-pressed="false" data-en="Female" data-mm="အမျိုးသမီး" onclick="setVoiceFilter('dash', 'female', this)">Female</button>
-                        </div>
-                        <div class="voice-list" id="voice-list-dash" role="listbox" aria-label="Available voices" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ"></div>
-                      </div>
+                      <div class="voice-list voice-card-list" id="voice-list-dash" role="list" aria-label="Available voices" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ"></div>
                     </div>
-
                     <div class="voice-controls" aria-label="Voice adjustments">
                       <div class="voice-control-row">
                         <label class="voice-control-label" for="voice-speed-slider-dash" data-en="Speed" data-mm="အမြန်နှုန်း">Speed</label>
@@ -475,6 +421,16 @@
                           <output class="voice-control-value" id="voice-pitch-val-dash">+0Hz</output>
                         </div>
                       </div>
+                    </div>
+                    <div class="tts-generator voice-script-section">
+                      <label class="voice-script-label" for="tts-script" data-en="Script" data-mm="ဇာတ်ညွှန်း">Script</label>
+                      <textarea id="tts-script" class="input-field voice-script-input" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..." rows="4" data-en="Script for text-to-speech" data-mm="အသံအတွက် ဇာတ်ညွှန်း" data-en-placeholder="Enter script for TTS" data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..."></textarea>
+                      <button id="tts-generate-dash" class="btn-generate voice-generate-button" type="button" onclick="generateVoice('dash')">
+                        <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                        <span data-en="Generate Voice (အသံထုတ်မယ်)" data-mm="အသံထုတ်မယ်">Generate Voice (အသံထုတ်မယ်)</span>
+                      </button>
+                      <audio id="tts-audio-dash" controls preload="none" hidden></audio>
+                      <p id="tts-audio-dash-note" class="tts-audio-note" data-en="This generated voice will be used as the video's main audio." data-mm="ဖန်တီးထားသောအသံကို ဗီဒီယို၏ အဓိကအသံအဖြစ် အသုံးပြုပါမည်။" hidden>This generated voice will be used as the video's main audio.</p>
                     </div>
                   </div>
                 </div>
@@ -1050,62 +1006,15 @@
                 <!-- Voice Tab -->
                 <div id="auto-voice" class="tab-pane">
                   <div class="voice-panel" data-voice-panel="auto">
-                    <div class="tts-generator" style="margin-bottom: 18px">
-                      <textarea id="tts-script-auto" class="input-field" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ... (Enter script for TTS)" rows="4" style="width: 100%; resize: vertical; margin-bottom: 10px" data-en="Script for text-to-speech" data-mm="အသံအတွက် ဇာတ်ညွှန်း" data-en-placeholder="Enter script for TTS" data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..."></textarea>
-                      <button id="tts-generate-auto" class="btn-generate" type="button" style="width: 100%" onclick="generateVoice('auto')">
-                        <i class="fa-solid fa-microphone" aria-hidden="true"></i>
-                        <span data-en="Generate Voice (အသံထုတ်မယ်)" data-mm="အသံထုတ်မယ်">Generate Voice (အသံထုတ်မယ်)</span>
-                      </button>
-                      <audio id="tts-audio-auto" controls style="width: 100%; margin-top: 10px" hidden></audio>
-                    </div>
                     <div class="voice-panel-header">
                       <div class="voice-panel-heading">
                         <span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span>
-                        <h3 class="voice-panel-title" data-en="Choose voice" data-mm="အသံရွေးချယ်ရန်">Choose voice</h3>
-                      </div>
-                      <div class="voice-language-control">
-                        <button class="voice-language-toggle" id="voice-language-button-auto" type="button" aria-label="Choose voice language" data-en-aria-label="Choose voice language" data-mm-aria-label="အသံဘာသာစကား ရွေးချယ်ရန်" aria-expanded="false" aria-controls="voice-language-menu-auto" onclick="toggleVoiceLanguageMenu('auto')">
-                          <i class="fa-solid fa-globe" aria-hidden="true"></i>
-                          <span id="voice-language-label-auto">မြန်မာ</span>
-                          <i class="fa-solid fa-chevron-down voice-language-chevron" aria-hidden="true"></i>
-                        </button>
-                        <div class="voice-language-menu" id="voice-language-menu-auto" role="menu" hidden>
-                          <button type="button" role="menuitem" data-language="my" onclick="selectVoiceLanguage('auto', 'my')">မြန်မာ</button>
-                          <button type="button" role="menuitem" data-language="en" onclick="selectVoiceLanguage('auto', 'en')">English</button>
-                          <button type="button" role="menuitem" data-language="th" onclick="selectVoiceLanguage('auto', 'th')">ไทย</button>
-                        </div>
+                        <h3 class="voice-panel-title" data-en="Choose Voice" data-mm="အသံ ရွေးချယ်ရန်">Choose Voice</h3>
                       </div>
                     </div>
-
                     <div class="voice-picker">
-                      <div class="voice-selected-card">
-                        <button class="voice-main-toggle" id="voice-main-toggle-auto" type="button" aria-expanded="false" aria-controls="voice-browser-auto" onclick="toggleVoiceList('auto')">
-                          <span class="voice-avatar" id="voice-avatar-auto">T</span>
-                          <span class="voice-selected-copy">
-                            <span class="voice-selected-name" id="voice-name-auto">Thiha</span>
-                            <span class="voice-selected-description" id="voice-desc-auto">Male • Myanmar</span>
-                          </span>
-                          <i class="fa-solid fa-chevron-down voice-list-chevron" id="voice-list-chevron-auto" aria-hidden="true"></i>
-                        </button>
-                        <button class="voice-preview-button" type="button" aria-label="Preview Thiha" data-studio="auto" data-voice-id="thiha" data-en-aria-label="Preview Thiha" data-mm-aria-label="Thiha အသံ နားထောင်ရန်">
-                          <i class="fa-solid fa-play" aria-hidden="true"></i>
-                        </button>
-                      </div>
-
-                      <div class="voice-browser" id="voice-browser-auto" hidden>
-                        <label class="voice-search" for="voice-search-auto">
-                          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                          <input id="voice-search-auto" type="search" placeholder="Search voices..." data-en="Search voices..." data-mm="အသံများကို ရှာဖွေရန်..." data-en-placeholder="Search voices..." data-mm-placeholder="အသံများကို ရှာဖွေရန်..." oninput="searchVoices('auto', this.value)" />
-                        </label>
-                        <div class="voice-filter-row" role="group" aria-label="Filter voices" data-en-aria-label="Filter voices" data-mm-aria-label="အသံများကို စစ်ထုတ်ရန်">
-                          <button class="voice-filter-pill active" type="button" data-voice-filter="all" aria-pressed="true" data-en="All" data-mm="အားလုံး" onclick="setVoiceFilter('auto', 'all', this)">All</button>
-                          <button class="voice-filter-pill" type="button" data-voice-filter="male" aria-pressed="false" data-en="Male" data-mm="အမျိုးသား" onclick="setVoiceFilter('auto', 'male', this)">Male</button>
-                          <button class="voice-filter-pill" type="button" data-voice-filter="female" aria-pressed="false" data-en="Female" data-mm="အမျိုးသမီး" onclick="setVoiceFilter('auto', 'female', this)">Female</button>
-                        </div>
-                        <div class="voice-list" id="voice-list-auto" role="listbox" aria-label="Available voices" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ"></div>
-                      </div>
+                      <div class="voice-list voice-card-list" id="voice-list-auto" role="list" aria-label="Available voices" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ"></div>
                     </div>
-
                     <div class="voice-controls" aria-label="Voice adjustments">
                       <div class="voice-control-row">
                         <label class="voice-control-label" for="voice-speed-slider-auto" data-en="Speed" data-mm="အမြန်နှုန်း">Speed</label>
@@ -1125,6 +1034,15 @@
                           <output class="voice-control-value" id="voice-pitch-val-auto">+0Hz</output>
                         </div>
                       </div>
+                    </div>
+                    <div class="tts-generator voice-script-section">
+                      <label class="voice-script-label" for="tts-script-auto" data-en="Script" data-mm="ဇာတ်ညွှန်း">Script</label>
+                      <textarea id="tts-script-auto" class="input-field voice-script-input" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..." rows="4" data-en="Script for text-to-speech" data-mm="အသံအတွက် ဇာတ်ညွှန်း" data-en-placeholder="Enter script for TTS" data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..."></textarea>
+                      <button id="tts-generate-auto" class="btn-generate voice-generate-button" type="button" onclick="generateVoice('auto')">
+                        <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                        <span data-en="Generate Voice (အသံထုတ်မယ်)" data-mm="အသံထုတ်မယ်">Generate Voice (အသံထုတ်မယ်)</span>
+                      </button>
+                      <audio id="tts-audio-auto" controls preload="none" hidden></audio>
                     </div>
                   </div>
                 </div>

@@ -1262,6 +1262,8 @@ function refreshVoicePanels() {
   ["dash", "auto"].forEach((studio) => renderVoicePanel(studio));
 }
 
+document.addEventListener("DOMContentLoaded", refreshVoicePanels);
+
 function changeVoice(voiceId, studio = "auto") {
   const language = Object.keys(voiceData).find((key) => voiceData[key].some((voice) => voice.id === voiceId));
   if (!language) return;
@@ -1291,13 +1293,21 @@ function setVoiceFilter(studio, filter, button) {
 
 function selectVoice(studio, voiceId) {
   const state = getVoicePanelState(studio);
+  const language = Object.keys(voiceData).find((key) =>
+    voiceData[key].some((voice) => voice.id === voiceId),
+  );
+  if (language) state.language = language;
   state.selectedVoice = voiceId;
   renderVoicePanel(studio);
+  if (studio === "dash") {
+    showDraftSaved();
+    setWorkflowStep(2);
+  }
 }
 
 function renderVoicePanel(studio) {
   const state = getVoicePanelState(studio);
-  const voice = (voiceData[state.language] || []).find((item) => item.id === state.selectedVoice) || voiceData[state.language]?.[0];
+  const voice = Object.values(voiceData).flat().find((item) => item.id === state.selectedVoice) || voiceData.my[0];
   if (!voice) return;
   const avatar = document.getElementById(`voice-avatar-${studio}`);
   const name = document.getElementById(`voice-name-${studio}`);
@@ -1322,7 +1332,7 @@ function renderVoiceList(studio) {
   const list = document.getElementById(`voice-list-${studio}`);
   if (!list) return;
   list.replaceChildren();
-  const voices = (voiceData[state.language] || []).filter((voice) => {
+  const voices = Object.values(voiceData).flat().filter((voice) => {
     const matchesName = voice.name.toLocaleLowerCase().includes(state.search);
     const matchesGender = state.filter === "all" || voice.gender === state.filter;
     return matchesName && matchesGender;
@@ -1337,12 +1347,12 @@ function renderVoiceList(studio) {
   voices.forEach((voice) => {
     const row = document.createElement("div");
     row.className = `voice-option${voice.id === state.selectedVoice ? " selected" : ""}`;
-    row.setAttribute("role", "option");
-    row.setAttribute("aria-selected", String(voice.id === state.selectedVoice));
+    row.setAttribute("role", "listitem");
 
     const selectButton = document.createElement("button");
     selectButton.className = "voice-option-select";
     selectButton.type = "button";
+    selectButton.setAttribute("aria-pressed", String(voice.id === state.selectedVoice));
     selectButton.setAttribute("aria-label", `${uiText("Select", "ရွေးချယ်ရန်")} ${voice.name}`);
     selectButton.onclick = () => selectVoice(studio, voice.id);
 
@@ -1413,14 +1423,9 @@ async function generateVoice(studio = "dash") {
   const scriptInput = document.getElementById(scriptId);
   const button = document.getElementById(`tts-generate-${suffix}`);
   const player = document.getElementById(`tts-audio-${suffix}`);
-  const voiceSelector = suffix === "dash" ? document.getElementById("tts-voice-dash") : null;
-  const autoVoiceState = suffix === "auto" ? getVoicePanelState("auto") : null;
-  const selectedAutoVoice = autoVoiceState
-    ? (voiceData[autoVoiceState.language] || []).find((voice) => voice.id === autoVoiceState.selectedVoice)
-    : null;
-  const voiceId = suffix === "dash"
-    ? (voiceSelector?.value || "my-MM-ThihaNeural")
-    : getEdgeTtsVoiceId(selectedAutoVoice || voiceData.my[0]);
+  const selectedVoiceId = getVoicePanelState(suffix).selectedVoice;
+  const selectedVoice = Object.values(voiceData).flat().find((voice) => voice.id === selectedVoiceId);
+  const voiceId = getEdgeTtsVoiceId(selectedVoice || voiceData.my[0]);
   if (!scriptInput || !button || !player) return;
 
   const text = scriptInput.value.trim();
@@ -1607,8 +1612,7 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  const state = getVoicePanelState(studio);
-  const voice = (voiceData[state.language] || []).find((item) => item.id === selectedVoiceId);
+  const voice = Object.values(voiceData).flat().find((item) => item.id === selectedVoiceId);
   if (!voice) {
     console.error("Could not find the selected voice for preview:", selectedVoiceId);
     return;
