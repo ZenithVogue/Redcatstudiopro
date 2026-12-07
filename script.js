@@ -451,6 +451,11 @@ function previewMedia(input, previewId, deleteBtnId) {
   const deleteBtn = document.getElementById(deleteBtnId);
 
   if (input.files && input.files[0]) {
+    const isDashboardUpload = previewId === "preview-dashboard";
+    if (isDashboardUpload) {
+      showDashboardProgress();
+      hideDashboardProgress(550);
+    }
     const file = input.files[0];
     const fileType = file.type;
     const textSpan = previewBox.querySelector(".preview-text");
@@ -477,6 +482,11 @@ function previewMedia(input, previewId, deleteBtnId) {
       previewBox.appendChild(video);
     }
     if (deleteBtn) deleteBtn.style.display = "flex";
+    if (isDashboardUpload) {
+      syncPlatformPreviewMedia();
+      showDraftSaved();
+      updateWorkflowFromUploads();
+    }
   }
 }
 
@@ -503,6 +513,10 @@ function removeVisual(type) {
 
   input.value = "";
   deleteBtn.style.display = "none";
+  if (type === "dashboard") {
+    syncPlatformPreviewMedia();
+    updateWorkflowFromUploads();
+  }
 }
 
 function loadAudio(input, playerBoxId, audioId) {
@@ -510,12 +524,21 @@ function loadAudio(input, playerBoxId, audioId) {
   const audioTag = document.getElementById(audioId);
 
   if (input.files && input.files[0]) {
+    const isDashboardUpload = input.id === "file-dash-audio" || input.id === "file-dash-bgm";
+    if (isDashboardUpload) {
+      showDashboardProgress();
+      hideDashboardProgress(550);
+    }
     const file = input.files[0];
     audioTag.src = URL.createObjectURL(file);
     playerBox.style.display = "block";
     audioTag.pause();
     audioTag.currentTime = 0;
     audioTag.preload = "metadata";
+    if (isDashboardUpload) {
+      showDraftSaved();
+      updateWorkflowFromUploads();
+    }
   }
 }
 
@@ -530,6 +553,10 @@ function removeAudio(playerBoxId, inputId) {
   audioTag.load();
   playerBox.style.display = "none";
   input.value = "";
+  if (inputId === "file-dash-audio" || inputId === "file-dash-bgm") {
+    showDraftSaved();
+    updateWorkflowFromUploads();
+  }
 }
 
 function clearDashboardMedia() {
@@ -561,10 +588,12 @@ function clearDashboardMedia() {
   if (previewBox) {
     if (generatedVideoUrls.dashboard) URL.revokeObjectURL(generatedVideoUrls.dashboard);
     delete generatedVideoUrls.dashboard;
-    previewBox.querySelectorAll(".generated-output-video, .btn-download-small").forEach((element) => element.remove());
+    previewBox.querySelectorAll(".generated-output-video, .btn-download-icon").forEach((element) => element.remove());
     const previewText = previewBox.querySelector(".preview-text");
     if (previewText) previewText.style.display = "flex";
   }
+  syncPlatformPreviewMedia();
+  updateWorkflowFromUploads();
   const deleteButton = document.getElementById("delete-dash-visual");
   if (deleteButton) deleteButton.style.display = "none";
 }
@@ -762,8 +791,16 @@ function updateCaptionStyle(type, property, value, element) {
     textEl.style.fontWeight = "700";
     document.getElementById(`cap-size-val-${type}`).innerText = `${fontSize}px`;
     clampElementToPreview(wrapperEl);
+  } else if (property === "fontFamily") {
+    textEl.style.fontFamily = value;
+    const captionPreview = document.getElementById(`cap-preview-${type}`);
+    if (captionPreview) captionPreview.style.fontFamily = value;
   } else if (property === "color") {
     textEl.style.color = value;
+    const captionPreview = document.getElementById(`cap-preview-${type}`);
+    if (captionPreview) captionPreview.style.color = value;
+    const colorWheel = document.getElementById(`cap-color-wheel-${type}`);
+    if (colorWheel && /^#[0-9a-f]{6}$/i.test(value)) colorWheel.value = value;
     if (element) {
       element.parentElement
         .querySelectorAll(".color-dot")
@@ -780,6 +817,8 @@ function updateCaptionStyle(type, property, value, element) {
     applyOutline(type);
   } else if (property === "bgColor") {
     captionStates[type].bgColor = value;
+    const bgWheel = document.getElementById(`cap-bg-wheel-${type}`);
+    if (bgWheel && /^#[0-9a-f]{6}$/i.test(value)) bgWheel.value = value;
     if (element) {
       element.parentElement
         .querySelectorAll(".color-dot")
@@ -798,14 +837,14 @@ function updateCaptionStyle(type, property, value, element) {
 // Outline ကို အလုပ်လုပ်စေမယ့် function
 function applyOutline(type) {
   const textEl = document.getElementById(`caption-text-${type}`);
+  const captionPreview = document.getElementById(`cap-preview-${type}`);
   const color = captionStates[type].outlineColor;
   const width = parseInt(captionStates[type].outlineWidth);
-
-  if (width > 0) {
-    textEl.style.textShadow = `-${width}px -${width}px 0 ${color}, ${width}px -${width}px 0 ${color}, -${width}px ${width}px 0 ${color}, ${width}px ${width}px 0 ${color}`;
-  } else {
-    textEl.style.textShadow = "none";
-  }
+  const shadow = width > 0
+    ? `-${width}px -${width}px 0 ${color}, ${width}px -${width}px 0 ${color}, -${width}px ${width}px 0 ${color}, ${width}px ${width}px 0 ${color}`
+    : "none";
+  if (textEl) textEl.style.textShadow = shadow;
+  if (captionPreview) captionPreview.style.textShadow = shadow;
 }
 
 // Background Box အလုပ်လုပ်ပုံ
@@ -824,13 +863,20 @@ function toggleBgBox(type, isChecked) {
     wrapperEl.style.borderRadius = "0px";
     document.getElementById(`caption-text-${type}`).style.fontWeight = "700";
   }
+  applyBgStyle(type);
   clampElementToPreview(wrapperEl);
 }
 
 function applyBgStyle(type) {
   const wrapperEl = document.getElementById(`caption-wrapper-${type}`);
-  wrapperEl.style.background = captionStates[type].bgColor;
-  wrapperEl.style.borderRadius = captionStates[type].bgRadius;
+  const backgroundEnabled = document.getElementById(`toggle-bg-${type}`)?.checked;
+  wrapperEl.style.background = backgroundEnabled ? captionStates[type].bgColor : "transparent";
+  wrapperEl.style.borderRadius = backgroundEnabled ? captionStates[type].bgRadius : "0px";
+  const captionPreview = document.getElementById(`cap-preview-${type}`);
+  if (captionPreview) {
+    captionPreview.style.backgroundColor = backgroundEnabled ? captionStates[type].bgColor : "";
+    captionPreview.style.borderRadius = backgroundEnabled ? captionStates[type].bgRadius : "";
+  }
 }
 
 // Watermark Text အလုပ်လုပ်ပုံ
@@ -850,6 +896,10 @@ function updateWatermark(type, text) {
 function loadOverlay(input, type, overlayType) {
   if (!input.files || !input.files[0]) return;
 
+  if (type === "dash") {
+    showDashboardProgress();
+    hideDashboardProgress(550);
+  }
   const file = input.files[0];
   const previewId = type === "dash" ? "preview-dashboard" : "preview-autostudio";
   const previewBox = document.getElementById(previewId);
@@ -908,6 +958,10 @@ function loadOverlay(input, type, overlayType) {
 
   makeDraggable(overlayImg);
   clampElementToPreview(overlayImg);
+  if (type === "dash") {
+    showDraftSaved();
+    setWorkflowStep(2);
+  }
 }
 function removeOverlay(type, overlayType) {
   const imageId = overlayType === "watermark-image"
@@ -937,6 +991,7 @@ function removeOverlay(type, overlayType) {
     const input = document.getElementById(`file-${type}-watermark-image`);
     if (input) input.value = "";
   }
+  if (type === "dash") showDraftSaved();
 }
 function updateOverlayStyle(type, overlayType, property, value) {
   const overlayId =
@@ -1679,7 +1734,7 @@ function showGeneratedVideo(studio, blob) {
   const previewBox = document.getElementById(previewId);
   if (!previewBox) return;
 
-  previewBox.querySelectorAll("video, img:not(.overlay-element), .btn-download-small").forEach((element) => element.remove());
+  previewBox.querySelectorAll("video, img:not(.overlay-element), .btn-download-icon").forEach((element) => element.remove());
   const oldUrl = generatedVideoUrls[studio];
   if (oldUrl) URL.revokeObjectURL(oldUrl);
 
@@ -1699,11 +1754,14 @@ function showGeneratedVideo(studio, blob) {
   if (placeholder) placeholder.style.display = "none";
 
   const download = document.createElement("a");
-  download.className = "btn-download-small";
+  download.className = "btn-download-icon";
   download.href = videoUrl;
   download.download = "motivation_video.mp4";
-  download.innerHTML = `<i class="fa-solid fa-download" aria-hidden="true"></i> ${uiText("Download", "ဒေါင်းလုဒ်လုပ်ရန်")}`;
+  download.title = uiText("Download Video", "ဗီဒီယိုကို ဒေါင်းလုဒ်လုပ်ရန်");
+  download.setAttribute("aria-label", download.title);
+  download.innerHTML = '<i class="fa-solid fa-download" aria-hidden="true"></i>';
   previewBox.appendChild(download);
+  syncPlatformPreviewMedia();
 
   const deleteButton = document.getElementById(deleteButtonId);
   if (deleteButton) deleteButton.style.display = "none";
@@ -1712,6 +1770,7 @@ function showGeneratedVideo(studio, blob) {
 async function generateVideoProcess(studio) {
   console.log("Generate clicked!", studio);
   if (studio !== "dashboard" && studio !== "auto") return;
+  if (studio === "dashboard") setWorkflowStep(3);
   const planUsage = window.RedCatPlanUsage;
   if (!planUsage || typeof planUsage.runIfAllowed !== "function") {
     console.error("RedCatPlanUsage is unavailable; check that plan-usage.js loads before script.js.");
@@ -1726,6 +1785,7 @@ async function generateVideoProcess(studio) {
   if (!button) return;
 
   const originalMarkup = button.innerHTML;
+  if (studio === "dashboard") showDashboardProgress();
   button.disabled = true;
   button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Rendering…", "ဖန်တီးနေပါသည်…")}`;
 
@@ -1859,6 +1919,7 @@ async function generateVideoProcess(studio) {
   } finally {
     button.disabled = false;
     button.innerHTML = originalMarkup;
+    if (studio === "dashboard") hideDashboardProgress(0);
   }
 }
 document.addEventListener("DOMContentLoaded", refreshPlanUsageUI);
@@ -2010,3 +2071,120 @@ function adjustMediaControl(audioId, property, delta) {
   const nextValue = Number(slider.value) + Number(delta);
   updateMediaControl(audioId, property, nextValue);
 }
+
+
+// Dashboard workflow, draft feedback and platform mock preview helpers.
+let dashboardProgressTimeout = null;
+let draftStatusTimeout = null;
+let dashboardWorkflowStage = 1;
+
+function showDashboardProgress() {
+  const progress = document.getElementById("dashboard-progress");
+  if (!progress) return;
+  if (dashboardProgressTimeout) clearTimeout(dashboardProgressTimeout);
+  progress.hidden = false;
+  progress.setAttribute("aria-valuetext", "Processing");
+}
+
+function hideDashboardProgress(delay = 450) {
+  const progress = document.getElementById("dashboard-progress");
+  if (!progress) return;
+  if (dashboardProgressTimeout) clearTimeout(dashboardProgressTimeout);
+  dashboardProgressTimeout = setTimeout(() => {
+    progress.hidden = true;
+    dashboardProgressTimeout = null;
+  }, Math.max(0, delay));
+}
+
+function showDraftSaved() {
+  const status = document.getElementById("dashboard-draft-status");
+  if (!status) return;
+  status.hidden = false;
+  if (draftStatusTimeout) clearTimeout(draftStatusTimeout);
+  draftStatusTimeout = setTimeout(() => {
+    status.hidden = true;
+    draftStatusTimeout = null;
+  }, 1800);
+}
+
+function setWorkflowStep(step) {
+  const numericStep = typeof step === "number" ? step : ({ upload: 1, settings: 2, generate: 3 }[step] || 1);
+  dashboardWorkflowStage = Math.min(3, Math.max(1, numericStep));
+  document.querySelectorAll("#dashboard-workflow .workflow-step").forEach((item) => {
+    const itemStep = Number(item.dataset.workflowStep);
+    item.classList.toggle("complete", itemStep < dashboardWorkflowStage);
+    item.classList.toggle("active", itemStep === dashboardWorkflowStage);
+    if (itemStep === dashboardWorkflowStage) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  });
+}
+
+function updateWorkflowFromUploads() {
+  const hasAudio = Boolean(document.getElementById("file-dash-audio")?.files?.length || document.getElementById("tts-audio-dash")?.dataset.objectUrl);
+  const hasVisual = Boolean(document.getElementById("file-dash-visual")?.files?.length);
+  setWorkflowStep(hasAudio && hasVisual ? 2 : 1);
+}
+
+function syncPlatformPreviewMedia() {
+  const slots = document.querySelectorAll("#platform-preview [data-platform-media]");
+  if (!slots.length) return;
+  const preview = document.getElementById("preview-dashboard");
+  const source = preview?.querySelector(".generated-output-video, .uploaded-visual");
+  slots.forEach((slot) => {
+    slot.replaceChildren();
+    if (!source) {
+      const empty = document.createElement("i");
+      empty.className = "fa-solid fa-film platform-media-empty";
+      empty.setAttribute("aria-hidden", "true");
+      slot.appendChild(empty);
+      return;
+    }
+    const mirror = source.cloneNode(false);
+    mirror.removeAttribute("id");
+    mirror.removeAttribute("controls");
+    mirror.classList.remove("uploaded-visual", "generated-output-video");
+    mirror.style.cssText = "width:100%;height:100%;object-fit:cover;position:static;";
+    if (mirror.tagName === "VIDEO") {
+      mirror.muted = true;
+      mirror.loop = true;
+      mirror.autoplay = false;
+      mirror.preload = "metadata";
+      mirror.setAttribute("playsinline", "");
+    }
+    slot.appendChild(mirror);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const platformPreview = document.getElementById("platform-preview");
+  if (platformPreview) {
+    document.querySelectorAll(".platform-option").forEach((button) => {
+      button.addEventListener("click", () => {
+        const platform = button.dataset.platform || "youtube";
+        platformPreview.dataset.platform = platform;
+        document.querySelectorAll(".platform-option").forEach((option) => {
+          const active = option === button;
+          option.classList.toggle("active", active);
+          option.setAttribute("aria-pressed", String(active));
+        });
+        showDraftSaved();
+        setWorkflowStep(2);
+      });
+    });
+    syncPlatformPreviewMedia();
+  }
+
+  const dashboardSettings = document.querySelector("#dashboard .right-column");
+  if (dashboardSettings) {
+    const markSettingsChanged = (event) => {
+      if (event.target.closest(".platform-selector")) return;
+      showDraftSaved();
+      setWorkflowStep(2);
+    };
+    dashboardSettings.addEventListener("input", markSettingsChanged);
+    dashboardSettings.addEventListener("change", markSettingsChanged);
+    dashboardSettings.addEventListener("click", (event) => {
+      if (event.target.closest(".btn-option, .color-dot")) markSettingsChanged(event);
+    });
+  }
+});

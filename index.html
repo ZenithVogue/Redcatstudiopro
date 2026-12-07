@@ -98,6 +98,11 @@
         <div class="dashboard-grid">
           <div class="left-column">
             <div class="card">
+              <ol class="workflow-steps" id="dashboard-workflow" aria-label="Video creation steps">
+                <li class="workflow-step active" data-workflow-step="1" aria-current="step"><span class="workflow-step-number">1</span><span data-en="Upload Files" data-mm="ဖိုင်များ တင်ရန်">Upload Files</span></li>
+                <li class="workflow-step" data-workflow-step="2"><span class="workflow-step-number">2</span><span data-en="Adjust Settings" data-mm="ဆက်တင်များ ပြင်ရန်">Adjust Settings</span></li>
+                <li class="workflow-step" data-workflow-step="3"><span class="workflow-step-number">3</span><span data-en="Generate Video" data-mm="ဗီဒီယို ဖန်တီးရန်">Generate Video</span></li>
+              </ol>
               <div class="card-title">
                 <i class="fa-solid fa-tv"></i> <span data-en="Video Preview" data-mm="ဗီဒီယို အစမ်းကြည့်ရှုမှု">Video Preview</span>
               </div>
@@ -163,6 +168,7 @@
             <div class="card">
               <div class="card-title media-uploads-heading">
                 <span class="media-uploads-heading-label"><i class="fa-solid fa-cloud-arrow-up"></i> <span data-en="Media Uploads" data-mm="မီဒီယာဖိုင်များ တင်ခြင်း">Media Uploads</span></span>
+                <span class="draft-saved-status" id="dashboard-draft-status" role="status" aria-live="polite" hidden><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Draft Saved" data-mm="မူကြမ်း သိမ်းပြီး">Draft Saved</span></span>
                 <button class="btn-clear-media" type="button" onclick="clearDashboardMedia()">
                   <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                   <span data-en="Clear All" data-mm="အကုန်ရှင်းမည်">Clear All</span>
@@ -210,6 +216,7 @@
                   />
                 </div>
               </div>
+              <div class="upload-progress" id="dashboard-progress" role="progressbar" aria-label="Upload and video processing progress" aria-valuetext="Processing" hidden><span class="upload-progress-bar"></span></div>
 
               <div
                 id="dash-audio-player-box"
@@ -361,6 +368,27 @@
                     <div class="btn-option" data-ratio="9-16">9:16</div>
                     <div class="btn-option" data-ratio="1-1">1:1</div>
                   </div>
+                  <span class="section-label platform-preview-label"><span data-en="Platform Preview" data-mm="ပလက်ဖောင်း အစမ်းကြည့်ရှုမှု">Platform Preview</span></span>
+                  <div class="platform-selector" role="group" aria-label="Choose a platform">
+                    <button type="button" class="platform-option active" data-platform="youtube" aria-pressed="true"><i class="fa-brands fa-youtube" aria-hidden="true"></i> YouTube</button>
+                    <button type="button" class="platform-option" data-platform="tiktok" aria-pressed="false"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> TikTok</button>
+                    <button type="button" class="platform-option" data-platform="facebook" aria-pressed="false"><i class="fa-brands fa-facebook" aria-hidden="true"></i> Facebook</button>
+                  </div>
+                  <div class="platform-preview" id="platform-preview" data-platform="youtube">
+                    <div class="platform-mock youtube-mock">
+                      <div class="platform-youtube-media"><div class="platform-media-slot" data-platform-media></div></div>
+                      <div class="platform-youtube-meta"><span class="platform-channel-avatar"><i class="fa-solid fa-cat" aria-hidden="true"></i></span><div><strong data-en="Your video title" data-mm="သင့်ဗီဒီယို ခေါင်းစဉ်">Your video title</strong><small>Red Cat Studio · 0 views</small></div></div>
+                    </div>
+                    <div class="platform-mock tiktok-mock">
+                      <div class="platform-tiktok-media"><div class="platform-media-slot" data-platform-media></div><div class="platform-tiktok-copy"><strong>@redcatstudio</strong><span data-en="Your video caption goes here" data-mm="သင့်ဗီဒီယို စာတန်းကို ဤနေရာတွင် ပြပါမည်">Your video caption goes here</span></div><div class="platform-social-icons"><span><i class="fa-solid fa-heart" aria-hidden="true"></i><small>12.4K</small></span><span><i class="fa-solid fa-comment-dots" aria-hidden="true"></i><small>328</small></span><span><i class="fa-solid fa-share" aria-hidden="true"></i><small>Share</small></span></div></div>
+                    </div>
+                    <div class="platform-mock facebook-mock">
+                      <div class="facebook-post-header"><span class="platform-channel-avatar"><i class="fa-solid fa-cat" aria-hidden="true"></i></span><div><strong>Red Cat Studio</strong><small data-en="Just now · Public" data-mm="ယခု · အများမြင်">Just now · Public</small></div><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></div>
+                      <div class="facebook-post-copy" data-en="A new video from Red Cat Studio" data-mm="Red Cat Studio မှ ဗီဒီယိုအသစ်">A new video from Red Cat Studio</div>
+                      <div class="facebook-square-media"><div class="platform-media-slot" data-platform-media></div></div>
+                      <div class="facebook-post-actions"><span><i class="fa-regular fa-thumbs-up" aria-hidden="true"></i> Like</span><span><i class="fa-regular fa-comment" aria-hidden="true"></i> Comment</span><span><i class="fa-solid fa-share" aria-hidden="true"></i> Share</span></div>
+                    </div>
+                  </div>
                 </div>
 
                 <div id="dash-voice" class="tab-pane">
@@ -470,6 +498,14 @@
                     <div class="caption-preview-box" id="cap-preview-dash">
                       <span data-en="Sample Burmese caption text" data-mm="မြန်မာစာတန်းထိုး နမူနာစာသား">မြန်မာစာတန်းထိုး နမူနာစာသား</span>
                     </div>
+                    <label class="section-label" for="cap-font-dash"><span data-en="Font" data-mm="ဖောင့်">Font</span></label>
+                    <select id="cap-font-dash" class="input-field caption-font-select" onchange="updateCaptionStyle('dash', 'fontFamily', this.value)">
+                      <option value="Noto Sans Myanmar, sans-serif">Noto Sans</option>
+                      <option value="Pyidaungsu, sans-serif">Pyidaungsu</option>
+                      <option value="Arial, sans-serif">Arial</option>
+                      <option value="Roboto, sans-serif">Roboto</option>
+                      <option value="Impact, sans-serif">Impact</option>
+                    </select>
                     <span class="section-label"><span data-en="Font Size" data-mm="ဖောင့်အရွယ်အစား">Font Size</span></span>
                     <div class="slider-group">
                       <input
@@ -483,23 +519,15 @@
                       /><span id="cap-size-val-dash">18px</span>
                     </div>
                     <span class="section-label"><span data-en="Text Color" data-mm="စာသားအရောင်">Text Color</span></span>
-                    <div class="color-picker">
-                      <div
-                        class="color-dot active"
-                        style="background: #ffd700"
-                        onclick="
-                          updateCaptionStyle('dash', 'color', '#FFD700', this)
-                        "
-                      ></div>
-                      <input
-                        type="color"
-                        id="cap-color-wheel-dash"
-                        value="#FFD700"
-                        class="color-wheel-input"
-                        onchange="
-                          updateCaptionStyle('dash', 'color', this.value)
-                        "
-                      />
+                    <div class="color-picker caption-color-swatches" role="group" aria-label="Caption text color">
+                      <button type="button" class="color-dot" aria-label="White" title="White" style="background:#ffffff" onclick="updateCaptionStyle('dash', 'color', '#FFFFFF', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Black" title="Black" style="background:#000000" onclick="updateCaptionStyle('dash', 'color', '#000000', this)"></button>
+                      <button type="button" class="color-dot active" aria-label="Yellow" title="Yellow" style="background:#FFD700" onclick="updateCaptionStyle('dash', 'color', '#FFD700', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Red" title="Red" style="background:#FF3B30" onclick="updateCaptionStyle('dash', 'color', '#FF3B30', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Blue" title="Blue" style="background:#168BFF" onclick="updateCaptionStyle('dash', 'color', '#168BFF', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Green" title="Green" style="background:#20B26B" onclick="updateCaptionStyle('dash', 'color', '#20B26B', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Pink" title="Pink" style="background:#FF69B4" onclick="updateCaptionStyle('dash', 'color', '#FF69B4', this)"></button>
+                      <input type="color" id="cap-color-wheel-dash" value="#FFD700" class="color-wheel-input" aria-label="Custom caption text color" onchange="updateCaptionStyle('dash', 'color', this.value)" />
                     </div>
                     <span class="section-label"><span data-en="Outline Color" data-mm="အနားသတ်အရောင်">Outline Color</span></span>
                     <div class="color-picker">
@@ -514,6 +542,7 @@
                         type="color"
                         id="cap-outline-wheel-dash"
                         value="#000000"
+                        aria-label="Custom caption outline color"
                         class="color-wheel-input"
                         onchange="
                           updateCaptionStyle('dash', 'outline', this.value)
@@ -574,10 +603,11 @@
                         ></div>
                         <input
                           type="color"
+                          id="cap-bg-wheel-dash"
+                          value="#000000"
+                          aria-label="Caption background box color"
                           class="color-wheel-input"
-                          onchange="
-                            updateCaptionStyle('dash', 'bgColor', this.value)
-                          "
+                          onchange="updateCaptionStyle('dash', 'bgColor', this.value)"
                         />
                       </div>
                       <span class="section-label"><span data-en="Round Corner" data-mm="ထောင့်ဝိုင်းမှု">Round Corner</span></span>
