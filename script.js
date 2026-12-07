@@ -793,11 +793,11 @@ const captionPreviewSamples = {
 
 function updateCaptionLanguage(type, language) {
   const preview = document.getElementById(`cap-preview-${type}`);
-  if (!preview) return;
-  const previewText = preview.querySelector("[data-caption-preview-text]");
-  if (previewText) {
-    previewText.textContent = captionPreviewSamples[language] || captionPreviewSamples.my;
-  }
+  const sample = captionPreviewSamples[language] || captionPreviewSamples.my;
+  const previewText = preview?.querySelector("[data-caption-preview-text]");
+  if (previewText) previewText.textContent = sample;
+  const videoCaption = document.getElementById(`caption-text-${type}`);
+  if (videoCaption) videoCaption.textContent = sample;
 }
 
 function updateCaptionStyle(type, property, value, element) {
@@ -2303,8 +2303,9 @@ function getDashboardMainMedia(preview) {
 }
 
 function updateDashboardCropPosition(preview, media) {
+  const horizontal = clampPreviewPercent(preview.dataset.cropPositionX || 50);
   const position = clampPreviewPercent(preview.dataset.cropPositionY || 50);
-  if (media) media.style.objectPosition = `50% ${position}%`;
+  if (media) media.style.objectPosition = `${horizontal}% ${position}%`;
 }
 
 function removeDashboardBlurLayer(layer) {
@@ -2365,6 +2366,123 @@ function ensureDashboardBlurLayer(preview, source) {
   return layer;
 }
 
+function positionDashboardBlurBox(preview, box) {
+  if (!preview || !box) return;
+  const x = clampPreviewPercent(box.dataset.x || 35, 0, 95);
+  const y = clampPreviewPercent(box.dataset.y || 35, 0, 95);
+  const width = clampPreviewPercent(box.dataset.width || 30, 8, 100 - x);
+  const height = clampPreviewPercent(box.dataset.height || 30, 8, 100 - y);
+  box.style.left = `${x}%`;
+  box.style.top = `${y}%`;
+  box.style.width = `${width}%`;
+  box.style.height = `${height}%`;
+  const media = box.querySelector(".preview-blur-box-media");
+  if (media) {
+    media.style.width = `${preview.clientWidth}px`;
+    media.style.height = `${preview.clientHeight}px`;
+    media.style.left = `${-preview.clientWidth * x / 100}px`;
+    media.style.top = `${-preview.clientHeight * y / 100}px`;
+  }
+}
+
+function ensureDashboardBlurBox(preview, source, opacity, blurSize) {
+  let box = preview.querySelector(".preview-blur-box");
+  const sourceUrl = source?.currentSrc || source?.src;
+  if (!source || !sourceUrl) {
+    box?.querySelectorAll("video").forEach((video) => { video.pause(); video.removeAttribute("src"); video.load(); });
+    box?.remove();
+    return null;
+  }
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "preview-blur-box";
+    box.dataset.x = "35";
+    box.dataset.y = "35";
+    box.dataset.width = "30";
+    box.dataset.height = "30";
+    box.setAttribute("aria-label", "Draggable blur box");
+    const handle = document.createElement("button");
+    handle.type = "button";
+    handle.className = "blur-box-resize-handle";
+    handle.setAttribute("aria-label", "Resize blur box");
+    box.appendChild(handle);
+    preview.appendChild(box);
+  }
+  if (box.dataset.sourceUrl !== sourceUrl || box.dataset.sourceTag !== source.tagName) {
+    box.querySelectorAll("video").forEach((video) => { video.pause(); video.removeAttribute("src"); video.load(); });
+    const mirror = source.cloneNode(false);
+    mirror.removeAttribute("id");
+    mirror.removeAttribute("class");
+    mirror.removeAttribute("style");
+    mirror.removeAttribute("controls");
+    mirror.className = "preview-blur-box-media";
+    if (mirror.tagName === "VIDEO") {
+      mirror.src = sourceUrl;
+      mirror.controls = false;
+      mirror.muted = true;
+      mirror.loop = true;
+      mirror.autoplay = true;
+      mirror.playsInline = true;
+      mirror.preload = "auto";
+    }
+    box.replaceChildren(mirror, box.querySelector(".blur-box-resize-handle") || document.createElement("button"));
+    const resizeHandle = box.querySelector(".blur-box-resize-handle");
+    resizeHandle.type = "button";
+    resizeHandle.className = "blur-box-resize-handle";
+    resizeHandle.setAttribute("aria-label", "Resize blur box");
+    box.dataset.sourceUrl = sourceUrl;
+    box.dataset.sourceTag = source.tagName;
+    if (mirror.tagName === "VIDEO") {
+      mirror.load();
+      const playResult = mirror.play();
+      if (playResult?.catch) playResult.catch(() => {});
+    }
+  }
+  box.style.setProperty("--blur-box-opacity", String(clampPreviewPercent(opacity, 0, 100) / 100));
+  box.style.setProperty("--blur-box-size", `${clampPreviewPercent(blurSize, 0, 32)}px`);
+  if (!box.dataset.dragBound) {
+    box.dataset.dragBound = "true";
+    box.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      event.preventDefault();
+      const resizing = Boolean(event.target.closest(".blur-box-resize-handle"));
+      const previewRect = preview.getBoundingClientRect();
+      const boxRect = box.getBoundingClientRect();
+      const startX = event.clientX;
+      const startY = event.clientY;
+      const initial = {
+        x: Number(box.dataset.x), y: Number(box.dataset.y),
+        width: Number(box.dataset.width), height: Number(box.dataset.height),
+      };
+      const pointerId = event.pointerId;
+      const move = (moveEvent) => {
+        if (moveEvent.pointerId !== pointerId) return;
+        const dx = (moveEvent.clientX - startX) / Math.max(1, previewRect.width) * 100;
+        const dy = (moveEvent.clientY - startY) / Math.max(1, previewRect.height) * 100;
+        if (resizing) {
+          box.dataset.width = String(clampPreviewPercent(initial.width + dx, 8, 100 - initial.x));
+          box.dataset.height = String(clampPreviewPercent(initial.height + dy, 8, 100 - initial.y));
+        } else {
+          box.dataset.x = String(clampPreviewPercent(initial.x + dx, 0, 100 - initial.width));
+          box.dataset.y = String(clampPreviewPercent(initial.y + dy, 0, 100 - initial.height));
+        }
+        positionDashboardBlurBox(preview, box);
+      };
+      const finish = (finishEvent) => {
+        if (finishEvent.pointerId !== pointerId) return;
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", finish);
+        document.removeEventListener("pointercancel", finish);
+      };
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", finish);
+      document.addEventListener("pointercancel", finish);
+    });
+  }
+  positionDashboardBlurBox(preview, box);
+  return box;
+}
+
 function positionDashboardForeground(preview, media) {
   if (!preview || !media) return;
   const size = clampPreviewPercent(document.getElementById("dashboard-foreground-size")?.value || 80, 60, 100);
@@ -2378,8 +2496,16 @@ function positionDashboardForeground(preview, media) {
   media.style.top = `${y}%`;
   media.style.width = `${size}%`;
   media.style.height = `${size}%`;
-  media.style.transform = "translate(-50%, -50%)";
-  media.style.objectFit = document.getElementById("dashboard-crop-fill")?.checked && preview.classList.contains("ratio-9-16") ? "cover" : "contain";
+  let selection = {};
+  try { selection = JSON.parse(preview.dataset.cropSelection || "{}"); } catch (_) {}
+  const ratio = document.querySelector("#dashboard .ratio-group .btn-option.active")?.dataset.ratio;
+  const cropApplied = preview.classList.contains("crop-selection-applied") && (ratio === "9-16" || ratio === "1-1");
+  const cropFill = document.getElementById("dashboard-crop-fill")?.checked && ratio === "9-16";
+  media.style.objectFit = cropApplied || cropFill ? "cover" : "contain";
+  const zoom = cropApplied ? Math.max(1, 1 / (Number(selection.width) || 1), 1 / (Number(selection.height) || 1)) : 1;
+  media.style.transform = `translate(-50%, -50%) scale(${zoom})`;
+  if (cropApplied) media.style.transformOrigin = `${clampPreviewPercent(preview.dataset.cropPositionX || 50)}% ${clampPreviewPercent(preview.dataset.cropPositionY || 50)}%`;
+  else media.style.transformOrigin = "50% 50%";
   updateDashboardCropPosition(preview, media);
   media.style.zIndex = "2";
 }
@@ -2412,34 +2538,173 @@ function bindDashboardCropPan(preview, media) {
   });
 }
 
+function dashboardCropRatio() {
+  const value = document.querySelector("#dashboard .ratio-group .btn-option.active")?.dataset.ratio || "16-9";
+  return value === "9-16" ? 9 / 16 : value === "1-1" ? 1 : 16 / 9;
+}
+
+function setCropSelectionBox(left, top, width, height) {
+  const stage = document.getElementById("dashboard-crop-stage");
+  const box = document.getElementById("dashboard-crop-selection");
+  if (!stage || !box) return;
+  const bounds = stage.getBoundingClientRect();
+  box.style.left = `${clampPreviewPercent(left / bounds.width * 100)}%`;
+  box.style.top = `${clampPreviewPercent(top / bounds.height * 100)}%`;
+  box.style.width = `${clampPreviewPercent(width / bounds.width * 100)}%`;
+  box.style.height = `${clampPreviewPercent(height / bounds.height * 100)}%`;
+}
+
+function initializeCropSelection() {
+  const stage = document.getElementById("dashboard-crop-stage");
+  const preview = document.getElementById("preview-dashboard");
+  if (!stage || !preview) return;
+  const bounds = stage.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  const ratio = dashboardCropRatio();
+  const previewRatio = bounds.width / bounds.height;
+  let width = Math.min(bounds.width * 0.82, bounds.height * ratio * 0.82);
+  let height = width / ratio;
+  if (height > bounds.height * 0.82) {
+    height = bounds.height * 0.82;
+    width = height * ratio;
+  }
+  const saved = preview.dataset.cropSelection;
+  if (saved) {
+    try {
+      const crop = JSON.parse(saved);
+      width = Math.min(bounds.width, bounds.width * crop.width);
+      height = Math.min(bounds.height, bounds.height * crop.height);
+      setCropSelectionBox(bounds.width * crop.left, bounds.height * crop.top, width, height);
+      return;
+    } catch (_) {}
+  }
+  // Keep the selection ratio locked to the chosen output aspect ratio.
+  if (Math.abs(previewRatio - ratio) > 0.02) stage.style.aspectRatio = `${ratio}`;
+  setCropSelectionBox((bounds.width - width) / 2, (bounds.height - height) / 2, width, height);
+}
+
+function bindCropSelectionDragging() {
+  const stage = document.getElementById("dashboard-crop-stage");
+  const box = document.getElementById("dashboard-crop-selection");
+  if (!stage || !box || box.dataset.dragBound) return;
+  box.dataset.dragBound = "true";
+  box.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const resizing = Boolean(event.target.closest(".crop-resize-handle"));
+    event.preventDefault();
+    const stageRect = stage.getBoundingClientRect();
+    const boxRect = box.getBoundingClientRect();
+    const ratio = dashboardCropRatio();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const startLeft = boxRect.left - stageRect.left;
+    const startTop = boxRect.top - stageRect.top;
+    const startWidth = boxRect.width;
+    const startHeight = boxRect.height;
+    const pointerId = event.pointerId;
+    const move = (moveEvent) => {
+      if (moveEvent.pointerId !== pointerId) return;
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      if (!resizing) {
+        const left = Math.max(0, Math.min(stageRect.width - startWidth, startLeft + dx));
+        const top = Math.max(0, Math.min(stageRect.height - startHeight, startTop + dy));
+        setCropSelectionBox(left, top, startWidth, startHeight);
+        return;
+      }
+      const maxWidth = Math.min(stageRect.width - startLeft, (stageRect.height - startTop) * ratio);
+      const width = Math.max(36, Math.min(maxWidth, Math.max(startWidth + dx, (startHeight + dy) * ratio)));
+      setCropSelectionBox(startLeft, startTop, width, width / ratio);
+    };
+    const finish = (finishEvent) => {
+      if (finishEvent.pointerId !== pointerId) return;
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", finish);
+      document.removeEventListener("pointercancel", finish);
+    };
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", finish);
+    document.addEventListener("pointercancel", finish);
+  });
+}
+
+function openDashboardCropModal() {
+  const preview = document.getElementById("preview-dashboard");
+  const modal = document.getElementById("dashboard-crop-modal");
+  const stage = document.getElementById("dashboard-crop-stage");
+  const sourceSlot = document.getElementById("dashboard-crop-source");
+  const source = getDashboardMainMedia(preview);
+  if (!preview || !modal || !stage || !source || !sourceSlot) return;
+  const ratio = dashboardCropRatio();
+  stage.style.aspectRatio = `${ratio}`;
+  const mirror = source.cloneNode(false);
+  mirror.removeAttribute("id");
+  mirror.removeAttribute("controls");
+  mirror.removeAttribute("class");
+  mirror.removeAttribute("style");
+  mirror.className = "crop-editor-media";
+  if (mirror.tagName === "VIDEO") {
+    mirror.src = source.currentSrc || source.src;
+    mirror.muted = true;
+    mirror.loop = true;
+    mirror.autoplay = true;
+    mirror.playsInline = true;
+    mirror.preload = "auto";
+  }
+  sourceSlot.replaceChildren(mirror);
+  if (mirror.tagName === "VIDEO") {
+    mirror.load();
+    const playResult = mirror.play();
+    if (playResult?.catch) playResult.catch(() => {});
+  }
+  bindCropSelectionDragging();
+  if (typeof modal.showModal === "function") modal.showModal();
+  else modal.setAttribute("open", "");
+  requestAnimationFrame(initializeCropSelection);
+}
+
+function closeDashboardCropModal() {
+  const modal = document.getElementById("dashboard-crop-modal");
+  const sourceSlot = document.getElementById("dashboard-crop-source");
+  sourceSlot?.querySelectorAll("video").forEach((video) => { video.pause(); video.removeAttribute("src"); video.load(); });
+  sourceSlot?.replaceChildren();
+  if (modal?.open && typeof modal.close === "function") modal.close();
+  else modal?.removeAttribute("open");
+}
+
+function applyDashboardCropSelection() {
+  const stage = document.getElementById("dashboard-crop-stage");
+  const box = document.getElementById("dashboard-crop-selection");
+  const preview = document.getElementById("preview-dashboard");
+  if (!stage || !box || !preview) return;
+  const stageRect = stage.getBoundingClientRect();
+  const boxRect = box.getBoundingClientRect();
+  preview.dataset.cropSelection = JSON.stringify({
+    left: (boxRect.left - stageRect.left) / stageRect.width,
+    top: (boxRect.top - stageRect.top) / stageRect.height,
+    width: boxRect.width / stageRect.width,
+    height: boxRect.height / stageRect.height,
+  });
+  preview.dataset.cropPositionX = String(((boxRect.left + boxRect.width / 2 - stageRect.left) / stageRect.width) * 100);
+  preview.dataset.cropPositionY = String(((boxRect.top + boxRect.height / 2 - stageRect.top) / stageRect.height) * 100);
+  preview.classList.add("crop-selection-applied");
+  closeDashboardCropModal();
+  updateDashboardPreviewEffects();
+}
+
 function bindDashboardPreviewHandles() {
   const preview = document.getElementById("preview-dashboard");
-  const cropHandle = document.getElementById("dashboard-crop-drag-handle");
   const foregroundHandle = document.getElementById("dashboard-foreground-drag-handle");
-  if (cropHandle && !cropHandle.dataset.dragBound) {
-    cropHandle.dataset.dragBound = "true";
-    cropHandle.addEventListener("pointerdown", (event) => {
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-      event.preventDefault();
-      const initial = clampPreviewPercent(preview.dataset.cropPositionY || 50);
-      const startY = event.clientY;
-      const pointerId = event.pointerId;
-      const move = (moveEvent) => {
-        if (moveEvent.pointerId !== pointerId) return;
-        const travel = (moveEvent.clientY - startY) / Math.max(1, preview.clientHeight) * 100;
-        preview.dataset.cropPositionY = String(clampPreviewPercent(initial - travel));
-        updateDashboardPreviewEffects();
-      };
-      const finish = (finishEvent) => {
-        if (finishEvent.pointerId !== pointerId) return;
-        document.removeEventListener("pointermove", move);
-        document.removeEventListener("pointerup", finish);
-        document.removeEventListener("pointercancel", finish);
-      };
-      try { cropHandle.setPointerCapture(pointerId); } catch (_) {}
-      document.addEventListener("pointermove", move);
-      document.addEventListener("pointerup", finish);
-      document.addEventListener("pointercancel", finish);
+  const cropModal = document.getElementById("dashboard-crop-modal");
+  if (cropModal && !cropModal.dataset.cleanupBound) {
+    cropModal.dataset.cleanupBound = "true";
+    cropModal.addEventListener("close", () => {
+      const sourceSlot = document.getElementById("dashboard-crop-source");
+      sourceSlot?.querySelectorAll("video").forEach((video) => { video.pause(); video.removeAttribute("src"); video.load(); });
+      sourceSlot?.replaceChildren();
+    });
+    cropModal.addEventListener("click", (event) => {
+      if (event.target === cropModal) closeDashboardCropModal();
     });
   }
   if (foregroundHandle && !foregroundHandle.dataset.dragBound) {
@@ -2489,6 +2754,10 @@ function updateDashboardPreviewEffects() {
   const blurRequested = Boolean(blurToggle?.checked);
   const blurActive = blurRequested && (ratio === "9-16" || ratio === "1-1") && Boolean(source);
 
+  const opacityControl = document.getElementById("dashboard-blur-opacity-control");
+  const sizeControl = document.getElementById("dashboard-blur-size-control");
+  if (opacityControl) opacityControl.hidden = !blurRequested;
+  if (sizeControl) sizeControl.hidden = !blurRequested;
   [[blurOpacity, "dashboard-blur-opacity-value", "%"], [blurSize, "dashboard-blur-size-value", "px"], [foregroundSize, "dashboard-foreground-size-value", "%"]].forEach(([input, outputId, unit]) => {
     if (!input) return;
     input.disabled = !blurRequested;
@@ -2498,9 +2767,9 @@ function updateDashboardPreviewEffects() {
 
   preview.classList.toggle("crop-fill-active", cropActive);
   preview.classList.toggle("background-blur-active", blurActive);
-  const cropHandle = document.getElementById("dashboard-crop-drag-handle");
+  const cropButton = document.getElementById("dashboard-crop-open");
   const foregroundHandle = document.getElementById("dashboard-foreground-drag-handle");
-  if (cropHandle) cropHandle.hidden = !cropActive || !mainMedia;
+  if (cropButton) cropButton.hidden = !(ratio === "9-16" || ratio === "1-1") || !mainMedia;
   if (foregroundHandle) foregroundHandle.hidden = !blurActive;
 
   const layer = blurActive ? ensureDashboardBlurLayer(preview, source) : preview.querySelector(".preview-blur-layer");
@@ -2509,6 +2778,14 @@ function updateDashboardPreviewEffects() {
     const opacity = clampPreviewPercent(blurOpacity?.value || 70) / 100;
     layer.style.setProperty("--preview-blur-opacity", String(opacity));
     layer.style.setProperty("--preview-blur-size", `${clampPreviewPercent(blurSize?.value || 18, 0, 32)}px`);
+  }
+
+  const blurBox = blurActive
+    ? ensureDashboardBlurBox(preview, mainMedia, blurOpacity?.value || 70, blurSize?.value || 18)
+    : preview.querySelector(".preview-blur-box");
+  if (!blurActive && blurBox) {
+    blurBox.querySelectorAll("video").forEach((video) => { video.pause(); video.removeAttribute("src"); video.load(); });
+    blurBox.remove();
   }
 
   if (uploaded) uploaded.style.display = blurActive && generated ? "none" : "";
@@ -2526,8 +2803,16 @@ function updateDashboardPreviewEffects() {
       media.style.width = "100%";
       media.style.height = "100%";
       media.style.transform = "none";
-      media.style.objectFit = cropActive ? "cover" : "contain";
-      media.style.objectPosition = `50% ${clampPreviewPercent(preview.dataset.cropPositionY || 50)}%`;
+      let selection = {};
+      try { selection = JSON.parse(preview.dataset.cropSelection || "{}"); } catch (_) {}
+      const cropApplied = preview.classList.contains("crop-selection-applied") && (ratio === "9-16" || ratio === "1-1");
+      media.style.objectFit = cropActive || cropApplied ? "cover" : "contain";
+      updateDashboardCropPosition(preview, media);
+      if (cropApplied) {
+        const zoom = Math.max(1, 1 / (Number(selection.width) || 1), 1 / (Number(selection.height) || 1));
+        media.style.transform = `scale(${zoom})`;
+        media.style.transformOrigin = `${clampPreviewPercent(preview.dataset.cropPositionX || 50)}% ${clampPreviewPercent(preview.dataset.cropPositionY || 50)}%`;
+      }
       media.style.zIndex = media === generated ? "1" : "0";
     }
     bindDashboardCropPan(preview, media);

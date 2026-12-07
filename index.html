@@ -115,8 +115,8 @@
                   <button type="button" id="dashboard-preview-fullscreen" class="preview-fullscreen-button" aria-label="Open preview fullscreen" title="Fullscreen" onclick="toggleDashboardPreviewFullscreen()">
                     <i class="fa-solid fa-expand" aria-hidden="true"></i>
                   </button>
-                  <button type="button" id="dashboard-crop-drag-handle" class="preview-adjust-handle crop-drag-handle" aria-label="Drag vertically to choose crop position" title="Drag to adjust crop" hidden>
-                    <i class="fa-solid fa-arrows-up-down" aria-hidden="true"></i><span>Drag crop</span>
+                  <button type="button" id="dashboard-crop-open" class="preview-crop-button" aria-label="Select crop area" title="Select crop area" onclick="openDashboardCropModal()" hidden>
+                    <i class="fa-solid fa-crop-simple" aria-hidden="true"></i>
                   </button>
                   <button type="button" id="dashboard-foreground-drag-handle" class="preview-adjust-handle foreground-drag-handle" aria-label="Drag the video layer to reposition it" title="Drag to reposition" hidden>
                     <i class="fa-solid fa-up-down-left-right" aria-hidden="true"></i><span>Drag layer</span>
@@ -168,6 +168,25 @@
                   ></div>
                 </div>
               </div>
+              <dialog id="dashboard-crop-modal" class="crop-modal" aria-labelledby="dashboard-crop-title">
+                <div class="crop-modal-panel">
+                  <div class="crop-modal-header">
+                    <div><h2 id="dashboard-crop-title">Choose crop area</h2><p>Drag the selection to choose what stays in frame. Resize from the corner.</p></div>
+                    <button type="button" class="crop-modal-close" aria-label="Close crop selector" onclick="closeDashboardCropModal()"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                  </div>
+                  <div id="dashboard-crop-stage" class="crop-editor-stage" aria-label="Crop selection area">
+                    <div id="dashboard-crop-source" class="crop-editor-source"></div>
+                    <div id="dashboard-crop-selection" class="crop-selection-box" role="group" aria-label="Selected crop area">
+                      <span class="crop-selection-grid" aria-hidden="true"></span>
+                      <button type="button" class="crop-resize-handle" aria-label="Resize crop area"></button>
+                    </div>
+                  </div>
+                  <div class="crop-modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeDashboardCropModal()">Cancel</button>
+                    <button type="button" class="btn-generate" onclick="applyDashboardCropSelection()"><i class="fa-solid fa-check" aria-hidden="true"></i> Apply Crop</button>
+                  </div>
+                </div>
+              </dialog>
               <div class="dashboard-tip" role="note">
                 <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>
                 <span data-en="Tip: Upload at least one audio file and one image/GIF to create a video." data-mm="အကြံပြုချက် - ဗီဒီယိုထုတ်ရန် အနည်းဆုံး အသံဖိုင် ၁ ခုနှင့် ပုံ/GIF ၁ ခု တင်ရန် လိုအပ်ပါသည်။">Tip: Upload at least one audio file and one image/GIF to create a video.</span>
@@ -377,11 +396,11 @@
                         <span class="slider"></span>
                       </label>
                     </div>
-                    <div class="preview-effect-control">
+                    <div class="preview-effect-control" id="dashboard-blur-opacity-control" hidden>
                       <label for="dashboard-blur-opacity"><span data-en="Blur Opacity" data-mm="ဝါးနောက်ခံ အလင်းပိတ်မှု">Blur Opacity</span><output id="dashboard-blur-opacity-value">70%</output></label>
                       <input type="range" id="dashboard-blur-opacity" min="0" max="100" step="1" value="70" disabled oninput="updateDashboardPreviewEffects()" />
                     </div>
-                    <div class="preview-effect-control">
+                    <div class="preview-effect-control" id="dashboard-blur-size-control" hidden>
                       <label for="dashboard-blur-size"><span data-en="Blur Size" data-mm="ဝါးမှု အရွယ်အစား">Blur Size</span><output id="dashboard-blur-size-value">18px</output></label>
                       <input type="range" id="dashboard-blur-size" min="0" max="32" step="1" value="18" disabled oninput="updateDashboardPreviewEffects()" />
                     </div>
@@ -419,7 +438,7 @@
                       <div class="platform-youtube-meta"><span class="platform-channel-avatar"><i class="fa-solid fa-cat" aria-hidden="true"></i></span><div><strong data-en="Your video title" data-mm="သင့်ဗီဒီယို ခေါင်းစဉ်">Your video title</strong><small>Red Cat Studio · 0 views</small></div></div>
                     </div>
                     <div class="platform-mock tiktok-mock">
-                      <div class="platform-tiktok-media"><div class="platform-media-slot" data-platform-media></div><div class="platform-tiktok-copy"><strong>@redcatstudio</strong><span data-en="Your video caption goes here" data-mm="သင့်ဗီဒီယို စာတန်းကို ဤနေရာတွင် ပြပါမည်">Your video caption goes here</span></div><div class="platform-social-icons"><span><i class="fa-solid fa-heart" aria-hidden="true"></i><small>12.4K</small></span><span><i class="fa-solid fa-comment-dots" aria-hidden="true"></i><small>328</small></span><span><i class="fa-solid fa-share" aria-hidden="true"></i><small>Share</small></span></div></div>
+                      <div class="platform-tiktok-media"><div class="platform-media-slot" data-platform-media></div><div class="platform-tiktok-topbar"><span>Following</span><strong>For You</strong><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div><div class="platform-tiktok-copy"><strong>@redcatstudio</strong><span data-en="Your video caption goes here" data-mm="သင့်ဗီဒီယို စာတန်းကို ဤနေရာတွင် ပြပါမည်">Your video caption goes here</span></div><div class="platform-social-icons"><span><i class="fa-solid fa-heart" aria-hidden="true"></i><small>12.4K</small></span><span><i class="fa-solid fa-comment-dots" aria-hidden="true"></i><small>328</small></span><span><i class="fa-solid fa-share" aria-hidden="true"></i><small>Share</small></span><span class="platform-music-disc"><i class="fa-solid fa-compact-disc" aria-hidden="true"></i><small>Music</small></span></div></div>
                     </div>
                     <div class="platform-mock youtube-shorts-mock">
                       <div class="platform-shorts-media">
@@ -440,10 +459,7 @@
                       </div>
                     </div>
                     <div class="platform-mock facebook-mock">
-                      <div class="facebook-post-header"><span class="platform-channel-avatar"><i class="fa-solid fa-cat" aria-hidden="true"></i></span><div><strong>Red Cat Studio</strong><small data-en="Just now · Public" data-mm="ယခု · အများမြင်">Just now · Public</small></div><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></div>
-                      <div class="facebook-post-copy" data-en="A new video from Red Cat Studio" data-mm="Red Cat Studio မှ ဗီဒီယိုအသစ်">A new video from Red Cat Studio</div>
-                      <div class="facebook-square-media"><div class="platform-media-slot" data-platform-media></div></div>
-                      <div class="facebook-post-actions"><span><i class="fa-regular fa-thumbs-up" aria-hidden="true"></i> Like</span><span><i class="fa-regular fa-comment" aria-hidden="true"></i> Comment</span><span><i class="fa-solid fa-share" aria-hidden="true"></i> Share</span></div>
+                      <div class="facebook-reels-media"><div class="platform-media-slot" data-platform-media></div><div class="facebook-reels-topbar"><strong><i class="fa-brands fa-facebook" aria-hidden="true"></i> Reels</strong><span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><i class="fa-solid fa-camera" aria-hidden="true"></i></span></div><div class="facebook-reels-actions"><span><i class="fa-regular fa-thumbs-up" aria-hidden="true"></i><small>Like</small></span><span><i class="fa-regular fa-comment" aria-hidden="true"></i><small>Comment</small></span><span><i class="fa-solid fa-share" aria-hidden="true"></i><small>Share</small></span></div><div class="facebook-reels-copy"><strong>Red Cat Studio</strong><span data-en="A new video from Red Cat Studio" data-mm="Red Cat Studio မှ ဗီဒီယိုအသစ်">A new video from Red Cat Studio</span></div></div>
                     </div>
                   </div>
                 </div>
