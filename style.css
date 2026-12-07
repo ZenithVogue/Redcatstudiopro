@@ -4481,22 +4481,36 @@ body.dark-mode .draft-saved-status { color: #61d89a; }
 
 
 /* Auto-Studio AI generation workspace */
-#auto-studio .dashboard-grid { align-items: stretch; }
+#auto-studio .dashboard-grid {
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
 #auto-studio .left-column {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   min-width: 0;
 }
 .auto-studio-preview-card {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  box-sizing: border-box;
   min-height: 100%;
 }
 .auto-studio-preview-container {
   flex: 1 1 auto;
+  justify-content: flex-start;
+  align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
   min-height: 360px;
-  align-items: center;
+}
+#auto-studio .video-preview.ratio-16-9 {
+  width: 100%;
+  max-width: none;
 }
 .auto-studio-preview-note {
   margin: 14px 2px 0;
@@ -4577,10 +4591,80 @@ body.dark-mode .draft-saved-status { color: #61d89a; }
   display: grid;
   gap: 8px;
 }
+.auto-studio-input-group[hidden],
+.auto-studio-title-results[hidden] {
+  display: none !important;
+}
 .auto-studio-script-input {
   min-height: 180px;
   resize: vertical;
   line-height: 1.6;
+}
+.auto-studio-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+}
+.auto-studio-title-results {
+  display: grid;
+  gap: 13px;
+  padding: 13px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--input-bg);
+}
+.auto-studio-title-selection {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+.auto-studio-title-group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.auto-studio-title-group h4 {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 0.88rem;
+}
+.auto-studio-title-list {
+  display: grid;
+  gap: 7px;
+}
+.auto-studio-title-option {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  font: inherit;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+.auto-studio-title-option:hover,
+.auto-studio-title-option.selected {
+  border-color: var(--primary-color);
+  background: color-mix(in srgb, var(--primary-color) 11%, var(--card-bg));
+}
+.auto-studio-title-option.selected {
+  color: var(--primary-color);
+  font-weight: 650;
+}
+.auto-studio-title-option:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+.auto-studio-duration-group {
+  display: grid;
+  gap: 7px;
 }
 .auto-studio-ratio-control {
   display: grid;
@@ -4650,6 +4734,17 @@ body.dark-mode .draft-saved-status { color: #61d89a; }
   .auto-studio-preview-card { min-height: 0; }
   .auto-studio-preview-container { min-height: 300px; }
   .auto-studio-script-input { min-height: 145px; }
+}
+
+/* Captions stay centered at the bottom in both studio previews; script edits cannot drag them away. */
+#preview-dashboard .caption-wrapper,
+#preview-autostudio .caption-wrapper {
+  top: auto !important;
+  right: auto !important;
+  bottom: 10% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  cursor: default !important;
 }
 
 .auto-studio-assets-note {

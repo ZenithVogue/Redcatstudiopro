@@ -848,17 +848,55 @@
                       </label>
                     </fieldset>
                     <div id="auto-script-input-group" class="auto-studio-input-group">
+                      <label class="section-label" for="auto-script-title" data-en="Title" data-mm="ခေါင်းစဉ်">Title</label>
+                      <input id="auto-script-title" class="input-field" type="text" placeholder="Enter a title..." data-en-placeholder="Enter a title..." data-mm-placeholder="ခေါင်းစဉ် ရိုက်ထည့်ပါ..." />
                       <label class="section-label" for="auto-script-input" data-en="Your Script" data-mm="သင့်ဇာတ်ညွှန်း">Your Script</label>
                       <textarea id="auto-script-input" class="input-field auto-studio-script-input" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီမှာ ထည့်ပါ..." rows="8" data-en="Enter your script here..." data-mm="သင့်ဇာတ်ညွှန်းကို ဒီမှာ ထည့်ပါ..." data-en-placeholder="Enter your script here..." data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီမှာ ထည့်ပါ..."></textarea>
                     </div>
                     <div id="auto-category-input-group" class="auto-studio-input-group" hidden>
                       <label class="section-label" for="auto-category-select" data-en="Category" data-mm="အမျိုးအစား">Category</label>
-                      <select id="auto-category-select" class="input-field">
+                      <select id="auto-category-select" class="input-field" onchange="resetAutoStudioTitleSuggestions()">
                         <option value="motivation" data-en="Motivation" data-mm="စိတ်ဓာတ်မြှင့်တင်ရေး">Motivation</option>
                         <option value="business" data-en="Business" data-mm="စီးပွားရေး">Business</option>
                         <option value="health" data-en="Health" data-mm="ကျန်းမာရေး">Health</option>
                         <option value="story" data-en="Story" data-mm="ဇာတ်လမ်း">Story</option>
                       </select>
+                      <button class="btn-outline auto-studio-secondary-button" type="button" onclick="generateAutoStudioTitles()">
+                        <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>
+                        <span data-en="Generate Titles" data-mm="ခေါင်းစဉ်ထုတ်ရန်">Generate Titles (ခေါင်းစဉ်ထုတ်ရန်)</span>
+                      </button>
+                      <div id="auto-title-results" class="auto-studio-title-results" hidden>
+                        <input id="auto-selected-title" type="hidden" value="" />
+                        <p id="auto-title-selection-status" class="auto-studio-title-selection" aria-live="polite" data-en="Select one title to continue." data-mm="ဆက်လုပ်ရန် ခေါင်းစဉ်တစ်ခု ရွေးပါ။">Select one title to continue.</p>
+                        <section class="auto-studio-title-group" aria-labelledby="auto-modern-title-heading">
+                          <h4 id="auto-modern-title-heading" data-en="Modern Titles" data-mm="ခေတ်မီ ခေါင်းစဉ်များ">Modern Titles (ခေတ်မီ)</h4>
+                          <div id="auto-modern-title-list" class="auto-studio-title-list"></div>
+                        </section>
+                        <section class="auto-studio-title-group" aria-labelledby="auto-classic-title-heading">
+                          <h4 id="auto-classic-title-heading" data-en="Classic Titles" data-mm="ဂန္ထဝင် ခေါင်းစဉ်များ">Classic Titles (ဂန္ထဝင်)</h4>
+                          <div id="auto-classic-title-list" class="auto-studio-title-list"></div>
+                        </section>
+                        <div class="auto-studio-duration-group">
+                          <label class="section-label" for="auto-video-duration" data-en="Video Duration" data-mm="ဗီဒီယို ကြာချိန်">Video Duration (ဗီဒီယို ကြာချိန်)</label>
+                          <select id="auto-video-duration" class="input-field" onchange="resetAutoStudioGeneratedScript()">
+                            <option value="30s">30s</option>
+                            <option value="5m">5m</option>
+                            <option value="8m">8m</option>
+                            <option value="10m">10m</option>
+                            <option value="15m">15m</option>
+                            <option value="20m">20m</option>
+                            <option value="30m">30m</option>
+                          </select>
+                        </div>
+                        <button class="btn-outline auto-studio-secondary-button" type="button" onclick="generateAutoStudioScript()">
+                          <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+                          <span data-en="Generate Script" data-mm="ဇာတ်ညွှန်းထုတ်ရန်">Generate Script (ဇာတ်ညွှန်းထုတ်ရန်)</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div id="auto-generated-script-group" class="auto-studio-input-group" hidden>
+                      <label class="section-label" for="auto-generated-script" data-en="Review and edit your generated script" data-mm="ဖန်တီးထားသော ဇာတ်ညွှန်းကို စစ်ဆေးပြင်ဆင်ပါ">Review and edit your generated script</label>
+                      <textarea id="auto-generated-script" class="input-field auto-studio-script-input" placeholder="Your generated script will appear here..." rows="8" data-en-placeholder="Your generated script will appear here..." data-mm-placeholder="ဖန်တီးထားသော ဇာတ်ညွှန်းကို ဤနေရာတွင် ပြသပါမည်..."></textarea>
                     </div>
                     <div class="auto-studio-ratio-control">
                       <span class="section-label"><span data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span></span>

@@ -304,7 +304,6 @@ function toggleCaption(type, isChecked) {
   if (isChecked) {
     overlay.style.display = "block"; // Preview မှာ ပြမယ်
     settings.style.display = "block"; // Settings တွေ ပြမယ်
-    makeDraggable(overlay); // ရွှေ့လို့ရအောင် လုပ်မယ်
   } else {
     overlay.style.display = "none";
     settings.style.display = "none";
@@ -619,7 +618,6 @@ function toggleCaption(type, isChecked) {
   if (isChecked) {
     wrapper.style.display = "block";
     settings.style.display = "block";
-    makeDraggable(wrapper); // Caption Wrapper ကိုပဲ ရွှေ့မယ်
   } else {
     wrapper.style.display = "none";
     settings.style.display = "none";
@@ -1818,10 +1816,154 @@ function toggleAutoStudioMode(mode) {
   const categoryGroup = document.getElementById("auto-category-input-group");
   if (scriptGroup) scriptGroup.hidden = selectedMode !== "script";
   if (categoryGroup) categoryGroup.hidden = selectedMode !== "category";
+  const generatedScriptGroup = document.getElementById("auto-generated-script-group");
+  if (selectedMode !== "category" && generatedScriptGroup) generatedScriptGroup.hidden = true;
   document.querySelectorAll(".auto-studio-mode-option").forEach((label) => {
     const radio = label.querySelector('input[name="auto-studio-mode"]');
     label.classList.toggle("selected", radio?.value === selectedMode && radio.checked);
   });
+}
+
+const autoStudioTitleCatalog = {
+  motivation: {
+    modern: ["Small Steps, Unstoppable Change", "Your Next Chapter Starts Today", "Discipline Over Doubt", "Build the Life You Keep Imagining", "One Decision Can Change Everything"],
+    classic: ["The Courage to Begin Again", "How to Rise After Every Fall", "The Power of Patience", "Lessons from the Long Road", "Finding Strength Within"],
+  },
+  business: {
+    modern: ["The Customer-First Growth Playbook", "Turn a Small Idea into a Strong Business", "Build Smarter, Not Just Bigger", "The 3 Decisions That Move a Business Forward", "From First Sale to Lasting Brand"],
+    classic: ["The Principles Behind Every Great Enterprise", "A Practical Guide to Building Trust", "What Enduring Businesses Do Differently", "The Value of Serving Before Selling", "From Honest Work to Lasting Success"],
+  },
+  health: {
+    modern: ["A Healthier Day Starts with One Habit", "Small Wellness Wins That Add Up", "Make Rest Part of Your Routine", "Everyday Energy, One Choice at a Time", "A Simple Reset for Body and Mind"],
+    classic: ["The Daily Habits of a Balanced Life", "A Gentle Guide to Better Wellbeing", "The Wisdom of Listening to Your Body", "Steady Steps Toward Lasting Health", "Simple Living, Stronger Wellbeing"],
+  },
+  story: {
+    modern: ["The Message That Changed Her Morning", "A Stranger at the Last Stop", "The Day the Old Photograph Spoke", "One Promise Before Sunrise", "The Road Home Was Not the Same"],
+    classic: ["The Lantern at the River Bend", "A Promise Kept Through Winter", "The Traveler and the Quiet Village", "The Letter Beneath the Floorboards", "The Last Storyteller of the Hill"],
+  },
+};
+
+function resetAutoStudioGeneratedScript() {
+  const group = document.getElementById("auto-generated-script-group");
+  const script = document.getElementById("auto-generated-script");
+  if (script) script.value = "";
+  if (group) group.hidden = true;
+}
+
+function resetAutoStudioTitleSuggestions() {
+  const results = document.getElementById("auto-title-results");
+  const selectedTitle = document.getElementById("auto-selected-title");
+  if (selectedTitle) selectedTitle.value = "";
+  document.getElementById("auto-modern-title-list")?.replaceChildren();
+  document.getElementById("auto-classic-title-list")?.replaceChildren();
+  if (results) results.hidden = true;
+  resetAutoStudioGeneratedScript();
+}
+
+function renderAutoStudioTitleOptions(listId, titles) {
+  const list = document.getElementById(listId);
+  if (!list) return;
+  list.replaceChildren();
+  titles.forEach((title) => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "auto-studio-title-option";
+    option.textContent = title;
+    option.setAttribute("aria-pressed", "false");
+    option.addEventListener("click", () => {
+      const selectedTitle = document.getElementById("auto-selected-title");
+      if (selectedTitle) selectedTitle.value = title;
+      document.querySelectorAll(".auto-studio-title-option").forEach((item) => {
+        const isSelected = item === option;
+        item.classList.toggle("selected", isSelected);
+        item.setAttribute("aria-pressed", String(isSelected));
+      });
+      const selectionStatus = document.getElementById("auto-title-selection-status");
+      if (selectionStatus) selectionStatus.textContent = `${uiText("Selected:", "ရွေးချယ်ထားသည်:")} ${title}`;
+      resetAutoStudioGeneratedScript();
+    });
+    list.appendChild(option);
+  });
+}
+
+function generateAutoStudioTitles() {
+  const category = document.getElementById("auto-category-select")?.value || "motivation";
+  const titles = autoStudioTitleCatalog[category] || autoStudioTitleCatalog.motivation;
+  const results = document.getElementById("auto-title-results");
+  if (!results) return;
+  resetAutoStudioTitleSuggestions();
+  renderAutoStudioTitleOptions("auto-modern-title-list", titles.modern);
+  renderAutoStudioTitleOptions("auto-classic-title-list", titles.classic);
+  results.hidden = false;
+  const selectionStatus = document.getElementById("auto-title-selection-status");
+  if (selectionStatus) selectionStatus.textContent = uiText("Select one title to continue.", "ဆက်လုပ်ရန် ခေါင်းစဉ်တစ်ခု ရွေးပါ။");
+}
+
+function generateAutoStudioScript() {
+  const selectedTitle = document.getElementById("auto-selected-title")?.value.trim();
+  const category = document.getElementById("auto-category-select")?.value || "motivation";
+  const duration = document.getElementById("auto-video-duration")?.value || "30s";
+  const scriptInput = document.getElementById("auto-generated-script");
+  const scriptGroup = document.getElementById("auto-generated-script-group");
+  if (!selectedTitle) {
+    window.alert(uiText("Choose one of the generated titles first.", "ဖန်တီးထားသော ခေါင်းစဉ်များထဲမှ တစ်ခုကို အရင်ရွေးပါ။"));
+    return;
+  }
+  if (!scriptInput || !scriptGroup) return;
+
+  const storyBeats = {
+    motivation: [
+      "There is a moment when waiting for the perfect time becomes the very thing keeping you still. You do not need to have every answer before taking the first step.",
+      "Progress is often quiet: one promise kept, one small effort repeated, one setback met with the decision to try again. Those ordinary choices build confidence over time.",
+      "When doubt appears, make the next action smaller and clearer. Finish one useful task today, then use that win as proof that you can keep moving.",
+      "Do not measure your beginning against someone else's middle. Your pace is yours; consistency matters more than a dramatic burst of effort.",
+      "Tomorrow, choose one habit that supports the person you want to become. Protect a little time for it, and return to it even when motivation is low.",
+      "If you stumble, learn what the moment can teach you and begin again without turning one difficult day into a verdict on your future.",
+      "Share your goal with someone who encourages your progress, and ask them to check in. Support can make a good intention easier to sustain.",
+      "Celebrate the work you completed, not only the milestone you have not reached yet. Small evidence of progress deserves to be noticed.",
+      "Start where you are, use what you have, and take the next honest step. A better chapter is built one choice at a time.",
+    ],
+    business: [
+      "A strong business begins by noticing a real problem people want solved. Listen closely before deciding what to build or how to sell it.",
+      "Talk with customers, write down what they actually need, and test a small offer. A simple experiment can teach you more than weeks of guessing.",
+      "Keep your promise clear and deliver it reliably. Trust grows when customers know what to expect and see that you follow through.",
+      "Track a few useful numbers: incoming interest, completed sales, repeat customers, and the cost of serving each one. Let evidence guide your next move.",
+      "Improve one part of the customer experience at a time. Clear communication and dependable support can distinguish a small company from a crowded market.",
+      "Protect cash flow by understanding costs and planning before you expand. Sustainable growth is stronger than growth that cannot be supported.",
+      "Ask for feedback after each delivery and turn recurring comments into practical improvements. Your customers can help shape a better product.",
+      "Build relationships with people who share your standards. Good partners and a reliable team make it easier to keep quality consistent.",
+      "Start with value, measure what works, and keep learning. Lasting businesses are built through useful service and trust earned over time.",
+    ],
+    health: [
+      "Wellbeing is not a single perfect routine. It is a collection of small, realistic choices that support you through ordinary days.",
+      "Begin with one habit that feels manageable, such as taking a short walk, drinking water regularly, or setting aside a calmer bedtime routine.",
+      "Notice how your body responds without expecting instant change. Consistent, comfortable steps are easier to keep than extreme plans.",
+      "Make room for rest and connection as well as movement and meals. Health includes the way you recover and the support around you.",
+      "When a routine gets interrupted, return gently instead of treating it as failure. One missed day does not erase the care you have already given yourself.",
+      "Choose reminders and surroundings that make the helpful option easier. A prepared space can reduce the effort needed to follow through.",
+      "Celebrate improvements in energy, mood, or consistency, not only numbers. Your experience is important information about what works for you.",
+      "If you have a concern or a new symptom, seek advice from a qualified health professional who understands your circumstances.",
+      "Pick one supportive action for today and repeat it when you can. Sustainable wellbeing grows from care that fits real life.",
+    ],
+    story: [
+      "At the edge of the old town, a traveler found a small note tucked beneath the lantern by the river. It carried a name no one had spoken in years.",
+      "The message pointed toward a quiet house on the hill, where a neighbor remembered the promise behind it. The traveler had expected directions, but heard a story instead.",
+      "Long ago, two friends had agreed to meet there after the river thawed. One had left to find work; the other had kept the lantern lit through every winter.",
+      "The traveler followed the path through familiar streets and unfamiliar memories. Each person they met added one detail, until the past began to feel close.",
+      "At the hilltop, the old house stood dark, but the door opened at the first knock. Inside, a small box held a photograph and a letter written in careful ink.",
+      "The letter explained why the meeting never happened, and why the promise still mattered. The traveler understood that the message had been waiting for the right listener.",
+      "By morning, the neighbors had gathered around the lantern. They shared what they remembered, filling the silence with names, laughter, and a little forgiveness.",
+      "The traveler placed the letter beside the photograph and promised to carry the story forward. Some journeys end at a door; others begin when it opens.",
+      "When the light returned to the river, the old town felt different—not because its past had changed, but because someone had finally heard it.",
+    ],
+  };
+  const paragraphCounts = { "30s": 3, "5m": 4, "8m": 5, "10m": 6, "15m": 7, "20m": 8, "30m": 9 };
+  const paragraphs = (storyBeats[category] || storyBeats.motivation).slice(0, paragraphCounts[duration] || 3);
+  scriptInput.value = paragraphs.join("\n\n");
+  scriptInput.dataset.title = selectedTitle;
+  scriptInput.dataset.duration = duration;
+  scriptGroup.hidden = false;
+  scriptInput.focus();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -1871,14 +2013,30 @@ function showAutoStudioGenerationStatus(preview, mode) {
 async function generateAutoStudioVideo() {
   const button = document.getElementById("auto-generate-ai-video");
   const preview = document.getElementById("preview-autostudio");
-  const mode = document.querySelector('input[name="auto-studio-mode"]:checked')?.value === "category"
+  const workflowMode = document.querySelector('input[name="auto-studio-mode"]:checked')?.value === "category"
     ? "category"
     : "script";
   const scriptInput = document.getElementById("auto-script-input");
-  const categoryInput = document.getElementById("auto-category-select");
-  const content = String(mode === "script" ? scriptInput?.value || "" : categoryInput?.value || "").trim();
+  const titleInput = document.getElementById("auto-script-title");
+  const generatedScriptInput = document.getElementById("auto-generated-script");
+  const title = String(workflowMode === "script"
+    ? titleInput?.value || ""
+    : document.getElementById("auto-selected-title")?.value || "").trim();
+  const content = String(workflowMode === "script"
+    ? scriptInput?.value || ""
+    : generatedScriptInput?.value || "").trim();
   if (!button || !preview) return;
-  if (mode === "script" && !content) {
+  if (workflowMode === "category" && !title) {
+    window.alert(uiText("Generate titles and select one before continuing.", "ဆက်မလုပ်မီ ခေါင်းစဉ်များထုတ်ပြီး တစ်ခုရွေးပါ။"));
+    document.getElementById("auto-title-results")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return;
+  }
+  if (!content) {
+    if (workflowMode === "category") {
+      window.alert(uiText("Generate a script, then review or edit it before rendering.", "ဗီဒီယိုမဖန်တီးမီ ဇာတ်ညွှန်းထုတ်ပြီး စစ်ဆေးပြင်ဆင်ပါ။"));
+      document.getElementById("auto-generated-script-group")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
     window.alert(uiText("Enter your script first.", "ဇာတ်ညွှန်းကို အရင်ထည့်ပါ။"));
     scriptInput?.focus();
     return;
@@ -1891,7 +2049,7 @@ async function generateAutoStudioVideo() {
   }
 
   const originalMarkup = button.innerHTML;
-  const status = showAutoStudioGenerationStatus(preview, mode);
+  const status = showAutoStudioGenerationStatus(preview, workflowMode);
   button.disabled = true;
   button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>${uiText("Generating AI video…", "AI ဗီဒီယို ဖန်တီးနေသည်…")}</span>`;
 
@@ -1901,11 +2059,13 @@ async function generateAutoStudioVideo() {
       const selectedVoice = Object.values(voiceData).flat().find((voice) => voice.id === voiceState.selectedVoice) || voiceData.my[0];
       const ratio = document.querySelector("#auto-studio .ratio-group .btn-option.active")?.dataset.ratio || "16-9";
       const formData = new FormData();
-      formData.append("mode", mode);
+      // Category mode has already generated a script in the browser; send that reviewed text to the renderer.
+      formData.append("mode", "script");
       formData.append("content", content);
+      if (title) formData.append("title", title);
       formData.append("voice", getEdgeTtsVoiceId(selectedVoice));
       formData.append("ratio", ratio);
-      console.log("Sending Auto-Studio request to:", AUTO_API_URL, { mode, ratio, voice: selectedVoice.id });
+      console.log("Sending Auto-Studio request to:", AUTO_API_URL, { workflowMode, renderMode: "script", title, ratio, voice: selectedVoice.id });
       const response = await fetch(AUTO_API_URL, { method: "POST", body: formData });
       if (!response.ok) {
         const details = await response.text();
