@@ -1715,6 +1715,7 @@ function showCommentaryIdeas() {
 // GitHub main API endpoint ကို ထိန်းသိမ်းထားပြီး export success သာ usage တိုးစေမည်။
 const API_URL = "https://redcatpro-backend.onrender.com/generate";
 const TTS_API_URL = "https://redcatpro-backend.onrender.com/tts";
+const AUTO_API_URL = "https://redcatpro-backend.onrender.com/generate-auto";
 
 document.addEventListener("DOMContentLoaded", () => {
   changeLanguage(getUiLanguage());
@@ -1799,7 +1800,7 @@ function showGeneratedVideo(studio, blob) {
   const download = document.createElement("a");
   download.className = "btn-download-icon";
   download.href = videoUrl;
-  download.download = "motivation_video.mp4";
+  download.download = studio === "auto" ? "redcat-auto-video.mp4" : "motivation_video.mp4";
   download.title = uiText("Download Video", "ဗီဒီယိုကို ဒေါင်းလုဒ်လုပ်ရန်");
   download.setAttribute("aria-label", download.title);
   download.innerHTML = '<i class="fa-solid fa-download" aria-hidden="true"></i>';
@@ -1809,6 +1810,130 @@ function showGeneratedVideo(studio, blob) {
 
   const deleteButton = document.getElementById(deleteButtonId);
   if (deleteButton) deleteButton.style.display = "none";
+}
+
+function toggleAutoStudioMode(mode) {
+  const selectedMode = mode === "category" ? "category" : "script";
+  const scriptGroup = document.getElementById("auto-script-input-group");
+  const categoryGroup = document.getElementById("auto-category-input-group");
+  if (scriptGroup) scriptGroup.hidden = selectedMode !== "script";
+  if (categoryGroup) categoryGroup.hidden = selectedMode !== "category";
+  document.querySelectorAll(".auto-studio-mode-option").forEach((label) => {
+    const radio = label.querySelector('input[name="auto-studio-mode"]');
+    label.classList.toggle("selected", radio?.value === selectedMode && radio.checked);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  toggleAutoStudioMode(document.querySelector('input[name="auto-studio-mode"]:checked')?.value);
+});
+
+function showAutoStudioGenerationStatus(preview, mode) {
+  preview.querySelector(".auto-generation-status")?.remove();
+  const labels = mode === "category"
+    ? [
+        uiText("Writing Script...", "ဇာတ်ညွှန်း ရေးနေသည်..."),
+        uiText("Generating Voice...", "အသံ ဖန်တီးနေသည်..."),
+        uiText("Fetching Images...", "ပုံများ ပြင်ဆင်နေသည်..."),
+        uiText("Rendering Video...", "ဗီဒီယို ဖန်တီးနေသည်..."),
+      ]
+    : [
+        uiText("Generating Voice...", "အသံ ဖန်တီးနေသည်..."),
+        uiText("Fetching Images...", "ပုံများ ပြင်ဆင်နေသည်..."),
+        uiText("Rendering Video...", "ဗီဒီယို ဖန်တီးနေသည်..."),
+      ];
+  const overlay = document.createElement("div");
+  overlay.className = "auto-generation-status";
+  overlay.setAttribute("role", "status");
+  overlay.setAttribute("aria-live", "polite");
+  overlay.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><strong class="auto-generation-stage"></strong><div class="auto-generation-progress" aria-hidden="true"><span></span></div><p></p>';
+  overlay.querySelector("p").textContent = uiText(
+    "Creating your video, voice and visuals. This may take a few minutes.",
+    "ဗီဒီယို၊ အသံနှင့် ရုပ်ပုံများကို ဖန်တီးနေပါသည်။ မိနစ်အနည်းငယ် ကြာနိုင်ပါသည်။",
+  );
+  preview.appendChild(overlay);
+  const stageText = overlay.querySelector(".auto-generation-stage");
+  let stageIndex = 0;
+  const updateStage = () => { stageText.textContent = labels[stageIndex]; };
+  updateStage();
+  const interval = window.setInterval(() => {
+    stageIndex = Math.min(stageIndex + 1, labels.length - 1);
+    updateStage();
+  }, 6500);
+  return {
+    remove() {
+      window.clearInterval(interval);
+      overlay.remove();
+    },
+  };
+}
+
+async function generateAutoStudioVideo() {
+  const button = document.getElementById("auto-generate-ai-video");
+  const preview = document.getElementById("preview-autostudio");
+  const mode = document.querySelector('input[name="auto-studio-mode"]:checked')?.value === "category"
+    ? "category"
+    : "script";
+  const scriptInput = document.getElementById("auto-script-input");
+  const categoryInput = document.getElementById("auto-category-select");
+  const content = String(mode === "script" ? scriptInput?.value || "" : categoryInput?.value || "").trim();
+  if (!button || !preview) return;
+  if (mode === "script" && !content) {
+    window.alert(uiText("Enter your script first.", "ဇာတ်ညွှန်းကို အရင်ထည့်ပါ။"));
+    scriptInput?.focus();
+    return;
+  }
+
+  const planUsage = window.RedCatPlanUsage;
+  if (!planUsage || typeof planUsage.runIfAllowed !== "function") {
+    window.alert(uiText("The export controls failed to load. Refresh the page and try again.", "ထုတ်ယူမှုစနစ် မဖွင့်နိုင်ပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။"));
+    return;
+  }
+
+  const originalMarkup = button.innerHTML;
+  const status = showAutoStudioGenerationStatus(preview, mode);
+  button.disabled = true;
+  button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>${uiText("Generating AI video…", "AI ဗီဒီယို ဖန်တီးနေသည်…")}</span>`;
+
+  try {
+    const result = await planUsage.runIfAllowed(async () => {
+      const voiceState = getVoicePanelState("auto");
+      const selectedVoice = Object.values(voiceData).flat().find((voice) => voice.id === voiceState.selectedVoice) || voiceData.my[0];
+      const ratio = document.querySelector("#auto-studio .ratio-group .btn-option.active")?.dataset.ratio || "16-9";
+      const formData = new FormData();
+      formData.append("mode", mode);
+      formData.append("content", content);
+      formData.append("voice", getEdgeTtsVoiceId(selectedVoice));
+      formData.append("ratio", ratio);
+      console.log("Sending Auto-Studio request to:", AUTO_API_URL, { mode, ratio, voice: selectedVoice.id });
+      const response = await fetch(AUTO_API_URL, { method: "POST", body: formData });
+      if (!response.ok) {
+        const details = await response.text();
+        throw new Error(`Auto-Studio generation failed (${response.status}): ${details}`);
+      }
+      const blob = await response.blob();
+      if (!blob.size) throw new Error("The Auto-Studio endpoint returned an empty video.");
+      return { success: true, blob };
+    });
+
+    if (result.success) {
+      showGeneratedVideo("auto", result.result.blob);
+      refreshPlanUsageUI();
+    } else if (result.code === "plan-limit-reached") {
+      const period = result.allowance.reason === "weekly-limit" ? "weekly" : "daily";
+      window.alert(uiText(
+        `The ${result.allowance.planKey} plan's ${period} export limit has been reached.`,
+        `${result.allowance.planKey} အစီအစဉ်၏ ${period} ထုတ်ယူမှုကန့်သတ်ချက် ပြည့်သွားပါပြီ။`,
+      ));
+    } else {
+      if (result.error) console.error("Auto-Studio generation failed:", result.error);
+      window.alert(uiText("AI video generation failed. Please try again.", "AI ဗီဒီယို ဖန်တီးမှု မအောင်မြင်ပါ။ ထပ်မံကြိုးစားပါ။"));
+    }
+  } finally {
+    status.remove();
+    button.disabled = false;
+    button.innerHTML = originalMarkup;
+  }
 }
 
 async function generateVideoProcess(studio) {

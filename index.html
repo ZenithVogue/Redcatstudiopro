@@ -775,225 +775,27 @@
       <section id="auto-studio" class="page-section">
         <div class="dashboard-grid">
           <div class="left-column">
-            <div class="card">
+            <div class="card auto-studio-preview-card">
               <div class="card-title">
-                <i class="fa-solid fa-tv"></i> <span data-en="Video Preview" data-mm="ဗီဒီယို အစမ်းကြည့်ရှုမှု">Video Preview</span>
+                <i class="fa-solid fa-tv" aria-hidden="true"></i>
+                <span data-en="Video Preview" data-mm="ဗီဒီယို အစမ်းကြည့်ရှုမှု">Video Preview</span>
               </div>
-              <div class="preview-container">
+              <div class="preview-container auto-studio-preview-container">
                 <div class="video-preview ratio-16-9" id="preview-autostudio">
-                  <span class="preview-text"
-                    ><span data-en="Video preview will appear here" data-mm="ဗီဒီယိုအစမ်းကြည့်ရှုမှုကို ဤနေရာတွင် ပြသပါမည်">Video preview will appear here</span></span
-                  >
-                  <button
-                    class="btn-delete-visual"
-                    id="delete-auto-visual"
-                    style="display: none"
-                    onclick="removeVisual('auto')"
-                  >
-                    <i class="fa-solid fa-trash"></i>
-                  </button>
-                  <div
-                    id="caption-wrapper-auto"
-                    class="caption-wrapper"
-                    style="display: none"
-                  >
+                  <span class="preview-text preview-empty-state">
+                    <i class="fa-solid fa-film" aria-hidden="true"></i>
+                    <span data-en="Your AI video preview will appear here" data-mm="AI ဗီဒီယို အစမ်းကြည့်ရှုမှုကို ဤနေရာတွင် ပြသပါမည်">Your AI video preview will appear here</span>
+                  </span>
+                  <div id="caption-wrapper-auto" class="caption-wrapper" style="display: none">
                     <div id="caption-text-auto" class="caption-text">
                       <span data-en="Sample Burmese caption text" data-mm="မြန်မာစာတန်းထိုး နမူနာစာသား">မြန်မာစာတန်းထိုး နမူနာစာသား</span>
                     </div>
                   </div>
-                  <img
-                    id="overlay-logo-auto"
-                    class="overlay-element"
-                    style="
-                      display: none;
-                      position: absolute;
-                      top: 10px;
-                      right: 10px;
-                      z-index: 5;
-                    "
-                  />
-                  <div
-                    id="overlay-wm-auto"
-                    class="overlay-wm"
-                    style="
-                      display: none;
-                      position: absolute;
-                      bottom: 10px;
-                      left: 10px;
-                      z-index: 5;
-                      color: white;
-                      font-weight: bold;
-                      font-size: 20px;
-                      text-shadow: 1px 1px 2px black;
-                    "
-                  ></div>
+                  <img id="overlay-logo-auto" class="overlay-element" style="display: none; position: absolute; top: 10px; right: 10px; z-index: 5;" />
+                  <div id="overlay-wm-auto" class="overlay-wm" style="display: none; position: absolute; bottom: 10px; left: 10px; z-index: 5; color: white; font-weight: bold; font-size: 20px; text-shadow: 1px 1px 2px black;"></div>
                 </div>
               </div>
-            </div>
-            <div class="card">
-              <div class="card-title">
-                <i class="fa-solid fa-cloud-arrow-up"></i> <span data-en="Media Uploads" data-mm="မီဒီယာဖိုင်များ တင်ခြင်း">Media Uploads</span>
-              </div>
-              <div class="upload-row auto-studio-upload-row">
-                <div
-                  class="upload-box auto-audio-upload"
-                  onclick="document.getElementById('file-auto-audio').click()"
-                >
-                  <i class="fa-solid fa-music"></i>
-                  <p><span data-en="Upload Audio" data-mm="အသံဖိုင် တင်ရန်">Upload Audio</span></p>
-                  <input
-                    type="file"
-                    id="file-auto-audio"
-                    accept="audio/*"
-                    style="display: none"
-                    onchange="
-                      loadAudio(this, 'auto-audio-player-box', 'auto-audio')
-                    "
-                  />
-                </div>
-                <div
-                  class="upload-box auto-visual-upload"
-                  onclick="document.getElementById('file-auto-visual').click()"
-                >
-                  <i class="fa-regular fa-images"></i>
-                  <p><span data-en="Upload Images/GIFs" data-mm="ပုံများ/GIFs တင်ရန်">Upload Images/GIFs</span></p>
-                  <input
-                    type="file"
-                    id="file-auto-visual"
-                    accept="image/*,video/*"
-                    style="display: none"
-                    onchange="
-                      previewMedia(
-                        this,
-                        'preview-autostudio',
-                        'delete-auto-visual',
-                      )
-                    "
-                  />
-                </div>
-              </div>
-              <div
-                id="auto-audio-player-box"
-                class="custom-audio-player"
-                style="display: none"
-              >
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    margin-bottom: 5px;
-                  "
-                >
-                  <span style="font-size: 0.85rem; font-weight: 600"
-                    ><i
-                      class="fa-solid fa-music"
-                      style="color: var(--primary-color)"
-                    ></i>
-                    <span data-en="Main Audio" data-mm="အဓိက အသံဖိုင်">Main Audio</span></span
-                  >
-                  <button
-                    class="btn-icon-delete"
-                    onclick="
-                      removeAudio('auto-audio-player-box', 'file-auto-audio')
-                    "
-                  >
-                    <i class="fa-solid fa-trash"></i>
-                  </button>
-                </div>
-                <audio
-                  id="auto-audio"
-                  controls
-                  style="width: 100%; height: 40px"
-                ></audio>
-                <div class="media-adjustments">
-                  <div class="media-adjustment">
-                    <div class="media-adjustment-heading"><span data-en="Volume" data-mm="အသံအတိုးအကျယ်">Volume</span><output id="auto-audio-volume-value">100%</output></div>
-                    <div class="media-adjustment-controls">
-                      <button class="btn-sm" type="button" aria-label="Decrease volume" data-en-aria-label="Decrease volume" data-mm-aria-label="အသံအတိုးအကျယ် လျှော့ရန်" onclick="adjustMediaControl('auto-audio', 'volume', -0.05)" data-en="−" data-mm="−">−</button>
-                      <input type="range" id="auto-audio-volume" min="0" max="1" step="0.01" value="1" aria-label="Volume" data-en-aria-label="Volume" data-mm-aria-label="အသံအတိုးအကျယ်" oninput="updateMediaControl('auto-audio', 'volume', this.value)"  data-en="Volume" data-mm="အသံအတိုးအကျယ်"/>
-                      <button class="btn-sm" type="button" aria-label="Increase volume" data-en-aria-label="Increase volume" data-mm-aria-label="အသံအတိုးအကျယ် တိုးရန်" onclick="adjustMediaControl('auto-audio', 'volume', 0.05)" data-en="+" data-mm="+">+</button>
-                    </div>
-                  </div>
-                  <div class="media-adjustment">
-                    <div class="media-adjustment-heading"><span data-en="Speed" data-mm="အမြန်နှုန်း">Speed</span><output id="auto-audio-speed-value"><span data-en="1.0x" data-mm="1.0x">1.0x</span></output></div>
-                    <div class="media-adjustment-controls">
-                      <button class="btn-sm" type="button" aria-label="Decrease speed" data-en-aria-label="Decrease speed" data-mm-aria-label="အမြန်နှုန်း လျှော့ရန်" onclick="adjustMediaControl('auto-audio', 'speed', -0.1)" data-en="−" data-mm="−">−</button>
-                      <input type="range" id="auto-audio-speed" min="0.5" max="2" step="0.1" value="1" aria-label="Speed" data-en-aria-label="Speed" data-mm-aria-label="အမြန်နှုန်း" oninput="updateMediaControl('auto-audio', 'speed', this.value)"  data-en="Speed" data-mm="အမြန်နှုန်း"/>
-                      <button class="btn-sm" type="button" aria-label="Increase speed" data-en-aria-label="Increase speed" data-mm-aria-label="အမြန်နှုန်း တိုးရန်" onclick="adjustMediaControl('auto-audio', 'speed', 0.1)" data-en="+" data-mm="+">+</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div style="margin-top: 15px">
-                <div
-                  class="upload-box"
-                  style="padding: 10px"
-                  onclick="document.getElementById('file-auto-bgm').click()"
-                >
-                  <i class="fa-solid fa-guitar"></i>
-                  <p><span data-en="Upload Background Music" data-mm="နောက်ခံတေးဂီတ တင်ရန်">Upload Background Music</span></p>
-                  <input
-                    type="file"
-                    id="file-auto-bgm"
-                    accept="audio/*"
-                    style="display: none"
-                    onchange="
-                      loadAudio(this, 'auto-bgm-player-box', 'auto-bgm')
-                    "
-                  />
-                </div>
-              </div>
-              <div
-                id="auto-bgm-player-box"
-                class="custom-audio-player"
-                style="display: none; margin-top: 10px"
-              >
-                <div
-                  style="
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    margin-bottom: 5px;
-                  "
-                >
-                  <span style="font-size: 0.85rem; font-weight: 600"
-                    ><i class="fa-solid fa-guitar" style="color: #4f75ff"></i>
-                    <span data-en="Background Music" data-mm="နောက်ခံတေးဂီတ">Background Music</span></span
-                  >
-                  <button
-                    class="btn-icon-delete"
-                    onclick="
-                      removeAudio('auto-bgm-player-box', 'file-auto-bgm')
-                    "
-                  >
-                    <i class="fa-solid fa-trash"></i>
-                  </button>
-                </div>
-                <audio
-                  id="auto-bgm"
-                  controls
-                  style="width: 100%; height: 40px"
-                ></audio>
-                <div class="media-adjustments">
-                  <div class="media-adjustment">
-                    <div class="media-adjustment-heading"><span data-en="Volume" data-mm="အသံအတိုးအကျယ်">Volume</span><output id="auto-bgm-volume-value">100%</output></div>
-                    <div class="media-adjustment-controls">
-                      <button class="btn-sm" type="button" aria-label="Decrease volume" data-en-aria-label="Decrease volume" data-mm-aria-label="အသံအတိုးအကျယ် လျှော့ရန်" onclick="adjustMediaControl('auto-bgm', 'volume', -0.05)" data-en="−" data-mm="−">−</button>
-                      <input type="range" id="auto-bgm-volume" min="0" max="1" step="0.01" value="1" aria-label="Volume" data-en-aria-label="Volume" data-mm-aria-label="အသံအတိုးအကျယ်" oninput="updateMediaControl('auto-bgm', 'volume', this.value)"  data-en="Volume" data-mm="အသံအတိုးအကျယ်"/>
-                      <button class="btn-sm" type="button" aria-label="Increase volume" data-en-aria-label="Increase volume" data-mm-aria-label="အသံအတိုးအကျယ် တိုးရန်" onclick="adjustMediaControl('auto-bgm', 'volume', 0.05)" data-en="+" data-mm="+">+</button>
-                    </div>
-                  </div>
-                  <div class="media-adjustment">
-                    <div class="media-adjustment-heading"><span data-en="Speed" data-mm="အမြန်နှုန်း">Speed</span><output id="auto-bgm-speed-value"><span data-en="1.0x" data-mm="1.0x">1.0x</span></output></div>
-                    <div class="media-adjustment-controls">
-                      <button class="btn-sm" type="button" aria-label="Decrease speed" data-en-aria-label="Decrease speed" data-mm-aria-label="အမြန်နှုန်း လျှော့ရန်" onclick="adjustMediaControl('auto-bgm', 'speed', -0.1)" data-en="−" data-mm="−">−</button>
-                      <input type="range" id="auto-bgm-speed" min="0.5" max="2" step="0.1" value="1" aria-label="Speed" data-en-aria-label="Speed" data-mm-aria-label="အမြန်နှုန်း" oninput="updateMediaControl('auto-bgm', 'speed', this.value)"  data-en="Speed" data-mm="အမြန်နှုန်း"/>
-                      <button class="btn-sm" type="button" aria-label="Increase speed" data-en-aria-label="Increase speed" data-mm-aria-label="အမြန်နှုန်း တိုးရန်" onclick="adjustMediaControl('auto-bgm', 'speed', 0.1)" data-en="+" data-mm="+">+</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <p class="auto-studio-preview-note" data-en="AI will automatically create the video and all audio for you." data-mm="AI မှ ဗီဒီယိုနှင့် အသံအားလုံးကို အလိုအလျောက် ဖန်တီးပေးပါမည်။">AI မှ ဗီဒီယိုနှင့် အသံအားလုံးကို အလိုအလျောက် ဖန်တီးပေးပါမည်။</p>
             </div>
           </div>
           <div class="right-column">
@@ -1010,45 +812,50 @@
               </div>
               <div class="tabs-content">
                 <div id="auto-video" class="tab-pane active">
-                  <div class="ai-box" style="margin-bottom: 15px">
-                    <div
-                      class="card-title"
-                      style="
-                        font-size: 0.95rem;
-                        color: #4f75ff;
-                        margin-bottom: 10px;
-                      "
-                    >
-                      <i class="fa-solid fa-robot"></i> <span data-en="Generate Transcript" data-mm="စကားပြောစာသား ဖန်တီးရန်">Generate Transcript</span>
+                  <div class="auto-studio-generator-panel">
+                    <div class="auto-studio-generator-heading">
+                      <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                      <div>
+                        <h3 data-en="Create an AI video" data-mm="AI ဗီဒီယို ဖန်တီးရန်">Create an AI video</h3>
+                        <p data-en="Choose how you want to start." data-mm="ဗီဒီယိုကို စတင်ဖန်တီးမည့် နည်းလမ်းကို ရွေးပါ။">Choose how you want to start.</p>
+                      </div>
                     </div>
-                    <input
-                      type="text"
-                      id="ai-topic"
-                      class="input-field"
-                      placeholder="ခေါင်းစဉ်..."
-                     data-en="ခေါင်းစဉ်..." data-mm="ခေါင်းစဉ်..." data-en-placeholder="ခေါင်းစဉ်..." data-mm-placeholder="ခေါင်းစဉ်..."/>
-                    <button
-                      class="btn-ai"
-                      onclick="mockGenerateIdea()"
-                      style="margin-top: 10px"
-                    >
-                      <i class="fa-solid fa-bolt"></i> <span data-en="Generate" data-mm="ဖန်တီးရန်">Generate</span>
+                    <fieldset class="auto-studio-mode-options">
+                      <legend data-en="Starting point" data-mm="စတင်မည့် နည်းလမ်း">Starting point</legend>
+                      <label class="auto-studio-mode-option">
+                        <input type="radio" name="auto-studio-mode" value="script" checked onchange="toggleAutoStudioMode(this.value)" />
+                        <span data-en="I have a script (ကျွန်တော့်မှာ ဇာတ်ညွှန်း ရှိပြီးသားပါ)" data-mm="ကျွန်တော့်မှာ ဇာတ်ညွှန်း ရှိပြီးသားပါ">I have a script (ကျွန်တော့်မှာ ဇာတ်ညွှန်း ရှိပြီးသားပါ)</span>
+                      </label>
+                      <label class="auto-studio-mode-option">
+                        <input type="radio" name="auto-studio-mode" value="category" onchange="toggleAutoStudioMode(this.value)" />
+                        <span data-en="Generate from scratch (AI ကို အစကနေ ရေးခိုင်းမယ်)" data-mm="AI ကို အစကနေ ရေးခိုင်းမယ်">Generate from scratch (AI ကို အစကနေ ရေးခိုင်းမယ်)</span>
+                      </label>
+                    </fieldset>
+                    <div id="auto-script-input-group" class="auto-studio-input-group">
+                      <label class="section-label" for="auto-script-input" data-en="Your Script" data-mm="သင့်ဇာတ်ညွှန်း">Your Script</label>
+                      <textarea id="auto-script-input" class="input-field auto-studio-script-input" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီမှာ ထည့်ပါ..." rows="8" data-en="Enter your script here..." data-mm="သင့်ဇာတ်ညွှန်းကို ဒီမှာ ထည့်ပါ..." data-en-placeholder="Enter your script here..." data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီမှာ ထည့်ပါ..."></textarea>
+                    </div>
+                    <div id="auto-category-input-group" class="auto-studio-input-group" hidden>
+                      <label class="section-label" for="auto-category-select" data-en="Category" data-mm="အမျိုးအစား">Category</label>
+                      <select id="auto-category-select" class="input-field">
+                        <option value="motivation" data-en="Motivation" data-mm="စိတ်ဓာတ်မြှင့်တင်ရေး">Motivation</option>
+                        <option value="business" data-en="Business" data-mm="စီးပွားရေး">Business</option>
+                        <option value="health" data-en="Health" data-mm="ကျန်းမာရေး">Health</option>
+                        <option value="story" data-en="Story" data-mm="ဇာတ်လမ်း">Story</option>
+                      </select>
+                    </div>
+                    <div class="auto-studio-ratio-control">
+                      <span class="section-label"><span data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span></span>
+                      <div class="btn-group ratio-group" data-target-preview="preview-autostudio">
+                        <div class="btn-option active" data-ratio="16-9">16:9</div>
+                        <div class="btn-option" data-ratio="9-16">9:16</div>
+                        <div class="btn-option" data-ratio="1-1">1:1</div>
+                      </div>
+                    </div>
+                    <button id="auto-generate-ai-video" class="btn-generate auto-studio-generate-button" type="button" onclick="generateAutoStudioVideo()">
+                      <i class="fa-solid fa-rocket" aria-hidden="true"></i>
+                      <span data-en="Generate AI Video" data-mm="AI ဗီဒီယို ထုတ်မယ်">Generate AI Video (AI ဗီဒီယို ထုတ်မယ်)</span>
                     </button>
-                    <textarea
-                      id="ai-output"
-                      class="input-field"
-                      style="margin-top: 10px; min-height: 80px"
-                      placeholder="Transcript..."
-                     data-en="Transcript..." data-mm="မှတ်တမ်းစာသား..." data-en-placeholder="Transcript..." data-mm-placeholder="မှတ်တမ်းစာသား..."></textarea>
-                  </div>
-                  <span class="section-label"><span data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span></span>
-                  <div
-                    class="btn-group ratio-group"
-                    data-target-preview="preview-autostudio"
-                  >
-                    <div class="btn-option active" data-ratio="16-9">16:9</div>
-                    <div class="btn-option" data-ratio="9-16">9:16</div>
-                    <div class="btn-option" data-ratio="1-1">1:1</div>
                   </div>
                 </div>
 
@@ -1225,138 +1032,14 @@
                   </div>
                 </div>
                 <div id="auto-extra" class="tab-pane">
-                  <span class="section-label"><span data-en="Upload Logo" data-mm="လိုဂို တင်ရန်">Upload Logo</span></span>
-                  <div
-                    class="upload-box"
-                    id="auto-logo-upload-box"
-                    style="padding: 10px; position: relative"
-                    onclick="document.getElementById('file-auto-logo').click()"
-                  >
-                    <i class="fa-solid fa-image" id="auto-logo-icon"></i>
-                    <p id="auto-logo-text"><span data-en="Upload Logo" data-mm="လိုဂို တင်ရန်">Upload Logo</span></p>
-                    <img
-                      id="auto-logo-preview"
-                      style="
-                        display: none;
-                        width: 100%;
-                        height: 60px;
-                        object-fit: contain;
-                      "
-                    />
-                    <input
-                      type="file"
-                      id="file-auto-logo"
-                      accept="image/*"
-                      style="display: none"
-                      onchange="loadOverlay(this, 'auto', 'logo')"
-                    />
-                  </div>
-                  <div
-                    id="auto-logo-settings"
-                    style="margin-top: 15px"
-                  >
-                    <span class="section-label"><span data-en="Logo Size" data-mm="လိုဂိုအရွယ်အစား">Logo Size</span></span>
-                    <div class="slider-group">
-                      <input
-                        id="auto-logo-size"
-                        type="range"
-                        min="20"
-                        max="150"
-                        value="50"
-                        oninput="updateLogoControl('auto', 'size', this.value)"
-                      /><span id="auto-logo-size-value">50px</span>
-                    </div>
-                    <span class="section-label"><span data-en="Opacity" data-mm="အလင်းပိတ်မှု">Opacity</span></span>
-                    <div class="slider-group">
-                      <input
-                        id="auto-logo-opacity"
-                        type="range"
-                        min="0.1"
-                        max="1"
-                        step="0.1"
-                        value="1"
-                        oninput="updateLogoControl('auto', 'opacity', this.value)"
-                      /><span id="auto-logo-opacity-value">100%</span>
-                    </div>
-                    <span class="section-label">Round Corners (ထောင့်လုံးဝန်းမှု)</span>
-                    <div class="slider-group">
-                      <input id="auto-logo-round-corners" type="range" min="0" max="50" step="1" value="0" oninput="updateLogoControl('auto', 'roundCorners', this.value)" />
-                      <span id="auto-logo-round-corners-value">0px</span>
-                    </div>
-                    <button
-                      class="btn-outline"
-                      onclick="removeOverlay('auto', 'logo')"
-                      style="margin-top: 10px"
-                    >
-                      <i class="fa-solid fa-trash"></i> <span data-en="Remove Logo" data-mm="လိုဂို ဖယ်ရှားရန်">Remove Logo</span>
-                    </button>
-                  </div>
-                  <hr
-                    style="
-                      margin: 20px 0;
-                      border: 0;
-                      border-top: 1px solid var(--border-color);
-                    "
-                  />
-                  <span class="section-label"><span data-en="Watermark (Text)" data-mm="ရေစာ (စာသား)">Watermark (Text)</span></span>
-                  <!-- ဒီလို ပြောင်းပါ -->
-                  <input
-                    type="text"
-                    class="input-field"
-                    id="auto-wm-text"
-                    placeholder="Enter text..."
-                    value=""
-                    oninput="updateWatermark('auto', this.value)"
-                   data-en="Enter text..." data-mm="စာသားထည့်ပါ..." data-en-placeholder="Enter text..." data-mm-placeholder="စာသားထည့်ပါ..."/>
-                  <label class="section-label" for="file-auto-watermark-image" data-en="Upload Watermark Image" data-mm="ရေစာပုံ တင်ရန်">Upload Watermark Image</label>
-                  <div class="watermark-image-controls">
-                    <button class="btn-outline" type="button" onclick="document.getElementById('file-auto-watermark-image').click()"><i class="fa-solid fa-image" aria-hidden="true"></i> <span data-en="Choose Image" data-mm="ပုံရွေးချယ်ရန်">Choose Image</span></button>
-                    <input type="file" id="file-auto-watermark-image" accept="image/*" hidden onchange="loadOverlay(this, 'auto', 'watermark-image')" />
-                    <button class="btn-outline" type="button" onclick="removeOverlay('auto', 'watermark-image')"><i class="fa-solid fa-trash" aria-hidden="true"></i> <span data-en="Remove Watermark Image" data-mm="ရေစာပုံ ဖယ်ရှားရန်">Remove Watermark Image</span></button>
-                  </div>
-                  <div style="margin-top: 15px">
-                    <span class="section-label"><span data-en="Watermark Size" data-mm="ရေစာအရွယ်အစား">Watermark Size</span></span>
-                    <div class="slider-group">
-                      <input
-                        type="range"
-                        min="10"
-                        max="60"
-                        value="20"
-                        oninput="
-                          updateOverlayStyle(
-                            'auto',
-                            'watermark',
-                            'fontSize',
-                            this.value + 'px',
-                          )
-                        "
-                      /><span><span data-en="px" data-mm="px">px</span></span>
-                    </div>
-                    <span class="section-label"><span data-en="Opacity" data-mm="အလင်းပိတ်မှု">Opacity</span></span>
-                    <div class="slider-group">
-                      <input
-                        type="range"
-                        min="0.1"
-                        max="1"
-                        step="0.1"
-                        value="0.5"
-                        oninput="
-                          updateOverlayStyle(
-                            'auto',
-                            'watermark',
-                            'opacity',
-                            this.value,
-                          )
-                        "
-                      /><span>%</span>
-                    </div>
+                  <div class="auto-studio-assets-note" role="note">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                    <strong data-en="AI-generated assets" data-mm="AI ဖန်တီးထားသော မီဒီယာများ">AI-generated assets</strong>
+                    <p data-en="Auto-Studio creates its own visuals and audio. Manual logo, image, and watermark uploads are disabled in this mode." data-mm="Auto-Studio သည် ရုပ်ပုံနှင့် အသံများကို အလိုအလျောက် ဖန်တီးပေးပါသည်။ ဤမုဒ်တွင် လိုဂို၊ ပုံနှင့် ရေစာဖိုင်များ ကိုယ်တိုင်တင်ခြင်းကို ပိတ်ထားပါသည်။">Auto-Studio creates its own visuals and audio. Manual logo, image, and watermark uploads are disabled in this mode.</p>
                   </div>
                 </div>
               </div>
             </div>
-            <button class="btn-generate" onclick="generateVideoProcess('auto')">
-              <i class="fa-solid fa-rocket"></i> <span data-en="Generate" data-mm="ဖန်တီးရန်">Generate</span> & <span data-en="Export" data-mm="ထုတ်ယူရန်">Export</span>
-            </button>
           </div>
         </div>
       </section>
