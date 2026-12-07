@@ -112,6 +112,15 @@
                     <i class="fa-solid fa-film" aria-hidden="true"></i>
                     <span data-en="Your video preview will appear here" data-mm="သင့်ဗီဒီယိုကို ဤနေရာတွင် ကြည့်ရှုနိုင်ပါမည်">Your video preview will appear here</span>
                   </span>
+                  <button type="button" id="dashboard-preview-fullscreen" class="preview-fullscreen-button" aria-label="Open preview fullscreen" title="Fullscreen" onclick="toggleDashboardPreviewFullscreen()">
+                    <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" id="dashboard-crop-drag-handle" class="preview-adjust-handle crop-drag-handle" aria-label="Drag vertically to choose crop position" title="Drag to adjust crop" hidden>
+                    <i class="fa-solid fa-arrows-up-down" aria-hidden="true"></i><span>Drag crop</span>
+                  </button>
+                  <button type="button" id="dashboard-foreground-drag-handle" class="preview-adjust-handle foreground-drag-handle" aria-label="Drag the video layer to reposition it" title="Drag to reposition" hidden>
+                    <i class="fa-solid fa-up-down-left-right" aria-hidden="true"></i><span>Drag layer</span>
+                  </button>
                   <button
                     class="btn-delete-visual"
                     id="delete-dash-visual"
@@ -359,6 +368,28 @@
 
               <div class="tabs-content">
                 <div id="dash-video" class="tab-pane active">
+                  <div class="dashboard-video-effects">
+                    <span class="section-label" data-en="Background Blur" data-mm="နောက်ခံဝါးခြင်း">Background Blur</span>
+                    <div class="toggle-feature preview-effect-toggle">
+                      <span data-en="Enable background blur" data-mm="နောက်ခံဝါးမှု ဖွင့်ရန်">Enable background blur</span>
+                      <label class="switch" aria-label="Enable background blur">
+                        <input type="checkbox" id="dashboard-blur-toggle" onchange="updateDashboardPreviewEffects()" />
+                        <span class="slider"></span>
+                      </label>
+                    </div>
+                    <div class="preview-effect-control">
+                      <label for="dashboard-blur-opacity"><span data-en="Blur Opacity" data-mm="ဝါးနောက်ခံ အလင်းပိတ်မှု">Blur Opacity</span><output id="dashboard-blur-opacity-value">70%</output></label>
+                      <input type="range" id="dashboard-blur-opacity" min="0" max="100" step="1" value="70" disabled oninput="updateDashboardPreviewEffects()" />
+                    </div>
+                    <div class="preview-effect-control">
+                      <label for="dashboard-blur-size"><span data-en="Blur Size" data-mm="ဝါးမှု အရွယ်အစား">Blur Size</span><output id="dashboard-blur-size-value">18px</output></label>
+                      <input type="range" id="dashboard-blur-size" min="0" max="32" step="1" value="18" disabled oninput="updateDashboardPreviewEffects()" />
+                    </div>
+                    <div class="preview-effect-control">
+                      <label for="dashboard-foreground-size"><span data-en="Main Video Size" data-mm="အဓိက ဗီဒီယို အရွယ်အစား">Main Video Size</span><output id="dashboard-foreground-size-value">80%</output></label>
+                      <input type="range" id="dashboard-foreground-size" min="60" max="100" step="1" value="80" disabled oninput="updateDashboardPreviewEffects()" />
+                    </div>
+                  </div>
                   <span class="section-label"><span data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span></span>
                   <div
                     class="btn-group ratio-group"
@@ -368,9 +399,17 @@
                     <div class="btn-option" data-ratio="9-16">9:16</div>
                     <div class="btn-option" data-ratio="1-1">1:1</div>
                   </div>
+                  <div class="toggle-feature crop-fill-toggle">
+                    <span id="crop-fill-label" data-en="Crop to Fill" data-mm="ဖြတ်တောက်မည်">Crop to Fill (ဖြတ်တောက်မည်)</span>
+                    <label class="switch" aria-label="Crop to Fill">
+                      <input type="checkbox" id="dashboard-crop-fill" onchange="updateDashboardPreviewEffects()" />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
                   <span class="section-label platform-preview-label"><span data-en="Platform Preview" data-mm="ပလက်ဖောင်း အစမ်းကြည့်ရှုမှု">Platform Preview</span></span>
                   <div class="platform-selector" role="group" aria-label="Choose a platform">
                     <button type="button" class="platform-option active" data-platform="youtube" aria-pressed="true"><i class="fa-brands fa-youtube" aria-hidden="true"></i> YouTube</button>
+                    <button type="button" class="platform-option" data-platform="youtube-shorts" aria-pressed="false"><i class="fa-brands fa-youtube" aria-hidden="true"></i> YouTube Shorts</button>
                     <button type="button" class="platform-option" data-platform="tiktok" aria-pressed="false"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> TikTok</button>
                     <button type="button" class="platform-option" data-platform="facebook" aria-pressed="false"><i class="fa-brands fa-facebook" aria-hidden="true"></i> Facebook</button>
                   </div>
@@ -381,6 +420,24 @@
                     </div>
                     <div class="platform-mock tiktok-mock">
                       <div class="platform-tiktok-media"><div class="platform-media-slot" data-platform-media></div><div class="platform-tiktok-copy"><strong>@redcatstudio</strong><span data-en="Your video caption goes here" data-mm="သင့်ဗီဒီယို စာတန်းကို ဤနေရာတွင် ပြပါမည်">Your video caption goes here</span></div><div class="platform-social-icons"><span><i class="fa-solid fa-heart" aria-hidden="true"></i><small>12.4K</small></span><span><i class="fa-solid fa-comment-dots" aria-hidden="true"></i><small>328</small></span><span><i class="fa-solid fa-share" aria-hidden="true"></i><small>Share</small></span></div></div>
+                    </div>
+                    <div class="platform-mock youtube-shorts-mock">
+                      <div class="platform-shorts-media">
+                        <div class="platform-media-slot" data-platform-media></div>
+                        <div class="platform-shorts-topbar"><span><i class="fa-brands fa-youtube" aria-hidden="true"></i> Shorts</span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>
+                        <div class="platform-shorts-actions">
+                          <span><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i><small>18K</small></span>
+                          <span><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i><small>Dislike</small></span>
+                          <span><i class="fa-solid fa-comment-dots" aria-hidden="true"></i><small>241</small></span>
+                          <span><i class="fa-solid fa-share" aria-hidden="true"></i><small>Share</small></span>
+                        </div>
+                        <div class="platform-shorts-info">
+                          <span class="platform-channel-avatar"><i class="fa-solid fa-cat" aria-hidden="true"></i></span>
+                          <strong>@redcatstudio</strong>
+                          <button type="button" class="platform-shorts-subscribe">Subscribe</button>
+                          <span data-en="A new video from Red Cat Studio" data-mm="Red Cat Studio မှ ဗီဒီယိုအသစ်">A new video from Red Cat Studio</span>
+                        </div>
+                      </div>
                     </div>
                     <div class="platform-mock facebook-mock">
                       <div class="facebook-post-header"><span class="platform-channel-avatar"><i class="fa-solid fa-cat" aria-hidden="true"></i></span><div><strong>Red Cat Studio</strong><small data-en="Just now · Public" data-mm="ယခု · အများမြင်">Just now · Public</small></div><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></div>

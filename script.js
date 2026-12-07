@@ -421,6 +421,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // အသစ် ထည့်မယ်
         const newRatio = btn.getAttribute("data-ratio");
         previewBox.classList.add(`ratio-${newRatio}`);
+        if (targetPreviewId === "preview-dashboard") updateDashboardPreviewEffects();
       });
     });
   });
@@ -475,15 +476,19 @@ function previewMedia(input, previewId, deleteBtnId) {
       video.className = "uploaded-visual";
       video.src = URL.createObjectURL(file);
       video.controls = true;
+      video.controlsList = "nofullscreen";
+      video.setAttribute("controlsList", "nofullscreen");
       video.autoplay = false;
       video.loop = true;
       video.preload = "metadata";
+      video.playsInline = true;
       video.style.cssText = "position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:contain;";
       previewBox.appendChild(video);
     }
     if (deleteBtn) deleteBtn.style.display = "flex";
     if (isDashboardUpload) {
       syncPlatformPreviewMedia();
+      updateDashboardPreviewEffects();
       showDraftSaved();
       updateWorkflowFromUploads();
     }
@@ -515,6 +520,7 @@ function removeVisual(type) {
   deleteBtn.style.display = "none";
   if (type === "dashboard") {
     syncPlatformPreviewMedia();
+    updateDashboardPreviewEffects();
     updateWorkflowFromUploads();
   }
 }
@@ -593,6 +599,7 @@ function clearDashboardMedia() {
     if (previewText) previewText.style.display = "flex";
   }
   syncPlatformPreviewMedia();
+  updateDashboardPreviewEffects();
   updateWorkflowFromUploads();
   const deleteButton = document.getElementById("delete-dash-visual");
   if (deleteButton) deleteButton.style.display = "none";
@@ -1768,7 +1775,7 @@ function showGeneratedVideo(studio, blob) {
   const previewBox = document.getElementById(previewId);
   if (!previewBox) return;
 
-  previewBox.querySelectorAll("video, img:not(.overlay-element), .btn-download-icon").forEach((element) => element.remove());
+  previewBox.querySelectorAll(".generated-output-video, .btn-download-icon").forEach((element) => element.remove());
   const oldUrl = generatedVideoUrls[studio];
   if (oldUrl) URL.revokeObjectURL(oldUrl);
 
@@ -1781,7 +1788,9 @@ function showGeneratedVideo(studio, blob) {
   video.controls = true;
   video.autoplay = true;
   video.playsInline = true;
-  video.style.cssText = "position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:contain; background:#000;";
+  video.controlsList = "nofullscreen";
+  video.setAttribute("controlsList", "nofullscreen");
+  video.style.cssText = "position:absolute; inset:0; z-index:1; width:100%; height:100%; object-fit:contain; background:#000;";
   previewBox.prepend(video);
 
   const placeholder = previewBox.querySelector(".preview-text");
@@ -1796,6 +1805,7 @@ function showGeneratedVideo(studio, blob) {
   download.innerHTML = '<i class="fa-solid fa-download" aria-hidden="true"></i>';
   previewBox.appendChild(download);
   syncPlatformPreviewMedia();
+  if (studio === "dashboard") updateDashboardPreviewEffects();
 
   const deleteButton = document.getElementById(deleteButtonId);
   if (deleteButton) deleteButton.style.display = "none";
@@ -2159,6 +2169,273 @@ function updateWorkflowFromUploads() {
   setWorkflowStep(hasAudio && hasVisual ? 2 : 1);
 }
 
+function clampPreviewPercent(value, min = 0, max = 100) {
+  return Math.min(max, Math.max(min, Number(value) || 0));
+}
+
+function getDashboardMainMedia(preview) {
+  return preview?.querySelector(".generated-output-video") || preview?.querySelector(".uploaded-visual");
+}
+
+function updateDashboardCropPosition(preview, media) {
+  const position = clampPreviewPercent(preview.dataset.cropPositionY || 50);
+  if (media) media.style.objectPosition = `50% ${position}%`;
+}
+
+function removeDashboardBlurLayer(layer) {
+  if (!layer) return;
+  layer.querySelectorAll("video").forEach((video) => {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  });
+  layer.remove();
+}
+
+function ensureDashboardBlurLayer(preview, source) {
+  let layer = preview.querySelector(".preview-blur-layer");
+  const sourceUrl = source?.currentSrc || source?.src;
+  if (!source || !sourceUrl) {
+    removeDashboardBlurLayer(layer);
+    return null;
+  }
+  if (!layer) {
+    layer = document.createElement("div");
+    layer.className = "preview-blur-layer";
+    layer.setAttribute("aria-hidden", "true");
+    preview.prepend(layer);
+  }
+  if (layer.dataset.sourceUrl !== sourceUrl || layer.dataset.sourceTag !== source.tagName) {
+    layer.querySelectorAll("video").forEach((video) => {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    });
+    const mirror = source.cloneNode(false);
+    mirror.removeAttribute("id");
+    mirror.removeAttribute("class");
+    mirror.removeAttribute("style");
+    mirror.className = "preview-blur-media";
+    mirror.removeAttribute("controls");
+    if (mirror.tagName === "VIDEO") {
+      mirror.controls = false;
+      mirror.muted = true;
+      mirror.loop = true;
+      mirror.autoplay = true;
+      mirror.playsInline = true;
+      mirror.preload = "auto";
+      mirror.src = sourceUrl;
+    } else {
+      mirror.src = sourceUrl;
+    }
+    layer.replaceChildren(mirror);
+    layer.dataset.sourceUrl = sourceUrl;
+    layer.dataset.sourceTag = source.tagName;
+    if (mirror.tagName === "VIDEO") {
+      mirror.load();
+      const playback = mirror.play();
+      if (playback && typeof playback.catch === "function") playback.catch(() => {});
+    }
+  }
+  return layer;
+}
+
+function positionDashboardForeground(preview, media) {
+  if (!preview || !media) return;
+  const size = clampPreviewPercent(document.getElementById("dashboard-foreground-size")?.value || 80, 60, 100);
+  const x = clampPreviewPercent(preview.dataset.foregroundX || 50, size / 2, 100 - size / 2);
+  const y = clampPreviewPercent(preview.dataset.foregroundY || 50, size / 2, 100 - size / 2);
+  media.style.position = "absolute";
+  media.style.inset = "auto";
+  media.style.right = "auto";
+  media.style.bottom = "auto";
+  media.style.left = `${x}%`;
+  media.style.top = `${y}%`;
+  media.style.width = `${size}%`;
+  media.style.height = `${size}%`;
+  media.style.transform = "translate(-50%, -50%)";
+  media.style.objectFit = document.getElementById("dashboard-crop-fill")?.checked && preview.classList.contains("ratio-9-16") ? "cover" : "contain";
+  updateDashboardCropPosition(preview, media);
+  media.style.zIndex = "2";
+}
+
+function bindDashboardCropPan(preview, media) {
+  if (media.tagName !== "IMG" || media.dataset.cropPanBound) return;
+  media.dataset.cropPanBound = "true";
+  media.addEventListener("pointerdown", (event) => {
+    if (!preview.classList.contains("crop-fill-active") || (event.pointerType === "mouse" && event.button !== 0)) return;
+    event.preventDefault();
+    const startY = event.clientY;
+    const initial = clampPreviewPercent(preview.dataset.cropPositionY || 50);
+    const pointerId = event.pointerId;
+    const move = (moveEvent) => {
+      if (moveEvent.pointerId !== pointerId) return;
+      const travel = (moveEvent.clientY - startY) / Math.max(1, preview.clientHeight) * 100;
+      preview.dataset.cropPositionY = String(clampPreviewPercent(initial - travel));
+      updateDashboardCropPosition(preview, media);
+    };
+    const finish = (finishEvent) => {
+      if (finishEvent.pointerId !== pointerId) return;
+      media.removeEventListener("pointermove", move);
+      media.removeEventListener("pointerup", finish);
+      media.removeEventListener("pointercancel", finish);
+    };
+    try { media.setPointerCapture(pointerId); } catch (_) {}
+    media.addEventListener("pointermove", move);
+    media.addEventListener("pointerup", finish);
+    media.addEventListener("pointercancel", finish);
+  });
+}
+
+function bindDashboardPreviewHandles() {
+  const preview = document.getElementById("preview-dashboard");
+  const cropHandle = document.getElementById("dashboard-crop-drag-handle");
+  const foregroundHandle = document.getElementById("dashboard-foreground-drag-handle");
+  if (cropHandle && !cropHandle.dataset.dragBound) {
+    cropHandle.dataset.dragBound = "true";
+    cropHandle.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      event.preventDefault();
+      const initial = clampPreviewPercent(preview.dataset.cropPositionY || 50);
+      const startY = event.clientY;
+      const pointerId = event.pointerId;
+      const move = (moveEvent) => {
+        if (moveEvent.pointerId !== pointerId) return;
+        const travel = (moveEvent.clientY - startY) / Math.max(1, preview.clientHeight) * 100;
+        preview.dataset.cropPositionY = String(clampPreviewPercent(initial - travel));
+        updateDashboardPreviewEffects();
+      };
+      const finish = (finishEvent) => {
+        if (finishEvent.pointerId !== pointerId) return;
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", finish);
+        document.removeEventListener("pointercancel", finish);
+      };
+      try { cropHandle.setPointerCapture(pointerId); } catch (_) {}
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", finish);
+      document.addEventListener("pointercancel", finish);
+    });
+  }
+  if (foregroundHandle && !foregroundHandle.dataset.dragBound) {
+    foregroundHandle.dataset.dragBound = "true";
+    foregroundHandle.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      event.preventDefault();
+      const startX = event.clientX;
+      const startY = event.clientY;
+      const initialX = clampPreviewPercent(preview.dataset.foregroundX || 50);
+      const initialY = clampPreviewPercent(preview.dataset.foregroundY || 50);
+      const pointerId = event.pointerId;
+      const move = (moveEvent) => {
+        if (moveEvent.pointerId !== pointerId) return;
+        preview.dataset.foregroundX = String(initialX + (moveEvent.clientX - startX) / Math.max(1, preview.clientWidth) * 100);
+        preview.dataset.foregroundY = String(initialY + (moveEvent.clientY - startY) / Math.max(1, preview.clientHeight) * 100);
+        updateDashboardPreviewEffects();
+      };
+      const finish = (finishEvent) => {
+        if (finishEvent.pointerId !== pointerId) return;
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", finish);
+        document.removeEventListener("pointercancel", finish);
+      };
+      try { foregroundHandle.setPointerCapture(pointerId); } catch (_) {}
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", finish);
+      document.addEventListener("pointercancel", finish);
+    });
+  }
+}
+
+function updateDashboardPreviewEffects() {
+  const preview = document.getElementById("preview-dashboard");
+  if (!preview) return;
+  const blurToggle = document.getElementById("dashboard-blur-toggle");
+  const ratio = document.querySelector("#dashboard .ratio-group .btn-option.active")?.dataset.ratio || "16-9";
+  const cropEnabled = Boolean(document.getElementById("dashboard-crop-fill")?.checked);
+  const cropActive = cropEnabled && ratio === "9-16";
+  const uploaded = preview.querySelector(".uploaded-visual");
+  const generated = preview.querySelector(".generated-output-video");
+  const source = uploaded || generated;
+  const mainMedia = generated || uploaded;
+  const blurOpacity = document.getElementById("dashboard-blur-opacity");
+  const blurSize = document.getElementById("dashboard-blur-size");
+  const foregroundSize = document.getElementById("dashboard-foreground-size");
+  const blurRequested = Boolean(blurToggle?.checked);
+  const blurActive = blurRequested && (ratio === "9-16" || ratio === "1-1") && Boolean(source);
+
+  [[blurOpacity, "dashboard-blur-opacity-value", "%"], [blurSize, "dashboard-blur-size-value", "px"], [foregroundSize, "dashboard-foreground-size-value", "%"]].forEach(([input, outputId, unit]) => {
+    if (!input) return;
+    input.disabled = !blurRequested;
+    const output = document.getElementById(outputId);
+    if (output) output.textContent = `${input.value}${unit}`;
+  });
+
+  preview.classList.toggle("crop-fill-active", cropActive);
+  preview.classList.toggle("background-blur-active", blurActive);
+  const cropHandle = document.getElementById("dashboard-crop-drag-handle");
+  const foregroundHandle = document.getElementById("dashboard-foreground-drag-handle");
+  if (cropHandle) cropHandle.hidden = !cropActive || !mainMedia;
+  if (foregroundHandle) foregroundHandle.hidden = !blurActive;
+
+  const layer = blurActive ? ensureDashboardBlurLayer(preview, source) : preview.querySelector(".preview-blur-layer");
+  if (!blurActive) removeDashboardBlurLayer(layer);
+  if (layer && blurActive) {
+    const opacity = clampPreviewPercent(blurOpacity?.value || 70) / 100;
+    layer.style.setProperty("--preview-blur-opacity", String(opacity));
+    layer.style.setProperty("--preview-blur-size", `${clampPreviewPercent(blurSize?.value || 18, 0, 32)}px`);
+  }
+
+  if (uploaded) uploaded.style.display = blurActive && generated ? "none" : "";
+  [uploaded, generated].filter(Boolean).forEach((media) => {
+    const isForeground = blurActive && media === mainMedia;
+    if (isForeground) {
+      positionDashboardForeground(preview, media);
+    } else {
+      media.style.position = "absolute";
+      media.style.inset = "0";
+      media.style.left = "0";
+      media.style.top = "0";
+      media.style.right = "0";
+      media.style.bottom = "0";
+      media.style.width = "100%";
+      media.style.height = "100%";
+      media.style.transform = "none";
+      media.style.objectFit = cropActive ? "cover" : "contain";
+      media.style.objectPosition = `50% ${clampPreviewPercent(preview.dataset.cropPositionY || 50)}%`;
+      media.style.zIndex = media === generated ? "1" : "0";
+    }
+    bindDashboardCropPan(preview, media);
+  });
+}
+
+async function toggleDashboardPreviewFullscreen() {
+  const preview = document.getElementById("preview-dashboard");
+  if (!preview) return;
+  const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+  try {
+    if (fullscreenElement === preview) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else if (preview.requestFullscreen) {
+      await preview.requestFullscreen();
+    } else if (preview.webkitRequestFullscreen) {
+      preview.webkitRequestFullscreen();
+    }
+  } catch (error) {
+    console.error("Could not toggle preview fullscreen:", error);
+  }
+}
+
+function updateDashboardFullscreenButton() {
+  const button = document.getElementById("dashboard-preview-fullscreen");
+  if (!button) return;
+  const isFullscreen = (document.fullscreenElement || document.webkitFullscreenElement) === document.getElementById("preview-dashboard");
+  button.innerHTML = `<i class="fa-solid ${isFullscreen ? "fa-compress" : "fa-expand"}" aria-hidden="true"></i>`;
+  button.title = isFullscreen ? uiText("Exit fullscreen", "မျက်နှာပြင်အပြည့်မှ ထွက်ရန်") : uiText("Fullscreen", "မျက်နှာပြင်အပြည့်");
+  button.setAttribute("aria-label", button.title);
+}
+
 function syncPlatformPreviewMedia() {
   const slots = document.querySelectorAll("#platform-preview [data-platform-media]");
   if (!slots.length) return;
@@ -2190,6 +2467,10 @@ function syncPlatformPreviewMedia() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  bindDashboardPreviewHandles();
+  updateDashboardPreviewEffects();
+  document.addEventListener("fullscreenchange", updateDashboardFullscreenButton);
+  document.addEventListener("webkitfullscreenchange", updateDashboardFullscreenButton);
   const platformPreview = document.getElementById("platform-preview");
   if (platformPreview) {
     document.querySelectorAll(".platform-option").forEach((button) => {
