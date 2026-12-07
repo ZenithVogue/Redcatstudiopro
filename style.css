@@ -4493,12 +4493,12 @@ body.dark-mode .draft-saved-status { color: #61d89a; }
 }
 .auto-studio-preview-card {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: stretch;
   width: 100%;
   box-sizing: border-box;
-  min-height: 100%;
+  min-height: 0;
 }
 .auto-studio-preview-container {
   flex: 1 1 auto;
@@ -4592,13 +4592,83 @@ body.dark-mode .draft-saved-status { color: #61d89a; }
   gap: 8px;
 }
 .auto-studio-input-group[hidden],
-.auto-studio-title-results[hidden] {
+.auto-studio-category-controls[hidden],
+.auto-studio-title-picker[hidden] {
   display: none !important;
 }
 .auto-studio-script-input {
-  min-height: 180px;
+  min-height: 300px;
   resize: vertical;
   line-height: 1.6;
+}
+.auto-studio-script-card,
+.auto-studio-title-picker {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.auto-studio-editor-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.auto-studio-script-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.auto-studio-script-header > .section-label { margin: 0; }
+.auto-studio-ai-title-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.auto-studio-ai-title-actions[hidden] { display: none !important; }
+.auto-studio-ai-title-actions strong {
+  overflow: hidden;
+  color: var(--text-color);
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.auto-studio-change-title {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--input-bg);
+  color: var(--primary-color);
+  font: inherit;
+  font-size: 0.73rem;
+  cursor: pointer;
+}
+.auto-studio-change-title:hover { border-color: var(--primary-color); }
+.auto-studio-category-controls {
+  display: grid;
+  gap: 14px;
+}
+.auto-studio-title-picker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.auto-studio-title-picker-heading h3 {
+  margin: 3px 0 0;
+  color: var(--text-color);
+  font-size: 1rem;
+}
+.auto-studio-title-count {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary-color) 12%, var(--input-bg));
+  color: var(--primary-color);
+  font-size: 0.76rem;
+  font-weight: 650;
 }
 .auto-studio-secondary-button {
   display: inline-flex;
@@ -4607,14 +4677,6 @@ body.dark-mode .draft-saved-status { color: #61d89a; }
   gap: 8px;
   width: 100%;
   min-height: 42px;
-}
-.auto-studio-title-results {
-  display: grid;
-  gap: 13px;
-  padding: 13px;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--input-bg);
 }
 .auto-studio-title-selection {
   margin: 0;
