@@ -4252,3 +4252,18 @@ body.dark-mode .draft-saved-status { color: #61d89a; }
     max-height: 320px;
   }
 }
+
+.caption-language-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.caption-language-field .section-label {
+  margin-bottom: 0;
+}
+
+.caption-language-select {
+  width: 100%;
+  margin: 0;
+}

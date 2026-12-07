@@ -436,6 +436,14 @@
                 </div>
 
                 <div id="dash-captions" class="tab-pane">
+                  <div class="caption-language-field">
+                    <label class="section-label" for="caption-language-dash" data-en="Caption Language" data-mm="စာတန်းထိုး ဘာသာစကား">Caption Language</label>
+                    <select id="caption-language-dash" class="input-field caption-language-select" onchange="updateCaptionLanguage('dash', this.value)">
+                      <option value="my" selected>မြန်မာ (Myanmar)</option>
+                      <option value="en">English</option>
+                      <option value="th">ไทย (Thai)</option>
+                    </select>
+                  </div>
                   <div class="toggle-feature" style="margin-bottom: 15px">
                     <span
                       ><i class="fa-solid fa-closed-captioning"></i> <span data-en="Enable Captions" data-mm="စာတန်းထိုး ဖွင့်ရန်">Enable
@@ -452,7 +460,7 @@
                   </div>
                   <div id="dash-caption-settings" style="display: none">
                     <div class="caption-preview-box" id="cap-preview-dash">
-                      <span data-en="Sample Burmese caption text" data-mm="မြန်မာစာတန်းထိုး နမူနာစာသား">မြန်မာစာတန်းထိုး နမူနာစာသား</span>
+                      <span data-caption-preview-text>မြန်မာစာတန်းထိုး နမူနာစာသား</span>
                     </div>
                     <label class="section-label" for="cap-font-dash"><span data-en="Font" data-mm="ဖောင့်">Font</span></label>
                     <select id="cap-font-dash" class="input-field caption-font-select" onchange="updateCaptionStyle('dash', 'fontFamily', this.value)">
@@ -486,24 +494,15 @@
                       <input type="color" id="cap-color-wheel-dash" value="#FFD700" class="color-wheel-input" aria-label="Custom caption text color" onchange="updateCaptionStyle('dash', 'color', this.value)" />
                     </div>
                     <span class="section-label"><span data-en="Outline Color" data-mm="အနားသတ်အရောင်">Outline Color</span></span>
-                    <div class="color-picker">
-                      <div
-                        class="color-dot active"
-                        style="background: #000000"
-                        onclick="
-                          updateCaptionStyle('dash', 'outline', '#000000', this)
-                        "
-                      ></div>
-                      <input
-                        type="color"
-                        id="cap-outline-wheel-dash"
-                        value="#000000"
-                        aria-label="Custom caption outline color"
-                        class="color-wheel-input"
-                        onchange="
-                          updateCaptionStyle('dash', 'outline', this.value)
-                        "
-                      />
+                    <div class="color-picker caption-color-swatches" role="group" aria-label="Caption outline color">
+                      <button type="button" class="color-dot" aria-label="White" title="White" style="background:#FFFFFF" onclick="updateCaptionStyle('dash', 'outline', '#FFFFFF', this)"></button>
+                      <button type="button" class="color-dot active" aria-label="Black" title="Black" style="background:#000000" onclick="updateCaptionStyle('dash', 'outline', '#000000', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Yellow" title="Yellow" style="background:#FFD700" onclick="updateCaptionStyle('dash', 'outline', '#FFD700', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Red" title="Red" style="background:#FF3B30" onclick="updateCaptionStyle('dash', 'outline', '#FF3B30', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Blue" title="Blue" style="background:#168BFF" onclick="updateCaptionStyle('dash', 'outline', '#168BFF', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Green" title="Green" style="background:#20B26B" onclick="updateCaptionStyle('dash', 'outline', '#20B26B', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Pink" title="Pink" style="background:#FF69B4" onclick="updateCaptionStyle('dash', 'outline', '#FF69B4', this)"></button>
+                      <input type="color" id="cap-outline-wheel-dash" value="#000000" class="color-wheel-input" aria-label="Custom caption outline color" onchange="updateCaptionStyle('dash', 'outline', this.value)" />
                     </div>
                     <span class="section-label"><span data-en="Outline Width" data-mm="အနားသတ်အထူ">Outline Width</span></span>
                     <div class="slider-group">
@@ -544,27 +543,15 @@
                       "
                     >
                       <span class="section-label"><span data-en="Box Color" data-mm="အကွက်အရောင်">Box Color</span></span>
-                      <div class="color-picker">
-                        <div
-                          class="color-dot active"
-                          style="background: #000000"
-                          onclick="
-                            updateCaptionStyle(
-                              'dash',
-                              'bgColor',
-                              'rgba(0,0,0,0.7)',
-                              this,
-                            )
-                          "
-                        ></div>
-                        <input
-                          type="color"
-                          id="cap-bg-wheel-dash"
-                          value="#000000"
-                          aria-label="Caption background box color"
-                          class="color-wheel-input"
-                          onchange="updateCaptionStyle('dash', 'bgColor', this.value)"
-                        />
+                      <div class="color-picker caption-color-swatches" role="group" aria-label="Caption background box color">
+                        <button type="button" class="color-dot" aria-label="White" title="White" style="background:#FFFFFF" onclick="updateCaptionStyle('dash', 'bgColor', '#FFFFFF', this)"></button>
+                        <button type="button" class="color-dot active" aria-label="Black" title="Black" style="background:#000000" onclick="updateCaptionStyle('dash', 'bgColor', '#000000', this)"></button>
+                        <button type="button" class="color-dot" aria-label="Yellow" title="Yellow" style="background:#FFD700" onclick="updateCaptionStyle('dash', 'bgColor', '#FFD700', this)"></button>
+                        <button type="button" class="color-dot" aria-label="Red" title="Red" style="background:#FF3B30" onclick="updateCaptionStyle('dash', 'bgColor', '#FF3B30', this)"></button>
+                        <button type="button" class="color-dot" aria-label="Blue" title="Blue" style="background:#168BFF" onclick="updateCaptionStyle('dash', 'bgColor', '#168BFF', this)"></button>
+                        <button type="button" class="color-dot" aria-label="Green" title="Green" style="background:#20B26B" onclick="updateCaptionStyle('dash', 'bgColor', '#20B26B', this)"></button>
+                        <button type="button" class="color-dot" aria-label="Pink" title="Pink" style="background:#FF69B4" onclick="updateCaptionStyle('dash', 'bgColor', '#FF69B4', this)"></button>
+                        <input type="color" id="cap-bg-wheel-dash" value="#000000" class="color-wheel-input" aria-label="Custom caption background box color" onchange="updateCaptionStyle('dash', 'bgColor', this.value)" />
                       </div>
                       <span class="section-label"><span data-en="Round Corner" data-mm="ထောင့်ဝိုင်းမှု">Round Corner</span></span>
                       <div class="slider-group">
@@ -639,6 +626,11 @@
                         value="1"
                         oninput="updateLogoControl('dash', 'opacity', this.value)"
                       /><span id="dash-logo-opacity-value">100%</span>
+                    </div>
+                    <span class="section-label">Round Corners (ထောင့်လုံးဝန်းမှု)</span>
+                    <div class="slider-group">
+                      <input id="dash-logo-round-corners" type="range" min="0" max="50" step="1" value="0" oninput="updateLogoControl('dash', 'roundCorners', this.value)" />
+                      <span id="dash-logo-round-corners-value">0px</span>
                     </div>
                     <button
                       class="btn-outline"
@@ -1048,6 +1040,14 @@
                 </div>
 
                 <div id="auto-captions" class="tab-pane">
+                  <div class="caption-language-field">
+                    <label class="section-label" for="caption-language-auto" data-en="Caption Language" data-mm="စာတန်းထိုး ဘာသာစကား">Caption Language</label>
+                    <select id="caption-language-auto" class="input-field caption-language-select" onchange="updateCaptionLanguage('auto', this.value)">
+                      <option value="my" selected>မြန်မာ (Myanmar)</option>
+                      <option value="en">English</option>
+                      <option value="th">ไทย (Thai)</option>
+                    </select>
+                  </div>
                   <div class="toggle-feature" style="margin-bottom: 15px">
                     <span
                       ><i class="fa-solid fa-closed-captioning"></i> <span data-en="Enable Captions" data-mm="စာတန်းထိုး ဖွင့်ရန်">Enable
@@ -1064,7 +1064,7 @@
                   </div>
                   <div id="auto-caption-settings" style="display: none">
                     <div class="caption-preview-box" id="cap-preview-auto">
-                      <span data-en="Sample Burmese caption text" data-mm="မြန်မာစာတန်းထိုး နမူနာစာသား">မြန်မာစာတန်းထိုး နမူနာစာသား</span>
+                      <span data-caption-preview-text>မြန်မာစာတန်းထိုး နမူနာစာသား</span>
                     </div>
                     <span class="section-label"><span data-en="Font Size" data-mm="ဖောင့်အရွယ်အစား">Font Size</span></span>
                     <div class="slider-group">
@@ -1079,23 +1079,26 @@
                       /><span id="cap-size-val-auto">18px</span>
                     </div>
                     <span class="section-label"><span data-en="Text Color" data-mm="စာသားအရောင်">Text Color</span></span>
-                    <div class="color-picker">
-                      <div
-                        class="color-dot active"
-                        style="background: #ffd700"
-                        onclick="
-                          updateCaptionStyle('auto', 'color', '#FFD700', this)
-                        "
-                      ></div>
-                      <input
-                        type="color"
-                        id="cap-color-wheel-auto"
-                        value="#FFD700"
-                        class="color-wheel-input"
-                        onchange="
-                          updateCaptionStyle('auto', 'color', this.value)
-                        "
-                      />
+                    <div class="color-picker caption-color-swatches" role="group" aria-label="Caption text color">
+                      <button type="button" class="color-dot" aria-label="White" title="White" style="background:#FFFFFF" onclick="updateCaptionStyle('auto', 'color', '#FFFFFF', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Black" title="Black" style="background:#000000" onclick="updateCaptionStyle('auto', 'color', '#000000', this)"></button>
+                      <button type="button" class="color-dot active" aria-label="Yellow" title="Yellow" style="background:#FFD700" onclick="updateCaptionStyle('auto', 'color', '#FFD700', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Red" title="Red" style="background:#FF3B30" onclick="updateCaptionStyle('auto', 'color', '#FF3B30', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Blue" title="Blue" style="background:#168BFF" onclick="updateCaptionStyle('auto', 'color', '#168BFF', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Green" title="Green" style="background:#20B26B" onclick="updateCaptionStyle('auto', 'color', '#20B26B', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Pink" title="Pink" style="background:#FF69B4" onclick="updateCaptionStyle('auto', 'color', '#FF69B4', this)"></button>
+                      <input type="color" id="cap-color-wheel-auto" value="#FFD700" class="color-wheel-input" aria-label="Custom caption text color" onchange="updateCaptionStyle('auto', 'color', this.value)" />
+                    </div>
+                    <span class="section-label"><span data-en="Outline Color" data-mm="အနားသတ်အရောင်">Outline Color</span></span>
+                    <div class="color-picker caption-color-swatches" role="group" aria-label="Caption outline color">
+                      <button type="button" class="color-dot" aria-label="White" title="White" style="background:#FFFFFF" onclick="updateCaptionStyle('auto', 'outline', '#FFFFFF', this)"></button>
+                      <button type="button" class="color-dot active" aria-label="Black" title="Black" style="background:#000000" onclick="updateCaptionStyle('auto', 'outline', '#000000', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Yellow" title="Yellow" style="background:#FFD700" onclick="updateCaptionStyle('auto', 'outline', '#FFD700', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Red" title="Red" style="background:#FF3B30" onclick="updateCaptionStyle('auto', 'outline', '#FF3B30', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Blue" title="Blue" style="background:#168BFF" onclick="updateCaptionStyle('auto', 'outline', '#168BFF', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Green" title="Green" style="background:#20B26B" onclick="updateCaptionStyle('auto', 'outline', '#20B26B', this)"></button>
+                      <button type="button" class="color-dot" aria-label="Pink" title="Pink" style="background:#FF69B4" onclick="updateCaptionStyle('auto', 'outline', '#FF69B4', this)"></button>
+                      <input type="color" id="cap-outline-wheel-auto" value="#000000" class="color-wheel-input" aria-label="Custom caption outline color" onchange="updateCaptionStyle('auto', 'outline', this.value)" />
                     </div>
                     <span class="section-label"><span data-en="Outline Width" data-mm="အနားသတ်အထူ">Outline Width</span></span>
                     <div class="slider-group">
@@ -1135,26 +1138,15 @@
                       "
                     >
                       <span class="section-label"><span data-en="Box Color" data-mm="အကွက်အရောင်">Box Color</span></span>
-                      <div class="color-picker">
-                        <div
-                          class="color-dot active"
-                          style="background: #000000"
-                          onclick="
-                            updateCaptionStyle(
-                              'auto',
-                              'bgColor',
-                              'rgba(0,0,0,0.7)',
-                              this,
-                            )
-                          "
-                        ></div>
-                        <input
-                          type="color"
-                          class="color-wheel-input"
-                          onchange="
-                            updateCaptionStyle('auto', 'bgColor', this.value)
-                          "
-                        />
+                      <div class="color-picker caption-color-swatches" role="group" aria-label="Caption background box color">
+                        <button type="button" class="color-dot" aria-label="White" title="White" style="background:#FFFFFF" onclick="updateCaptionStyle('auto', 'bgColor', '#FFFFFF', this)"></button>
+                        <button type="button" class="color-dot active" aria-label="Black" title="Black" style="background:#000000" onclick="updateCaptionStyle('auto', 'bgColor', '#000000', this)"></button>
+                        <button type="button" class="color-dot" aria-label="Yellow" title="Yellow" style="background:#FFD700" onclick="updateCaptionStyle('auto', 'bgColor', '#FFD700', this)"></button>
+                        <button type="button" class="color-dot" aria-label="Red" title="Red" style="background:#FF3B30" onclick="updateCaptionStyle('auto', 'bgColor', '#FF3B30', this)"></button>
+                        <button type="button" class="color-dot" aria-label="Blue" title="Blue" style="background:#168BFF" onclick="updateCaptionStyle('auto', 'bgColor', '#168BFF', this)"></button>
+                        <button type="button" class="color-dot" aria-label="Green" title="Green" style="background:#20B26B" onclick="updateCaptionStyle('auto', 'bgColor', '#20B26B', this)"></button>
+                        <button type="button" class="color-dot" aria-label="Pink" title="Pink" style="background:#FF69B4" onclick="updateCaptionStyle('auto', 'bgColor', '#FF69B4', this)"></button>
+                        <input type="color" id="cap-bg-wheel-auto" value="#000000" class="color-wheel-input" aria-label="Custom caption background box color" onchange="updateCaptionStyle('auto', 'bgColor', this.value)" />
                       </div>
                       <span class="section-label"><span data-en="Round Corner" data-mm="ထောင့်ဝိုင်းမှု">Round Corner</span></span>
                       <div class="slider-group">
@@ -1228,6 +1220,11 @@
                         value="1"
                         oninput="updateLogoControl('auto', 'opacity', this.value)"
                       /><span id="auto-logo-opacity-value">100%</span>
+                    </div>
+                    <span class="section-label">Round Corners (ထောင့်လုံးဝန်းမှု)</span>
+                    <div class="slider-group">
+                      <input id="auto-logo-round-corners" type="range" min="0" max="50" step="1" value="0" oninput="updateLogoControl('auto', 'roundCorners', this.value)" />
+                      <span id="auto-logo-round-corners-value">0px</span>
                     </div>
                     <button
                       class="btn-outline"

@@ -778,6 +778,21 @@ let captionStates = {
   },
 };
 
+const captionPreviewSamples = {
+  my: "မြန်မာစာတန်းထိုး နမူနာစာသား",
+  en: "Sample Caption Text",
+  th: "ข้อความตัวอย่าง",
+};
+
+function updateCaptionLanguage(type, language) {
+  const preview = document.getElementById(`cap-preview-${type}`);
+  if (!preview) return;
+  const previewText = preview.querySelector("[data-caption-preview-text]");
+  if (previewText) {
+    previewText.textContent = captionPreviewSamples[language] || captionPreviewSamples.my;
+  }
+}
+
 function updateCaptionStyle(type, property, value, element) {
   const textId = type === "dash" ? "caption-text-dash" : "caption-text-auto";
   const wrapperId =
@@ -810,6 +825,14 @@ function updateCaptionStyle(type, property, value, element) {
     }
   } else if (property === "outline") {
     captionStates[type].outlineColor = value;
+    const outlineWheel = document.getElementById(`cap-outline-wheel-${type}`);
+    if (outlineWheel && /^#[0-9a-f]{6}$/i.test(value)) outlineWheel.value = value;
+    if (element) {
+      element.parentElement
+        .querySelectorAll(".color-dot")
+        .forEach((dot) => dot.classList.remove("active"));
+      if (element.classList.contains("color-dot")) element.classList.add("active");
+    }
     applyOutline(type);
   } else if (property === "outlineWidth") {
     captionStates[type].outlineWidth = value;
@@ -947,6 +970,9 @@ function loadOverlay(input, type, overlayType) {
   overlayImg.style.opacity = isLogo
     ? document.getElementById(`${type}-logo-opacity`)?.value || "1"
     : "0.75";
+  overlayImg.style.borderRadius = isLogo
+    ? `${document.getElementById(`${type}-logo-round-corners`)?.value || 0}px`
+    : "";
   overlayImg.style.zIndex = "6";
   overlayImg.draggable = false;
 
@@ -1014,6 +1040,10 @@ function updateLogoControl(type, control, value) {
     document.getElementById(`${type}-logo-opacity-value`).textContent =
       percentage;
     updateOverlayStyle(type, "logo", "opacity", value);
+  } else if (control === "roundCorners") {
+    const output = document.getElementById(`${type}-logo-round-corners-value`);
+    if (output) output.textContent = `${value}px`;
+    updateOverlayStyle(type, "logo", "borderRadius", `${value}px`);
   }
 }
 
