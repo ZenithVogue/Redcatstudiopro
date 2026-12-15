@@ -5246,7 +5246,7 @@ body.dark-mode .draft-saved-status { color: #61d89a; }
 }
 #auto-studio .auto-studio-duration-options {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 #auto-studio .auto-studio-duration-button {
@@ -5301,4 +5301,127 @@ body.dark-mode .draft-saved-status { color: #61d89a; }
 @media (max-width: 768px) {
   #auto-studio .idea-list { grid-template-columns: minmax(0, 1fr); }
   #auto-studio .auto-studio-preview-container.preview-center-wrap { min-height: 300px; }
+}
+
+/* Auto Studio Logo tab: scoped controls share theme tokens with the existing cards. */
+#auto-studio .auto-studio-logo-card {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-bg);
+  color: var(--text-color);
+}
+#auto-studio .auto-studio-logo-card > .card-title { margin: 0; }
+#auto-studio .logo-upload-box {
+  display: flex;
+  min-height: 128px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 14px;
+  border: 1px dashed var(--border-color);
+  border-radius: 10px;
+  background: var(--input-bg);
+  color: var(--text-color);
+  cursor: pointer;
+  text-align: center;
+}
+#auto-studio .logo-upload-box > i { color: var(--primary-color); font-size: 1.45rem; }
+#auto-studio .logo-upload-box > p { margin: 0; font-size: .88rem; font-weight: 650; }
+#auto-studio .logo-upload-formats { color: var(--text-muted); font-size: .75rem; }
+#auto-studio .logo-thumb {
+  display: none;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--card-bg);
+}
+#auto-studio .logo-file-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg);
+}
+#auto-studio .logo-file-name { min-width: 0; overflow: hidden; color: var(--text-color); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
+#auto-studio .logo-remove-button {
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: #dc2626;
+  color: #fff;
+  cursor: pointer;
+}
+#auto-studio .logo-remove-button:hover { background: #b91c1c; }
+#auto-studio .auto-studio-watermark-toggle { margin: 0; }
+#auto-studio .watermark-controls {
+  display: grid;
+  gap: 13px;
+  padding: 13px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--input-bg);
+}
+#auto-studio .auto-studio-logo-controls { display: grid; gap: 13px; }
+#auto-studio .auto-studio-editor-field,
+#auto-studio .logo-setting-group { display: grid; min-width: 0; gap: 7px; }
+#auto-studio .logo-setting-group .section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#auto-studio .logo-setting-group output { color: var(--text-color); font-size: .8rem; font-variant-numeric: tabular-nums; }
+#auto-studio .logo-position-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+#auto-studio .logo-position-button {
+  min-width: 0;
+  min-height: 39px;
+  padding: 5px 3px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text-color);
+  cursor: pointer;
+  font: inherit;
+  font-size: .68rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+#auto-studio .logo-position-button:hover,
+#auto-studio .logo-position-button.selected {
+  border-color: var(--primary-color);
+  background: color-mix(in srgb, var(--primary-color) 11%, var(--input-bg));
+  color: var(--primary-color);
+}
+#auto-studio .logo-width-slider-row { display: flex; align-items: center; gap: 8px; }
+#auto-studio .logo-width-slider-row input[type="range"] { min-width: 0; flex: 1 1 auto; }
+#auto-studio .logo-width-slider-row .btn-sm { min-width: 30px; padding: 5px 8px; }
+#auto-studio .copy-prompt-block { display: grid; gap: 9px; }
+#auto-studio .copy-prompt-button { justify-self: start; gap: 7px; width: auto; min-height: 34px; margin: 0; padding: 6px 11px; font-size: .8rem; }
+#auto-studio .auto-studio-prompt-copy-status { margin: 0; color: #16804a; font-size: .8rem; font-weight: 650; }
+body.dark-mode #auto-studio .auto-studio-prompt-copy-status { color: #6ee7a5; }
+
+@media (max-width: 768px) {
+  #auto-studio .auto-studio-logo-card { padding: 13px; }
+  #auto-studio .auto-studio-logo-controls,
+  #auto-studio .watermark-controls { width: 100%; }
+  #auto-studio .logo-position-button { min-height: 43px; font-size: .64rem; }
 }

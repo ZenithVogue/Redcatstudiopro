@@ -1812,11 +1812,27 @@ function showGeneratedVideo(studio, blob) {
 }
 
 const AUTO_STUDIO_DURATION_KEY = "redcat.duration";
-const AUTO_STUDIO_DURATIONS = new Set(["15s", "30s", "60s", "90s"]);
+const DURATION_OPTIONS = Object.freeze([
+  { value: "60s", labelKey: "autoStudio.duration60s", mockLines: 3 },
+  { value: "3m", labelKey: "autoStudio.duration3m", mockLines: 5 },
+  { value: "5m", labelKey: "autoStudio.duration5m", mockLines: 6 },
+  { value: "8m", labelKey: "autoStudio.duration8m", mockLines: 7 },
+  { value: "10m", labelKey: "autoStudio.duration10m", mockLines: 8 },
+  { value: "15m", labelKey: "autoStudio.duration15m", mockLines: 9 },
+]);
 const AUTO_STUDIO_PROMPTS = Object.freeze({
-  logo: "Design a minimalist channel logo for {{brand_name}}, style {{style}}, primary color {{primary_color}}, background {{background}}, flat vector, centered, no text artifacts.",
-  watermark: "Create a subtle {{font_style}} text watermark reading '{{text}}', opacity {{opacity}}%, positioned {{position}}, transparent background, PNG.",
+  logo: "Design a minimalist channel logo for {{brand_name}}, style {{style}}, primary color {{primary_color}}, background {{background}}, flat vector, centered, no text artifacts, 1024x1024, transparent PNG.",
+  watermark: "Create a subtle {{font_style}} text watermark reading '{{text}}', opacity {{opacity}}%, positioned {{position}}, transparent background, PNG, 1024x256.",
 });
+const AUTO_STUDIO_LOGO_SETTINGS_KEY = "redcat.logoSettings";
+const AUTO_STUDIO_LOGO_POSITION_KEY = "redcat.logoPosition";
+const AUTO_STUDIO_LOGO_POSITIONS = Object.freeze([
+  "top-left",
+  "top-right",
+  "bottom-left",
+  "bottom-right",
+  "center",
+]);
 
 const AUTO_STUDIO_I18N = {
   en: {
@@ -1838,6 +1854,35 @@ const AUTO_STUDIO_I18N = {
     "autoStudio.customCategoryAria": "Custom category",
     "autoStudio.categoryHint": "Choose or type a category first",
     "autoStudio.durationLabel": "Video duration",
+    "autoStudio.duration60s": "60 seconds",
+    "autoStudio.duration3m": "3 minutes",
+    "autoStudio.duration5m": "5 minutes",
+    "autoStudio.duration8m": "8 minutes",
+    "autoStudio.duration10m": "10 minutes",
+    "autoStudio.duration15m": "15 minutes",
+    "autoStudio.logoCardTitle": "Logo and Watermark",
+    "autoStudio.logoUploadText": "Upload logo image",
+    "autoStudio.logoUploadFormats": "(PNG / JPG / SVG)",
+    "autoStudio.logoThumbnailAlt": "Logo thumbnail",
+    "autoStudio.removeLogo": "Remove logo",
+    "autoStudio.useTextWatermark": "Use text watermark",
+    "autoStudio.watermarkTextLabel": "Watermark text",
+    "autoStudio.watermarkTextPlaceholder": "e.g. @RedCatPro",
+    "autoStudio.watermarkSizeLabel": "Watermark text size",
+    "autoStudio.watermarkOpacityLabel": "Watermark text opacity",
+    "autoStudio.logoPositionLabel": "Logo position",
+    "autoStudio.positionTopLeft": "Top left",
+    "autoStudio.positionTopRight": "Top right",
+    "autoStudio.positionBottomLeft": "Bottom left",
+    "autoStudio.positionBottomRight": "Bottom right",
+    "autoStudio.positionCenter": "Center",
+    "autoStudio.logoWidthLabel": "Logo width",
+    "autoStudio.logoOpacityLabel": "Logo opacity",
+    "autoStudio.decreaseLogoWidth": "Decrease logo width",
+    "autoStudio.increaseLogoWidth": "Increase logo width",
+    "autoStudio.copyButton": "Copy",
+    "autoStudio.promptCopied": "Copied ✓",
+    "autoStudio.promptCopyFailed": "Could not copy. Please try again.",
     "autoStudio.generateIdeas": "Generate Title Ideas",
     "autoStudio.ideaListHeading": "10 title ideas — choose one",
     "autoStudio.generateScript": "Generate Script",
@@ -1881,7 +1926,7 @@ const AUTO_STUDIO_I18N = {
     "autoStudio.copyPrompt": "Copy AI prompt",
     "autoStudio.promptsCopied": "AI prompt templates copied.",
     "autoStudio.promptsCopyFailed": "Copy failed. Select and copy the templates below.",
-    "autoStudio.promptDetailsTitle": "Image prompt templates",
+    "autoStudio.promptDetailsTitle": "Copy AI prompt",
     "autoStudio.logoPromptLabel": "Logo prompt",
     "autoStudio.watermarkPromptLabel": "Watermark prompt",
     "autoStudio.logoPrompt": AUTO_STUDIO_PROMPTS.logo,
@@ -1906,6 +1951,35 @@ const AUTO_STUDIO_I18N = {
     "autoStudio.customCategoryAria": "စိတ်ကြိုက် အမျိုးအစား",
     "autoStudio.categoryHint": "အရင်ဆုံး အမျိုးအစား ရွေးပါ သို့မဟုတ် ရိုက်ထည့်ပါ",
     "autoStudio.durationLabel": "ဗီဒီယို ကြာချိန်",
+    "autoStudio.duration60s": "၆၀ စက္ကန့်",
+    "autoStudio.duration3m": "၃ မိနစ်",
+    "autoStudio.duration5m": "၅ မိနစ်",
+    "autoStudio.duration8m": "၈ မိနစ်",
+    "autoStudio.duration10m": "၁၀ မိနစ်",
+    "autoStudio.duration15m": "၁၅ မိနစ်",
+    "autoStudio.logoCardTitle": "လိုဂို နှင့် Watermark",
+    "autoStudio.logoUploadText": "လိုဂို ပုံ တင်ရန်",
+    "autoStudio.logoUploadFormats": "(PNG / JPG / SVG)",
+    "autoStudio.logoThumbnailAlt": "လိုဂို ပုံအသေး",
+    "autoStudio.removeLogo": "လိုဂို ဖယ်ရှားရန်",
+    "autoStudio.useTextWatermark": "စာသား Watermark ကို သုံးမည်",
+    "autoStudio.watermarkTextLabel": "Watermark စာသား",
+    "autoStudio.watermarkTextPlaceholder": "ဥပမာ — @RedCatPro",
+    "autoStudio.watermarkSizeLabel": "Watermark စာသား အရွယ်အစား",
+    "autoStudio.watermarkOpacityLabel": "Watermark စာသား အလင်းပိတ်နှုန်း",
+    "autoStudio.logoPositionLabel": "လိုဂို နေရာချထားမှု",
+    "autoStudio.positionTopLeft": "ဘယ်အပေါ်",
+    "autoStudio.positionTopRight": "ညာအပေါ်",
+    "autoStudio.positionBottomLeft": "ဘယ်အောက်",
+    "autoStudio.positionBottomRight": "ညာအောက်",
+    "autoStudio.positionCenter": "အလယ်",
+    "autoStudio.logoWidthLabel": "လိုဂို အကျယ်",
+    "autoStudio.logoOpacityLabel": "လိုဂို အလင်းပိတ်နှုန်း",
+    "autoStudio.decreaseLogoWidth": "လိုဂိုအကျယ် လျှော့ရန်",
+    "autoStudio.increaseLogoWidth": "လိုဂိုအကျယ် တိုးရန်",
+    "autoStudio.copyButton": "ကူးယူရန်",
+    "autoStudio.promptCopied": "ကူးယူပြီးပါပြီ ✓",
+    "autoStudio.promptCopyFailed": "ကူးယူ၍ မရပါ။ ထပ်မံကြိုးစားပါ။",
     "autoStudio.generateIdeas": "✨ ခေါင်းစဉ် အကြံပြုချက်များ ထုတ်ပေးမည်",
     "autoStudio.ideaListHeading": "ခေါင်းစဉ် ၁၀ ခု — တစ်ခုရွေးပါ",
     "autoStudio.generateScript": "ဇာတ်ညွှန်း ထုတ်မည်",
@@ -1949,7 +2023,7 @@ const AUTO_STUDIO_I18N = {
     "autoStudio.copyPrompt": "AI Prompt ကူးယူရန်",
     "autoStudio.promptsCopied": "AI Prompt များကို ကူးယူပြီးပါပြီ။",
     "autoStudio.promptsCopyFailed": "ကူးယူ၍ မရပါ။ အောက်ပါ Prompt များကို ရွေးပြီး ကူးယူပါ။",
-    "autoStudio.promptDetailsTitle": "ပုံဖန်တီးရန် Prompt ပုံစံများ",
+    "autoStudio.promptDetailsTitle": "AI Prompt ကူးယူရန်",
     "autoStudio.logoPromptLabel": "လိုဂို Prompt",
     "autoStudio.watermarkPromptLabel": "ရေစာ Prompt",
     "autoStudio.logoPrompt": AUTO_STUDIO_PROMPTS.logo,
@@ -1980,6 +2054,22 @@ function applyAutoStudioTranslations() {
   });
 }
 
+function renderAutoStudioDurationOptions() {
+  const container = document.getElementById("auto-studio-duration-options");
+  if (!container) return;
+  const buttons = DURATION_OPTIONS.map((option, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `auto-studio-duration-button${index === 0 ? " selected" : ""}`;
+    button.dataset.duration = option.value;
+    button.dataset.i18n = option.labelKey;
+    button.setAttribute("aria-pressed", String(index === 0));
+    button.textContent = autoStudioText(option.labelKey);
+    return button;
+  });
+  container.replaceChildren(...buttons);
+}
+
 const AUTO_STUDIO_CATEGORIES = new Set(["motivation", "business", "health", "story"]);
 const AUTO_STUDIO_CATEGORY_LABEL_KEYS = {
   motivation: "autoStudio.categoryMotivation",
@@ -1987,11 +2077,12 @@ const AUTO_STUDIO_CATEGORY_LABEL_KEYS = {
   health: "autoStudio.categoryHealth",
   story: "autoStudio.categoryStory",
 };
-let autoStudioPromptStatusTimer = null;
+let autoStudioPromptToastTimer = null;
 let autoStudioGenerationController = null;
 let autoStudioGenerationEpoch = 0;
 let autoStudioMode = null;
 let autoStudioSelectedIdea = "";
+let autoStudioLogoPosition = "top-right";
 
 function getAutoStudioMode() {
   const selected = document.querySelector("#auto-studio .auto-studio-mode-option.selected");
@@ -2000,8 +2091,184 @@ function getAutoStudioMode() {
 
 function getAutoStudioDuration() {
   const selected = document.querySelector("#auto-studio .auto-studio-duration-button.selected");
-  const value = selected?.dataset.duration || "30s";
-  return AUTO_STUDIO_DURATIONS.has(value) ? value : "30s";
+  const value = selected?.dataset.duration || "60s";
+  return DURATION_OPTIONS.some((option) => option.value === value) ? value : "60s";
+}
+
+function saveAutoStudioLogoSettings() {
+  const width = Number(document.getElementById("logo-width")?.value || 100);
+  const opacity = Number(document.getElementById("logo-opacity")?.value || 100);
+  const watermarkToggle = document.getElementById("auto-watermark-text-toggle");
+  const settings = {
+    logoWidth: Math.min(500, Math.max(20, width)),
+    logoOpacity: Math.min(100, Math.max(0, opacity)),
+    logoPosition: autoStudioLogoPosition,
+    watermarkEnabled: Boolean(watermarkToggle?.checked),
+    watermarkText: document.getElementById("watermark-text")?.value || "",
+    watermarkSize: Number(document.getElementById("auto-watermark-size")?.value || 20),
+    watermarkOpacity: Number(document.getElementById("auto-watermark-opacity")?.value || 100),
+  };
+  try {
+    localStorage.setItem(AUTO_STUDIO_LOGO_SETTINGS_KEY, JSON.stringify(settings));
+    localStorage.setItem(AUTO_STUDIO_LOGO_POSITION_KEY, autoStudioLogoPosition);
+  } catch (error) {
+    console.warn("Could not save Auto Studio Logo settings:", error);
+  }
+}
+
+function updateAutoStudioLogoControlsVisibility() {
+  const useTextWatermark = Boolean(document.getElementById("auto-watermark-text-toggle")?.checked);
+  document.querySelectorAll("#auto-studio [data-logo-mode]").forEach((element) => {
+    element.classList.toggle("is-hidden", (element.dataset.logoMode === "watermark") !== useTextWatermark);
+  });
+}
+
+function updateAutoStudioWatermarkPreview() {
+  const watermark = document.getElementById("overlay-wm-auto");
+  const useTextWatermark = Boolean(document.getElementById("auto-watermark-text-toggle")?.checked);
+  const text = document.getElementById("watermark-text")?.value.trim() || "";
+  if (!watermark) return;
+  watermark.textContent = text;
+  watermark.style.display = useTextWatermark && text ? "block" : "none";
+  watermark.style.fontSize = `${Number(document.getElementById("auto-watermark-size")?.value || 20)}px`;
+  watermark.style.opacity = String(Number(document.getElementById("auto-watermark-opacity")?.value || 100) / 100);
+}
+
+function applyAutoStudioLogoSettings() {
+  updateAutoStudioLogoControlsVisibility();
+  const logo = document.getElementById("overlay-logo-auto");
+  const logoInput = document.getElementById("file-auto-logo");
+  const useTextWatermark = Boolean(document.getElementById("auto-watermark-text-toggle")?.checked);
+  const width = Number(document.getElementById("logo-width")?.value || 100);
+  const opacity = Number(document.getElementById("logo-opacity")?.value || 100);
+
+  if (logo) {
+    const position = AUTO_STUDIO_LOGO_POSITIONS.includes(autoStudioLogoPosition) ? autoStudioLogoPosition : "top-right";
+    logo.style.position = "absolute";
+    logo.style.left = position === "top-left" || position === "bottom-left" ? "10px" : position === "center" ? "50%" : "auto";
+    logo.style.right = position === "top-right" || position === "bottom-right" ? "10px" : "auto";
+    logo.style.top = position === "top-left" || position === "top-right" ? "10px" : position === "center" ? "50%" : "auto";
+    logo.style.bottom = position === "bottom-left" || position === "bottom-right" ? "10px" : "auto";
+    logo.style.transform = position === "center" ? "translate(-50%, -50%)" : "none";
+    logo.style.width = `${Math.min(500, Math.max(20, width))}px`;
+    logo.style.height = "auto";
+    logo.style.maxWidth = "calc(100% - 20px)";
+    logo.style.maxHeight = "calc(100% - 20px)";
+    logo.style.objectFit = "contain";
+    logo.style.opacity = String(Math.min(100, Math.max(0, opacity)) / 100);
+    logo.style.zIndex = "6";
+    logo.style.display = logoInput?.files?.[0] && !useTextWatermark ? "block" : "none";
+  }
+
+  updateAutoStudioWatermarkPreview();
+  const widthOutput = document.getElementById("logo-width-value");
+  const opacityOutput = document.getElementById("logo-opacity-value");
+  const watermarkSizeOutput = document.getElementById("auto-watermark-size-value");
+  const watermarkOpacityOutput = document.getElementById("auto-watermark-opacity-value");
+  if (widthOutput) widthOutput.textContent = `${Math.round(width)}px`;
+  if (opacityOutput) opacityOutput.textContent = `${Math.round(opacity)}%`;
+  if (watermarkSizeOutput) watermarkSizeOutput.textContent = `${Number(document.getElementById("auto-watermark-size")?.value || 20)}px`;
+  if (watermarkOpacityOutput) watermarkOpacityOutput.textContent = `${Number(document.getElementById("auto-watermark-opacity")?.value || 100)}%`;
+
+  document.querySelectorAll("#auto-studio .logo-position-button").forEach((button) => {
+    const selected = button.dataset.position === autoStudioLogoPosition;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function loadAutoStudioLogo(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  [document.getElementById("auto-logo-preview"), document.getElementById("overlay-logo-auto")].forEach((image) => {
+    if (image?.src?.startsWith("blob:")) URL.revokeObjectURL(image.src);
+  });
+  loadOverlay(input, "auto", "logo");
+  const fileName = document.getElementById("auto-logo-file-name");
+  const summary = document.getElementById("auto-logo-file-summary");
+  if (fileName) fileName.textContent = file.name;
+  summary?.classList.remove("is-hidden");
+  applyAutoStudioLogoSettings();
+  saveAutoStudioLogoSettings();
+}
+
+function removeAutoStudioLogo() {
+  removeOverlay("auto", "logo");
+  document.getElementById("auto-logo-file-summary")?.classList.add("is-hidden");
+  const fileName = document.getElementById("auto-logo-file-name");
+  if (fileName) fileName.textContent = "";
+  applyAutoStudioLogoSettings();
+  saveAutoStudioLogoSettings();
+}
+
+function toggleAutoStudioWatermarkMode(enabled) {
+  const toggle = document.getElementById("auto-watermark-text-toggle");
+  if (toggle) toggle.checked = Boolean(enabled);
+  applyAutoStudioLogoSettings();
+  saveAutoStudioLogoSettings();
+}
+
+function updateAutoStudioWatermarkText(value) {
+  const input = document.getElementById("watermark-text");
+  if (input && input.value !== value) input.value = value;
+  applyAutoStudioLogoSettings();
+  saveAutoStudioLogoSettings();
+}
+
+function updateAutoStudioWatermarkStyle(control, value) {
+  const input = document.getElementById(control === "size" ? "auto-watermark-size" : "auto-watermark-opacity");
+  if (input) input.value = value;
+  applyAutoStudioLogoSettings();
+  saveAutoStudioLogoSettings();
+}
+
+function updateAutoStudioLogoSetting(control, value) {
+  const input = document.getElementById(control === "width" ? "logo-width" : "logo-opacity");
+  if (input) input.value = value;
+  applyAutoStudioLogoSettings();
+  saveAutoStudioLogoSettings();
+}
+
+function adjustAutoStudioLogoWidth(step) {
+  const input = document.getElementById("logo-width");
+  if (!input) return;
+  const next = Math.min(Number(input.max || 500), Math.max(Number(input.min || 20), Number(input.value || 100) + Number(step || 0)));
+  input.value = String(next);
+  updateAutoStudioLogoSetting("width", input.value);
+}
+
+function selectAutoStudioLogoPosition(position) {
+  if (!AUTO_STUDIO_LOGO_POSITIONS.includes(position)) return;
+  autoStudioLogoPosition = position;
+  applyAutoStudioLogoSettings();
+  saveAutoStudioLogoSettings();
+}
+
+function initializeAutoStudioLogoSettings() {
+  let settings = {};
+  try {
+    settings = JSON.parse(localStorage.getItem(AUTO_STUDIO_LOGO_SETTINGS_KEY) || "{}") || {};
+    autoStudioLogoPosition = localStorage.getItem(AUTO_STUDIO_LOGO_POSITION_KEY) || settings.logoPosition || "top-right";
+  } catch (error) {
+    console.warn("Could not restore Auto Studio Logo settings:", error);
+    autoStudioLogoPosition = "top-right";
+  }
+  if (!AUTO_STUDIO_LOGO_POSITIONS.includes(autoStudioLogoPosition)) autoStudioLogoPosition = "top-right";
+  const restoreValue = (id, value, fallback) => {
+    const input = document.getElementById(id);
+    if (input && Number.isFinite(Number(value))) input.value = String(value);
+    else if (input) input.value = String(fallback);
+  };
+  restoreValue("logo-width", settings.logoWidth, 100);
+  restoreValue("logo-opacity", settings.logoOpacity, 100);
+  restoreValue("auto-watermark-size", settings.watermarkSize, 20);
+  restoreValue("auto-watermark-opacity", settings.watermarkOpacity, 100);
+  const toggle = document.getElementById("auto-watermark-text-toggle");
+  const watermarkText = document.getElementById("watermark-text");
+  if (toggle) toggle.checked = Boolean(settings.watermarkEnabled);
+  if (watermarkText) watermarkText.value = String(settings.watermarkText || "");
+  applyAutoStudioLogoSettings();
+  saveAutoStudioLogoSettings();
 }
 
 function getAutoStudioEffectiveCategory() {
@@ -2040,7 +2307,7 @@ function updateAutoStudioGenerateState() {
   const generatedScript = document.getElementById("auto-category-script-preview-text")?.value.trim() || "";
   const hint = document.getElementById("auto-category-hint");
 
-  if (ideasButton) ideasButton.disabled = !category || !AUTO_STUDIO_DURATIONS.has(duration);
+  if (ideasButton) ideasButton.disabled = !category || !DURATION_OPTIONS.some((option) => option.value === duration);
   if (scriptButton) scriptButton.disabled = !autoStudioSelectedIdea;
   if (generateButton) generateButton.disabled = mode === "script" ? !script : !category || !generatedScript;
   if (hint) hint.classList.toggle("is-hidden", Boolean(category));
@@ -2089,7 +2356,7 @@ function updateAutoStudioCustomCategory() {
 }
 
 function selectAutoStudioDuration(duration, persist = true) {
-  const selected = AUTO_STUDIO_DURATIONS.has(duration) ? duration : "30s";
+  const selected = DURATION_OPTIONS.some((option) => option.value === duration) ? duration : "60s";
   document.querySelectorAll("#auto-studio .auto-studio-duration-button").forEach((button) => {
     const active = button.dataset.duration === selected;
     button.classList.toggle("selected", active);
@@ -2124,7 +2391,7 @@ function selectAutoStudioIdea(title, selectedButton) {
 
 function generateAutoStudioIdeas() {
   const category = getAutoStudioEffectiveCategory();
-  if (!category || !AUTO_STUDIO_DURATIONS.has(getAutoStudioDuration())) return;
+  if (!category || !DURATION_OPTIONS.some((option) => option.value === getAutoStudioDuration())) return;
   clearAutoStudioIdeaWorkflow();
   const list = document.getElementById("auto-idea-items");
   const wrapper = document.getElementById("auto-idea-list");
@@ -2158,8 +2425,7 @@ function generateAutoStudioIdeas() {
 function generateAutoStudioScriptMock() {
   if (!autoStudioSelectedIdea) return;
   const duration = getAutoStudioDuration();
-  const countByDuration = { "15s": 2, "30s": 4, "60s": 6, "90s": 9 };
-  const count = countByDuration[duration] || countByDuration["30s"];
+  const count = DURATION_OPTIONS.find((option) => option.value === duration)?.mockLines || DURATION_OPTIONS[0].mockLines;
   const lines = [];
   for (let index = 1; index <= count; index += 1) {
     lines.push(autoStudioText(`autoStudio.mockScript${index}`).replace(/\{\{title\}\}/g, autoStudioSelectedIdea));
@@ -2201,11 +2467,10 @@ function resetAutoStudioPreview() {
 
 function rerenderAutoStudioOverlaysFromControls() {
   const logoInput = document.querySelector('#auto-studio input[type="file"][id="file-auto-logo"]');
-  if (logoInput?.files?.[0]) loadOverlay(logoInput, "auto", "logo");
+  if (logoInput?.files?.[0]) loadAutoStudioLogo(logoInput);
+  else applyAutoStudioLogoSettings();
   const watermarkImageInput = document.querySelector('#auto-studio input[type="file"][id="file-auto-watermark-image"]');
   if (watermarkImageInput?.files?.[0]) loadOverlay(watermarkImageInput, "auto", "watermark-image");
-  const watermarkText = document.querySelector("#auto-studio #auto-wm-text, #auto-studio #auto-watermark-text");
-  if (watermarkText?.value.trim()) updateWatermark("auto", watermarkText.value);
 }
 
 function toggleAutoStudioMode(mode, options = {}) {
@@ -2238,9 +2503,11 @@ function toggleAutoStudioMode(mode, options = {}) {
 function initializeAutoStudio() {
   const root = document.getElementById("auto-studio");
   if (!root) return;
-  let savedDuration = "30s";
+  renderAutoStudioDurationOptions();
+  initializeAutoStudioLogoSettings();
+  let savedDuration = "60s";
   try {
-    savedDuration = localStorage.getItem(AUTO_STUDIO_DURATION_KEY) || "30s";
+    savedDuration = localStorage.getItem(AUTO_STUDIO_DURATION_KEY) || "60s";
   } catch (error) {
     console.warn("Could not restore Auto Studio duration:", error);
   }
@@ -2337,14 +2604,20 @@ function showAutoStudioGeneratedVideo(blob) {
   rerenderAutoStudioOverlaysFromControls();
 }
 
-async function copyAutoStudioPrompts() {
-  const text = `LOGO_PROMPT: "${AUTO_STUDIO_PROMPTS.logo}"\nWATERMARK_PROMPT: "${AUTO_STUDIO_PROMPTS.watermark}"`;
+async function copyAutoStudioPrompt(kind) {
+  const text = AUTO_STUDIO_PROMPTS[kind];
+  if (!text) return;
   let copied = false;
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
       copied = true;
-    } else {
+    }
+  } catch (error) {
+    console.warn("Clipboard API could not copy the Auto Studio prompt:", error);
+  }
+  if (!copied) {
+    try {
       const field = document.createElement("textarea");
       field.value = text;
       field.setAttribute("readonly", "");
@@ -2354,17 +2627,17 @@ async function copyAutoStudioPrompts() {
       field.select();
       copied = document.execCommand("copy");
       field.remove();
+    } catch (error) {
+      console.warn("Could not copy Auto Studio prompt:", error);
     }
-  } catch (error) {
-    console.warn("Could not copy Auto Studio prompt templates:", error);
   }
-  const status = document.getElementById("auto-prompt-copy-status");
+  const status = document.getElementById("auto-logo-prompt-copy-toast");
   if (status) {
-    window.clearTimeout(autoStudioPromptStatusTimer);
-    status.dataset.i18n = copied ? "autoStudio.promptsCopied" : "autoStudio.promptsCopyFailed";
+    window.clearTimeout(autoStudioPromptToastTimer);
+    status.dataset.i18n = copied ? "autoStudio.promptCopied" : "autoStudio.promptCopyFailed";
     status.textContent = autoStudioText(status.dataset.i18n);
     status.classList.remove("is-hidden");
-    autoStudioPromptStatusTimer = window.setTimeout(() => status.classList.add("is-hidden"), 2500);
+    autoStudioPromptToastTimer = window.setTimeout(() => status.classList.add("is-hidden"), 1500);
   }
 }
 
@@ -2421,6 +2694,16 @@ async function generateAutoStudioVideo() {
       formData.append("voice", getEdgeTtsVoiceId(selectedVoice));
       formData.append("ratio", ratio);
       formData.append("duration", duration);
+      const watermarkEnabled = Boolean(document.getElementById("auto-watermark-text-toggle")?.checked);
+      const logoFile = watermarkEnabled ? null : document.getElementById("file-auto-logo")?.files?.[0];
+      const watermarkText = watermarkEnabled ? document.getElementById("watermark-text")?.value.trim() || "" : "";
+      const logoWidth = Number(document.getElementById("logo-width")?.value || 100);
+      const logoOpacity = Number(document.getElementById("logo-opacity")?.value || 100);
+      formData.append("watermark_text", watermarkText);
+      formData.append("logo_width", String(Math.round(logoWidth)));
+      formData.append("logo_opacity", (Math.min(100, Math.max(0, logoOpacity)) / 100).toFixed(2));
+      formData.append("logo_position", autoStudioLogoPosition);
+      if (logoFile) formData.append("logo", logoFile, logoFile.name);
       console.log("Sending Auto-Studio request to:", AUTO_API_URL, { mode: workflowMode, category: workflowMode === "category" ? category : undefined, ratio, duration, voice: selectedVoice.id });
       const response = await fetch(AUTO_API_URL, { method: "POST", body: formData, signal: controller.signal });
       if (!response.ok) {
