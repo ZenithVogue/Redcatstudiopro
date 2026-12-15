@@ -797,15 +797,11 @@
                   <i class="fa-solid fa-tv" aria-hidden="true"></i>
                   <span data-en="Video Preview" data-mm="ဗီဒီယို အစမ်းကြည့်ရှုမှု">Video Preview</span>
                 </span>
-                <span class="auto-studio-header-actions">
-                  <span id="auto-draft-status" class="draft-saved-status auto-studio-draft-status is-hidden" role="status" aria-live="polite" data-i18n="autoStudio.draftRestored">Draft restored</span>
-                  <button id="auto-clear-draft" class="auto-studio-icon-button" type="button" onclick="clearAutoStudioDraft()" data-i18n="autoStudio.clearDraft" data-i18n-attr="aria-label,title">
-                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                  </button>
-                </span>
+
               </div>
-              <div class="preview-container auto-studio-preview-container">
+              <div class="preview-container auto-studio-preview-container preview-center-wrap">
                 <div class="video-preview ratio-16-9" id="preview-autostudio">
+                  <div id="auto-title-preview" class="preview-title-header is-hidden" aria-hidden="true"><span id="auto-title-preview-text"></span></div>
                   <span class="preview-text preview-empty-state">
                     <i class="fa-solid fa-film" aria-hidden="true"></i>
                     <span data-en="Your AI video preview will appear here" data-mm="AI ဗီဒီယို အစမ်းကြည့်ရှုမှုကို ဤနေရာတွင် ပြသပါမည်">Your AI video preview will appear here</span>
@@ -821,23 +817,39 @@
               </div>
               <p class="auto-studio-preview-note" data-en="AI will automatically create the video and all audio for you." data-mm="AI မှ ဗီဒီယိုနှင့် အသံအားလုံးကို အလိုအလျောက် ဖန်တီးပေးပါမည်။">AI မှ ဗီဒီယိုနှင့် အသံအားလုံးကို အလိုအလျောက် ဖန်တီးပေးပါမည်။</p>
             </div>
+            <section id="auto-idea-list" class="card auto-studio-title-picker idea-list-container auto-studio-field-wrapper is-hidden" data-mode="category" data-content-gated="true" aria-labelledby="auto-idea-list-heading">
+              <div class="auto-studio-title-picker-heading">
+                <h3 id="auto-idea-list-heading" data-i18n="autoStudio.ideaListHeading">10 title ideas — choose one</h3>
+              </div>
+              <div id="auto-idea-items" class="auto-studio-title-list idea-list" role="list"></div>
+            </section>
             <div class="card auto-studio-script-card">
+              <div id="my-script-title-group" class="auto-studio-editor-field auto-studio-field-wrapper" data-mode="script">
+                <label class="section-label" for="my-script-title" data-i18n="autoStudio.titleLabel">Title</label>
+                <input id="my-script-title" class="input-field" type="text" placeholder="ဥပမာ — အောင်မြင်မှုဆီသို့ လမ်းညွှန်" data-i18n="autoStudio.myTitlePlaceholder" data-i18n-attr="placeholder" />
+              </div>
               <div id="auto-script-input-group" class="auto-studio-editor-field auto-studio-field-wrapper" data-mode="script">
                 <label class="section-label" for="auto-script-input" data-i18n="autoStudio.scriptLabel">My Script</label>
                 <textarea id="auto-script-input" class="input-field auto-studio-script-input" placeholder="Enter your script here..." rows="12" data-i18n="autoStudio.scriptPlaceholder" data-i18n-attr="placeholder"></textarea>
               </div>
-              <div id="auto-category-script-preview" class="auto-studio-editor-field auto-studio-field-wrapper auto-studio-category-script-preview is-hidden" data-mode="category" aria-live="polite">
-                <label class="section-label" for="auto-category-script-preview-text" data-i18n="autoStudio.categoryPreviewTitle">Generated script preview</label>
-                <textarea id="auto-category-script-preview-text" class="input-field auto-studio-script-input" rows="12" readonly placeholder="Choose a category to preview a sample script." data-i18n="autoStudio.categoryPreviewPlaceholder" data-i18n-attr="placeholder"></textarea>
+              <div id="auto-category-title-group" class="auto-studio-editor-field auto-studio-field-wrapper is-hidden" data-mode="category">
+                <label class="section-label" for="auto-category-title" data-i18n="autoStudio.titleLabel">Title</label>
+                <input id="auto-category-title" class="input-field" type="text" readonly placeholder="Choose one of the generated ideas." data-i18n="autoStudio.ideaTitlePlaceholder" data-i18n-attr="placeholder" />
+              </div>
+              <div id="auto-category-script-action" class="auto-studio-field-wrapper is-hidden" data-mode="category">
+                <button id="btn-generate-script" class="btn-outline auto-studio-secondary-button" type="button" disabled onclick="generateAutoStudioScriptMock()">
+                  <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                  <span data-i18n="autoStudio.generateScript">Generate Script</span>
+                </button>
+              </div>
+              <div id="auto-category-script-preview" class="auto-studio-editor-field auto-studio-category-script-preview auto-studio-field-wrapper is-hidden" data-mode="category" data-content-gated="true" aria-live="polite">
+                <label class="section-label" for="auto-category-script-preview-text" data-i18n="autoStudio.scriptPreviewLabel">Script preview</label>
+                <textarea id="auto-category-script-preview-text" class="input-field auto-studio-script-input" rows="12" readonly placeholder="Generate a script after selecting an idea." data-i18n="autoStudio.scriptPreviewPlaceholder" data-i18n-attr="placeholder"></textarea>
               </div>
               <div class="auto-studio-action-row">
-                <button id="auto-generate-ai-video" class="btn-generate auto-studio-generate-button" type="button" onclick="generateAutoStudioVideo()">
+                <button id="auto-generate-ai-video" class="btn-generate auto-studio-generate-button" type="button" disabled onclick="generateAutoStudioVideo()">
                   <i class="fa-solid fa-rocket" aria-hidden="true"></i>
                   <span data-i18n="autoStudio.generateVideo">Generate Video</span>
-                </button>
-                <button id="auto-save-draft" class="btn-outline auto-studio-save-draft" type="button" onclick="saveAutoStudioDraft()">
-                  <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                  <span data-i18n="autoStudio.saveDraft">Save Draft</span>
                 </button>
               </div>
             </div>
@@ -875,7 +887,24 @@
                         <button class="auto-studio-category-button" type="button" data-category="health" aria-pressed="false"><span data-i18n="autoStudio.categoryHealth">Health</span></button>
                         <button class="auto-studio-category-button" type="button" data-category="story" aria-pressed="false"><span data-i18n="autoStudio.categoryStory">Story</span></button>
                       </div>
+                      <label class="section-label" for="custom-category" data-i18n="autoStudio.customCategoryLabel">Custom category</label>
+                      <input id="custom-category" class="input-field" type="text" placeholder="Type a category (e.g. history)" data-i18n="autoStudio.customCategoryPlaceholder" data-i18n-attr="placeholder" />
                       <p id="auto-category-hint" class="auto-studio-category-hint" data-i18n="autoStudio.categoryHint">Choose a category first</p>
+                    </div>
+                    <div class="auto-studio-duration-group">
+                      <span class="section-label" data-i18n="autoStudio.durationLabel">Video duration</span>
+                      <div class="auto-studio-duration-options" role="group" aria-label="Video duration" data-i18n="autoStudio.durationLabel" data-i18n-attr="aria-label">
+                        <button class="auto-studio-duration-button" type="button" data-duration="15s" aria-pressed="false">15s</button>
+                        <button class="auto-studio-duration-button selected" type="button" data-duration="30s" aria-pressed="true">30s</button>
+                        <button class="auto-studio-duration-button" type="button" data-duration="60s" aria-pressed="false">60s</button>
+                        <button class="auto-studio-duration-button" type="button" data-duration="90s" aria-pressed="false">90s</button>
+                      </div>
+                    </div>
+                    <div id="auto-generate-ideas-group" class="auto-studio-field-wrapper is-hidden" data-mode="category">
+                      <button id="btn-generate-ideas" class="btn-generate auto-studio-generate-button" type="button" disabled onclick="generateAutoStudioIdeas()">
+                        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                        <span data-i18n="autoStudio.generateIdeas">Generate Title Ideas</span>
+                      </button>
                     </div>
                     <div class="auto-studio-ratio-control">
                       <span class="section-label"><span data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span></span>
