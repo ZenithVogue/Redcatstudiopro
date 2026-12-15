@@ -5075,3 +5075,166 @@ body.dark-mode .draft-saved-status { color: #61d89a; }
   .crop-modal-panel { padding: 14px; }
   .crop-modal-header p { max-width: 250px; }
 }
+
+
+/* Auto Studio mode visibility, persistence, and prompt-copy controls */
+.is-hidden { display: none !important; }
+
+#auto-studio .auto-studio-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#auto-studio .auto-studio-header-title,
+#auto-studio .auto-studio-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+#auto-studio .auto-studio-header-title { color: var(--text-color); }
+#auto-studio .auto-studio-icon-button {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--input-bg);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+#auto-studio .auto-studio-icon-button:hover,
+#auto-studio .auto-studio-icon-button:focus-visible {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+#auto-studio .auto-studio-draft-status { white-space: nowrap; }
+#auto-studio .auto-studio-mode-option {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+}
+#auto-studio .auto-studio-mode-option:focus-visible,
+#auto-studio .auto-studio-category-button:focus-visible,
+#auto-studio .auto-studio-icon-button:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+#auto-studio .auto-studio-category-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#auto-studio .auto-studio-category-button {
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--input-bg);
+  color: var(--text-color);
+  font: inherit;
+  font-size: .86rem;
+  cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+}
+#auto-studio .auto-studio-category-button:hover,
+#auto-studio .auto-studio-category-button.selected {
+  border-color: var(--primary-color);
+  background: color-mix(in srgb, var(--primary-color) 10%, var(--input-bg));
+  color: var(--primary-color);
+}
+#auto-studio .auto-studio-category-button.selected { font-weight: 650; }
+#auto-studio .auto-studio-category-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .82rem;
+}
+#auto-studio .auto-studio-category-script-preview textarea[readonly] {
+  cursor: text;
+  opacity: .95;
+}
+#auto-studio .auto-studio-action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 10px;
+}
+#auto-studio .auto-studio-action-row .auto-studio-generate-button {
+  min-width: 0;
+  margin: 0;
+}
+#auto-studio .auto-studio-save-draft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 54px;
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+#auto-studio .auto-studio-generate-button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+#auto-studio .auto-studio-prompt-tools {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+  text-align: left;
+}
+#auto-studio .auto-studio-prompt-tools .auto-studio-secondary-button { margin: 0; }
+#auto-studio .auto-studio-prompt-copy-status {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+#auto-studio .auto-studio-prompt-details {
+  padding: 11px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--card-bg);
+  color: var(--text-color);
+}
+#auto-studio .auto-studio-prompt-details summary {
+  color: var(--primary-color);
+  font-size: .84rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+#auto-studio .auto-studio-prompt-template-group {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  min-width: 0;
+}
+#auto-studio .auto-studio-prompt-template-group strong {
+  color: var(--text-muted);
+  font-size: .76rem;
+}
+#auto-studio .auto-studio-prompt-template {
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 9px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--input-bg);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: .76rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+@media (max-width: 600px) {
+  #auto-studio .auto-studio-card-header { align-items: flex-start; }
+  #auto-studio .auto-studio-header-actions { gap: 7px; }
+  #auto-studio .auto-studio-draft-status { font-size: .68rem; }
+  #auto-studio .auto-studio-action-row { grid-template-columns: 1fr; }
+  #auto-studio .auto-studio-save-draft { min-height: 44px; }
+}

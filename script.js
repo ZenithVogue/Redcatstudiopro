@@ -37,6 +37,7 @@ function changeLanguage(lang) {
   });
 
   localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  if (typeof applyAutoStudioTranslations === "function") applyAutoStudioTranslations();
   const selector = document.getElementById("voice-lang-select");
   if (selector && selector.value !== language) selector.value = language;
   if (typeof refreshVoicePanels === "function") refreshVoicePanels();
@@ -1810,235 +1811,426 @@ function showGeneratedVideo(studio, blob) {
   if (deleteButton) deleteButton.style.display = "none";
 }
 
-function toggleAutoStudioMode(mode) {
-  const selectedMode = mode === "category" ? "category" : "script";
-  const categoryGroup = document.getElementById("auto-category-input-group");
-  const titlePicker = document.getElementById("auto-title-picker");
-  if (selectedMode === "script" && titlePicker) titlePicker.hidden = true;
-  if (categoryGroup) categoryGroup.hidden = selectedMode !== "category" || Boolean(titlePicker && !titlePicker.hidden);
-  document.querySelectorAll(".auto-studio-mode-option").forEach((label) => {
-    const radio = label.querySelector('input[name="auto-studio-mode"]');
-    label.classList.toggle("selected", radio?.value === selectedMode && radio.checked);
-  });
-}
+const AUTO_STUDIO_DRAFT_KEY = "redcat.autoStudioDraft";
+const AUTO_STUDIO_PROMPTS = Object.freeze({
+  logo: "Design a minimalist channel logo for {{brand_name}}, style {{style}}, primary color {{primary_color}}, background {{background}}, flat vector, centered, no text artifacts.",
+  watermark: "Create a subtle {{font_style}} text watermark reading '{{text}}', opacity {{opacity}}%, positioned {{position}}, transparent background, PNG.",
+});
 
-const autoStudioTitleCatalog = {
-  motivation: {
-    modern: ["Small Steps, Unstoppable Change", "Your Next Chapter Starts Today", "Discipline Over Doubt", "Build the Life You Keep Imagining", "One Decision Can Change Everything"],
-    classic: ["The Courage to Begin Again", "How to Rise After Every Fall", "The Power of Patience", "Lessons from the Long Road", "Finding Strength Within"],
+const AUTO_STUDIO_I18N = {
+  en: {
+    "autoStudio.clearDraft": "Clear draft",
+    "autoStudio.draftRestored": "Draft restored",
+    "autoStudio.draftSaved": "Draft saved",
+    "autoStudio.modeLegend": "Starting point",
+    "autoStudio.modeScript": "My Script",
+    "autoStudio.modeCategory": "AI Script",
+    "autoStudio.scriptLabel": "My Script",
+    "autoStudio.scriptPlaceholder": "Enter your script here...",
+    "autoStudio.categoryLabel": "Choose a category",
+    "autoStudio.categoryMotivation": "Motivation",
+    "autoStudio.categoryBusiness": "Business",
+    "autoStudio.categoryHealth": "Health",
+    "autoStudio.categoryStory": "Story",
+    "autoStudio.categoryHint": "Choose a category first",
+    "autoStudio.categoryPreviewTitle": "Generated script preview",
+    "autoStudio.categoryPreviewPlaceholder": "Choose a category to preview a sample script.",
+    "autoStudio.generateVideo": "Generate Video",
+    "autoStudio.writingScript": "Writing Script...",
+    "autoStudio.generatingVoice": "Generating Voice...",
+    "autoStudio.fetchingImages": "Fetching Images...",
+    "autoStudio.renderingVideo": "Rendering Video...",
+    "autoStudio.generationNote": "Creating your video, voice and visuals. This may take a few minutes.",
+    "autoStudio.generating": "Generating AI video…",
+    "autoStudio.downloadVideo": "Download Video",
+    "autoStudio.enterScript": "Enter your script first.",
+    "autoStudio.planControlsError": "The export controls failed to load. Refresh the page and try again.",
+    "autoStudio.planLimitReached": "The {{plan}} plan's {{period}} export limit has been reached.",
+    "autoStudio.daily": "daily",
+    "autoStudio.weekly": "weekly",
+    "autoStudio.generationFailed": "AI video generation failed. Please try again.",
+    "autoStudio.saveDraft": "Save Draft",
+    "autoStudio.copyPrompt": "Copy AI prompt",
+    "autoStudio.promptsCopied": "AI prompt templates copied.",
+    "autoStudio.promptsCopyFailed": "Copy failed. Select and copy the templates below.",
+    "autoStudio.promptDetailsTitle": "Image prompt templates",
+    "autoStudio.logoPromptLabel": "Logo prompt",
+    "autoStudio.watermarkPromptLabel": "Watermark prompt",
+    "autoStudio.logoPrompt": AUTO_STUDIO_PROMPTS.logo,
+    "autoStudio.watermarkPrompt": AUTO_STUDIO_PROMPTS.watermark,
+    "autoStudio.sample.motivation": "Meaningful change often begins with one small promise you keep. Choose a step you can take today, and let consistency—not perfection—build your confidence.\n\nWhen progress feels slow, remember that each effort is evidence that you are still moving forward. Learn from setbacks, begin again, and keep shaping the life you want one decision at a time.",
+    "autoStudio.sample.business": "A resilient business starts by understanding a real customer need. Listen carefully, test a useful solution on a small scale, and make your promise clear.\n\nBuild trust by delivering consistently and learning from feedback. Measure what matters, improve one step at a time, and let lasting value—not quick growth—guide your next decision.",
+    "autoStudio.sample.health": "Wellbeing grows through small, realistic choices that can fit into everyday life. Start with one supportive habit, make room for rest, and notice how your body responds.\n\nIf a routine is interrupted, return gently rather than treating it as failure. Sustainable care comes from steady steps and seeking qualified guidance when you need it.",
+    "autoStudio.sample.story": "At dusk, a traveler found a folded letter beneath the old lantern by the river. The note carried a name the village had not heard in years and a promise waiting to be understood.\n\nFollowing its clues, the traveler uncovered a story of friendship, patience, and a light kept burning through winter. By morning, the neighbors had gathered to share what they remembered—and the town felt less alone.",
   },
-  business: {
-    modern: ["The Customer-First Growth Playbook", "Turn a Small Idea into a Strong Business", "Build Smarter, Not Just Bigger", "The 3 Decisions That Move a Business Forward", "From First Sale to Lasting Brand"],
-    classic: ["The Principles Behind Every Great Enterprise", "A Practical Guide to Building Trust", "What Enduring Businesses Do Differently", "The Value of Serving Before Selling", "From Honest Work to Lasting Success"],
-  },
-  health: {
-    modern: ["A Healthier Day Starts with One Habit", "Small Wellness Wins That Add Up", "Make Rest Part of Your Routine", "Everyday Energy, One Choice at a Time", "A Simple Reset for Body and Mind"],
-    classic: ["The Daily Habits of a Balanced Life", "A Gentle Guide to Better Wellbeing", "The Wisdom of Listening to Your Body", "Steady Steps Toward Lasting Health", "Simple Living, Stronger Wellbeing"],
-  },
-  story: {
-    modern: ["The Message That Changed Her Morning", "A Stranger at the Last Stop", "The Day the Old Photograph Spoke", "One Promise Before Sunrise", "The Road Home Was Not the Same"],
-    classic: ["The Lantern at the River Bend", "A Promise Kept Through Winter", "The Traveler and the Quiet Village", "The Letter Beneath the Floorboards", "The Last Storyteller of the Hill"],
+  my: {
+    "autoStudio.clearDraft": "မူကြမ်းရှင်းရန်",
+    "autoStudio.draftRestored": "မူကြမ်း ပြန်လည်ရယူပြီး",
+    "autoStudio.draftSaved": "မူကြမ်း သိမ်းပြီး",
+    "autoStudio.modeLegend": "စတင်မည့် နည်းလမ်း",
+    "autoStudio.modeScript": "ကိုယ်ပိုင် ဇာတ်ညွှန်း",
+    "autoStudio.modeCategory": "AI ဇာတ်ညွှန်း",
+    "autoStudio.scriptLabel": "ကိုယ်ပိုင် ဇာတ်ညွှန်း",
+    "autoStudio.scriptPlaceholder": "သင့်ဇာတ်ညွှန်းကို ဒီမှာ ထည့်ပါ...",
+    "autoStudio.categoryLabel": "အမျိုးအစား ရွေးပါ",
+    "autoStudio.categoryMotivation": "စိတ်ဓာတ်မြှင့်တင်ရေး",
+    "autoStudio.categoryBusiness": "စီးပွားရေး",
+    "autoStudio.categoryHealth": "ကျန်းမာရေး",
+    "autoStudio.categoryStory": "ဇာတ်လမ်း",
+    "autoStudio.categoryHint": "အရင်ဆုံး အမျိုးအစား ရွေးပါ",
+    "autoStudio.categoryPreviewTitle": "AI ဖန်တီးထားသော ဇာတ်ညွှန်း အစမ်းကြည့်ရှုမှု",
+    "autoStudio.categoryPreviewPlaceholder": "နမူနာဇာတ်ညွှန်းကို ကြည့်ရန် အမျိုးအစားတစ်ခု ရွေးပါ။",
+    "autoStudio.generateVideo": "ဗီဒီယို ဖန်တီးရန်",
+    "autoStudio.writingScript": "ဇာတ်ညွှန်း ရေးနေသည်...",
+    "autoStudio.generatingVoice": "အသံ ဖန်တီးနေသည်...",
+    "autoStudio.fetchingImages": "ပုံများ ပြင်ဆင်နေသည်...",
+    "autoStudio.renderingVideo": "ဗီဒီယို ဖန်တီးနေသည်...",
+    "autoStudio.generationNote": "ဗီဒီယို၊ အသံနှင့် ရုပ်ပုံများကို ဖန်တီးနေပါသည်။ မိနစ်အနည်းငယ် ကြာနိုင်ပါသည်။",
+    "autoStudio.generating": "AI ဗီဒီယို ဖန်တီးနေသည်…",
+    "autoStudio.downloadVideo": "ဗီဒီယိုကို ဒေါင်းလုဒ်လုပ်ရန်",
+    "autoStudio.enterScript": "ဇာတ်ညွှန်းကို အရင်ထည့်ပါ။",
+    "autoStudio.planControlsError": "ထုတ်ယူမှုစနစ် မဖွင့်နိုင်ပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။",
+    "autoStudio.planLimitReached": "{{plan}} အစီအစဉ်၏ {{period}} ထုတ်ယူမှုကန့်သတ်ချက် ပြည့်သွားပါပြီ။",
+    "autoStudio.daily": "နေ့စဉ်",
+    "autoStudio.weekly": "အပတ်စဉ်",
+    "autoStudio.generationFailed": "AI ဗီဒီယို ဖန်တီးမှု မအောင်မြင်ပါ။ ထပ်မံကြိုးစားပါ။",
+    "autoStudio.saveDraft": "မူကြမ်း သိမ်းရန်",
+    "autoStudio.copyPrompt": "AI Prompt ကူးယူရန်",
+    "autoStudio.promptsCopied": "AI Prompt များကို ကူးယူပြီးပါပြီ။",
+    "autoStudio.promptsCopyFailed": "ကူးယူ၍ မရပါ။ အောက်ပါ Prompt များကို ရွေးပြီး ကူးယူပါ။",
+    "autoStudio.promptDetailsTitle": "ပုံဖန်တီးရန် Prompt ပုံစံများ",
+    "autoStudio.logoPromptLabel": "လိုဂို Prompt",
+    "autoStudio.watermarkPromptLabel": "ရေစာ Prompt",
+    "autoStudio.logoPrompt": AUTO_STUDIO_PROMPTS.logo,
+    "autoStudio.watermarkPrompt": AUTO_STUDIO_PROMPTS.watermark,
+    "autoStudio.sample.motivation": "အဓိပ္ပာယ်ရှိသော ပြောင်းလဲမှုတစ်ခုသည် ကိုယ်တိုင်တည်မြဲစွာ လုပ်ဆောင်နိုင်သော ကတိသေးသေးလေးတစ်ခုမှ စတင်တတ်ပါသည်။ ယနေ့လုပ်နိုင်မည့် ခြေလှမ်းတစ်ခုကို ရွေးချယ်ပြီး ပြီးပြည့်စုံမှုထက် တစ်သမတ်တည်း ကြိုးစားမှုဖြင့် ယုံကြည်မှုကို တည်ဆောက်ပါ။\n\nတိုးတက်မှုနှေးကွေးသည်ဟု ခံစားရသည့်အခါတိုင်း ကြိုးစားမှုတစ်ခုစီသည် ရှေ့ဆက်နေကြောင်း သက်သေဖြစ်သည်ကို သတိရပါ။ အခက်အခဲများမှ သင်ယူပြီး ပြန်လည်စတင်ကာ သင်လိုချင်သော ဘဝကို ဆုံးဖြတ်ချက်တစ်ခုစီဖြင့် တည်ဆောက်ပါ။",
+    "autoStudio.sample.business": "တည်မြဲသော စီးပွားရေးလုပ်ငန်းတစ်ခုသည် ဖောက်သည်များ၏ လိုအပ်ချက်ကို နားလည်ခြင်းမှ စတင်ပါသည်။ သေချာနားထောင်ပါ၊ အသုံးဝင်သော ဖြေရှင်းချက်ကို အနည်းငယ်ဖြင့် စမ်းသပ်ပါ၊ မိမိပေးမည့် ဝန်ဆောင်မှုကို ရှင်းလင်းစွာ ဖော်ပြပါ။\n\nကတိအတိုင်း အမြဲတမ်း ပေးအပ်ပြီး အကြံပြုချက်များမှ သင်ယူခြင်းဖြင့် ယုံကြည်မှုကို တည်ဆောက်ပါ။ အရေးကြီးသည့် အချက်များကို တိုင်းတာပြီး တစ်ဆင့်ချင်း တိုးတက်အောင်လုပ်ကာ အမြန်ကြီးထွားမှုထက် ရေရှည်တန်ဖိုးကို ဦးစားပေးပါ။",
+    "autoStudio.sample.health": "ကျန်းမာပျော်ရွှင်မှုသည် နေ့စဉ်ဘဝတွင် လုပ်ဆောင်နိုင်သော သေးငယ်ပြီး လက်တွေ့ကျသည့် ရွေးချယ်မှုများမှ တိုးပွားလာပါသည်။ အထောက်အကူဖြစ်စေမည့် အလေ့အကျင့်တစ်ခုကို စတင်ပါ၊ အနားယူချိန်ပေးပါ၊ ကိုယ်ခန္ဓာ၏ တုံ့ပြန်မှုကို သတိပြုပါ။\n\nအလေ့အကျင့်ပျက်သွားပါက ရှုံးနိမ့်မှုဟု မယူဆဘဲ ဖြည်းဖြည်းချင်း ပြန်စတင်ပါ။ ရေရှည်ကျန်းမာရေးသည် တည်ငြိမ်သော ခြေလှမ်းများနှင့် လိုအပ်သည့်အခါ အရည်အချင်းပြည့်မီသူထံမှ အကြံဉာဏ်ရယူခြင်းတို့မှ ရရှိပါသည်။",
+    "autoStudio.sample.story": "နေဝင်ချိန်တွင် ခရီးသွားတစ်ဦးသည် မြစ်ကမ်းဘေးရှိ မီးအိမ်ဟောင်းအောက်တွင် ခေါက်ထားသော စာတစ်စောင်ကို တွေ့ရှိခဲ့သည်။ စာထဲတွင် ရွာသားများ နှစ်ပေါင်းများစွာ မကြားရတော့သော နာမည်တစ်ခုနှင့် နားလည်ရန် စောင့်နေသည့် ကတိတစ်ခု ပါဝင်နေသည်။\n\nစာပါ အရိပ်အမြွက်များကို လိုက်ရှာရင်း ခရီးသွားသည် မိတ်ဆွေဖြစ်မှု၊ စိတ်ရှည်မှုနှင့် ဆောင်းရာသီတစ်လျှောက် မီးထွန်းထားခဲ့သော အလင်းရောင်အကြောင်းကို သိရှိလာသည်။ မနက်ခင်းတွင် အိမ်နီးချင်းများက မှတ်မိသမျှကို မျှဝေရန် စုဝေးလာကြပြီး ရွာလေးသည် အထီးကျန်မှု နည်းပါးလာသည်။",
   },
 };
 
-function resetAutoStudioGeneratedScript() {
-  const script = document.getElementById("auto-script-input");
-  const titleInput = document.getElementById("auto-script-title");
-  const titleActions = document.getElementById("auto-ai-title-actions");
-  const titleDisplay = document.getElementById("auto-ai-title-display");
-  if (script?.dataset.autoGenerated === "true") {
-    script.value = "";
-    delete script.dataset.autoGenerated;
-    delete script.dataset.title;
-    delete script.dataset.duration;
-  }
-  if (titleInput?.dataset.autoGenerated === "true") {
-    titleInput.value = "";
-    delete titleInput.dataset.autoGenerated;
-  }
-  if (titleActions) titleActions.hidden = true;
-  if (titleDisplay) titleDisplay.textContent = "";
+function autoStudioText(key) {
+  const language = getUiLanguage() === "en" ? "en" : "my";
+  return AUTO_STUDIO_I18N[language][key] ?? AUTO_STUDIO_I18N.en[key] ?? key;
 }
 
-function resetAutoStudioTitleSuggestions() {
-  const picker = document.getElementById("auto-title-picker");
-  const selectedTitle = document.getElementById("auto-selected-title");
-  const categoryGroup = document.getElementById("auto-category-input-group");
-  const titleButton = document.getElementById("auto-select-title-generate");
-  if (selectedTitle) selectedTitle.value = "";
-  document.getElementById("auto-modern-title-list")?.replaceChildren();
-  document.getElementById("auto-classic-title-list")?.replaceChildren();
-  if (picker) picker.hidden = true;
-  if (titleButton) titleButton.disabled = true;
-  if (categoryGroup) categoryGroup.hidden = document.querySelector('input[name="auto-studio-mode"]:checked')?.value !== "category";
-  resetAutoStudioGeneratedScript();
-}
-
-function renderAutoStudioTitleOptions(listId, titles) {
-  const list = document.getElementById(listId);
-  if (!list) return;
-  list.replaceChildren();
-  titles.forEach((title) => {
-    const option = document.createElement("button");
-    option.type = "button";
-    option.className = "auto-studio-title-option";
-    option.textContent = title;
-    option.setAttribute("aria-pressed", "false");
-    option.addEventListener("click", () => {
-      const selectedTitle = document.getElementById("auto-selected-title");
-      if (selectedTitle) selectedTitle.value = title;
-      document.querySelectorAll(".auto-studio-title-option").forEach((item) => {
-        const isSelected = item === option;
-        item.classList.toggle("selected", isSelected);
-        item.setAttribute("aria-pressed", String(isSelected));
-      });
-      const selectionStatus = document.getElementById("auto-title-selection-status");
-      if (selectionStatus) selectionStatus.textContent = `${uiText("Selected:", "ရွေးချယ်ထားသည်:")} ${title}`;
-      resetAutoStudioGeneratedScript();
-      const generateButton = document.getElementById("auto-select-title-generate");
-      if (generateButton) generateButton.disabled = false;
-    });
-    list.appendChild(option);
+function applyAutoStudioTranslations() {
+  const root = document.getElementById("auto-studio");
+  if (!root) return;
+  root.querySelectorAll("[data-i18n]").forEach((element) => {
+    const value = autoStudioText(element.dataset.i18n);
+    const attributes = element.dataset.i18nAttr;
+    if (attributes) {
+      attributes.split(",").map((attribute) => attribute.trim()).filter(Boolean)
+        .forEach((attribute) => element.setAttribute(attribute, value));
+    } else {
+      element.textContent = value;
+    }
   });
 }
 
-function generateAutoStudioTitles() {
-  const category = document.getElementById("auto-category-select")?.value || "motivation";
-  const titles = autoStudioTitleCatalog[category] || autoStudioTitleCatalog.motivation;
-  const picker = document.getElementById("auto-title-picker");
-  const categoryGroup = document.getElementById("auto-category-input-group");
-  if (!picker) return;
-  resetAutoStudioTitleSuggestions();
-  renderAutoStudioTitleOptions("auto-modern-title-list", titles.modern);
-  renderAutoStudioTitleOptions("auto-classic-title-list", titles.classic);
-  picker.hidden = false;
-  if (categoryGroup) categoryGroup.hidden = true;
-  const selectionStatus = document.getElementById("auto-title-selection-status");
-  if (selectionStatus) selectionStatus.textContent = uiText("Select one title to continue.", "ဆက်လုပ်ရန် ခေါင်းစဉ်တစ်ခု ရွေးပါ။");
-  document.getElementById("auto-select-title-generate")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+const AUTO_STUDIO_CATEGORIES = new Set(["motivation", "business", "health", "story"]);
+let autoStudioDraftTimer = null;
+let autoStudioDraftStatusTimer = null;
+let autoStudioPromptStatusTimer = null;
+let autoStudioGenerationController = null;
+let autoStudioGenerationEpoch = 0;
+let autoStudioMode = null;
+
+function getAutoStudioMode() {
+  const selected = document.querySelector("#auto-studio .auto-studio-mode-option.selected");
+  return selected?.dataset.mode === "category" ? "category" : "script";
 }
 
-function changeAutoStudioTitle() {
-  const picker = document.getElementById("auto-title-picker");
-  const categoryGroup = document.getElementById("auto-category-input-group");
-  if (!picker) return;
-  picker.hidden = false;
-  if (categoryGroup) categoryGroup.hidden = true;
-  const selectedTitle = document.getElementById("auto-selected-title")?.value;
-  const generateButton = document.getElementById("auto-select-title-generate");
-  if (generateButton) generateButton.disabled = !selectedTitle;
-  picker.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function generateAutoStudioScript() {
-  const selectedTitle = document.getElementById("auto-selected-title")?.value.trim();
-  const category = document.getElementById("auto-category-select")?.value || "motivation";
-  const duration = document.getElementById("auto-video-duration")?.value || "30s";
-  const scriptInput = document.getElementById("auto-script-input");
-  const titleInput = document.getElementById("auto-script-title");
-  const titleActions = document.getElementById("auto-ai-title-actions");
-  const titleDisplay = document.getElementById("auto-ai-title-display");
-  const picker = document.getElementById("auto-title-picker");
-  const categoryGroup = document.getElementById("auto-category-input-group");
-  if (!selectedTitle) {
-    window.alert(uiText("Choose one of the generated titles first.", "ဖန်တီးထားသော ခေါင်းစဉ်များထဲမှ တစ်ခုကို အရင်ရွေးပါ။"));
+function setAutoStudioDraftStatus(key, visible = true) {
+  const status = document.getElementById("auto-draft-status");
+  if (!status) return;
+  window.clearTimeout(autoStudioDraftStatusTimer);
+  if (!visible) {
+    status.classList.add("is-hidden");
     return;
   }
-  if (!scriptInput || !titleInput) return;
-
-  const storyBeats = {
-    motivation: [
-      "There is a moment when waiting for the perfect time becomes the very thing keeping you still. You do not need to have every answer before taking the first step.",
-      "Progress is often quiet: one promise kept, one small effort repeated, one setback met with the decision to try again. Those ordinary choices build confidence over time.",
-      "When doubt appears, make the next action smaller and clearer. Finish one useful task today, then use that win as proof that you can keep moving.",
-      "Do not measure your beginning against someone else's middle. Your pace is yours; consistency matters more than a dramatic burst of effort.",
-      "Tomorrow, choose one habit that supports the person you want to become. Protect a little time for it, and return to it even when motivation is low.",
-      "If you stumble, learn what the moment can teach you and begin again without turning one difficult day into a verdict on your future.",
-      "Share your goal with someone who encourages your progress, and ask them to check in. Support can make a good intention easier to sustain.",
-      "Celebrate the work you completed, not only the milestone you have not reached yet. Small evidence of progress deserves to be noticed.",
-      "Start where you are, use what you have, and take the next honest step. A better chapter is built one choice at a time.",
-    ],
-    business: [
-      "A strong business begins by noticing a real problem people want solved. Listen closely before deciding what to build or how to sell it.",
-      "Talk with customers, write down what they actually need, and test a small offer. A simple experiment can teach you more than weeks of guessing.",
-      "Keep your promise clear and deliver it reliably. Trust grows when customers know what to expect and see that you follow through.",
-      "Track a few useful numbers: incoming interest, completed sales, repeat customers, and the cost of serving each one. Let evidence guide your next move.",
-      "Improve one part of the customer experience at a time. Clear communication and dependable support can distinguish a small company from a crowded market.",
-      "Protect cash flow by understanding costs and planning before you expand. Sustainable growth is stronger than growth that cannot be supported.",
-      "Ask for feedback after each delivery and turn recurring comments into practical improvements. Your customers can help shape a better product.",
-      "Build relationships with people who share your standards. Good partners and a reliable team make it easier to keep quality consistent.",
-      "Start with value, measure what works, and keep learning. Lasting businesses are built through useful service and trust earned over time.",
-    ],
-    health: [
-      "Wellbeing is not a single perfect routine. It is a collection of small, realistic choices that support you through ordinary days.",
-      "Begin with one habit that feels manageable, such as taking a short walk, drinking water regularly, or setting aside a calmer bedtime routine.",
-      "Notice how your body responds without expecting instant change. Consistent, comfortable steps are easier to keep than extreme plans.",
-      "Make room for rest and connection as well as movement and meals. Health includes the way you recover and the support around you.",
-      "When a routine gets interrupted, return gently instead of treating it as failure. One missed day does not erase the care you have already given yourself.",
-      "Choose reminders and surroundings that make the helpful option easier. A prepared space can reduce the effort needed to follow through.",
-      "Celebrate improvements in energy, mood, or consistency, not only numbers. Your experience is important information about what works for you.",
-      "If you have a concern or a new symptom, seek advice from a qualified health professional who understands your circumstances.",
-      "Pick one supportive action for today and repeat it when you can. Sustainable wellbeing grows from care that fits real life.",
-    ],
-    story: [
-      "At the edge of the old town, a traveler found a small note tucked beneath the lantern by the river. It carried a name no one had spoken in years.",
-      "The message pointed toward a quiet house on the hill, where a neighbor remembered the promise behind it. The traveler had expected directions, but heard a story instead.",
-      "Long ago, two friends had agreed to meet there after the river thawed. One had left to find work; the other had kept the lantern lit through every winter.",
-      "The traveler followed the path through familiar streets and unfamiliar memories. Each person they met added one detail, until the past began to feel close.",
-      "At the hilltop, the old house stood dark, but the door opened at the first knock. Inside, a small box held a photograph and a letter written in careful ink.",
-      "The letter explained why the meeting never happened, and why the promise still mattered. The traveler understood that the message had been waiting for the right listener.",
-      "By morning, the neighbors had gathered around the lantern. They shared what they remembered, filling the silence with names, laughter, and a little forgiveness.",
-      "The traveler placed the letter beside the photograph and promised to carry the story forward. Some journeys end at a door; others begin when it opens.",
-      "When the light returned to the river, the old town felt different—not because its past had changed, but because someone had finally heard it.",
-    ],
-  };
-  const paragraphCounts = { "30s": 3, "5m": 4, "8m": 5, "10m": 6, "15m": 7, "20m": 8, "30m": 9 };
-  const paragraphs = (storyBeats[category] || storyBeats.motivation).slice(0, paragraphCounts[duration] || 3);
-  titleInput.value = selectedTitle;
-  titleInput.dataset.autoGenerated = "true";
-  scriptInput.value = paragraphs.join("\n\n");
-  scriptInput.dataset.autoGenerated = "true";
-  scriptInput.dataset.title = selectedTitle;
-  scriptInput.dataset.duration = duration;
-  if (titleDisplay) titleDisplay.textContent = selectedTitle;
-  if (titleActions) titleActions.hidden = false;
-  if (picker) picker.hidden = true;
-  if (categoryGroup) categoryGroup.hidden = true;
-  document.getElementById("auto-select-title-generate")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  scriptInput.focus();
+  status.dataset.i18n = key;
+  status.textContent = autoStudioText(key);
+  status.classList.remove("is-hidden");
+  autoStudioDraftStatusTimer = window.setTimeout(() => status.classList.add("is-hidden"), 2000);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  toggleAutoStudioMode(document.querySelector('input[name="auto-studio-mode"]:checked')?.value);
+function updateAutoStudioGenerateState() {
+  const button = document.getElementById("auto-generate-ai-video");
+  if (button) button.disabled = getAutoStudioMode() === "category" && !document.getElementById("auto-category-select")?.value;
+}
+
+function selectAutoStudioCategory(category, options = {}) {
+  const selectedCategory = AUTO_STUDIO_CATEGORIES.has(category) ? category : "";
+  const value = document.getElementById("auto-category-select");
+  if (value) value.value = selectedCategory;
+  document.querySelectorAll("#auto-studio .auto-studio-category-button").forEach((button) => {
+    const selected = button.dataset.category === selectedCategory;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+
+  const hint = document.getElementById("auto-category-hint");
+  const preview = document.getElementById("auto-category-script-preview");
+  const previewText = document.getElementById("auto-category-script-preview-text");
+  if (hint) hint.classList.toggle("is-hidden", Boolean(selectedCategory));
+  if (preview) preview.classList.toggle("is-hidden", getAutoStudioMode() !== "category" || !selectedCategory);
+  if (previewText) previewText.value = selectedCategory ? autoStudioText(`autoStudio.sample.${selectedCategory}`) : "";
+  updateAutoStudioGenerateState();
+  if (!options.silent) scheduleAutoStudioDraftSave();
+}
+
+function resetAutoStudioPreview() {
+  const preview = document.getElementById("preview-autostudio");
+  if (!preview) return;
+  const oldUrl = generatedVideoUrls.auto;
+  if (oldUrl) {
+    URL.revokeObjectURL(oldUrl);
+    delete generatedVideoUrls.auto;
+  }
+
+  preview.querySelectorAll(".generated-output-video, .btn-download-icon, .auto-generation-status, .render-status, .upload-progress, .upload-progress-bar, .auto-upload-progress, .auto-progress, .platform-preview-mock, .platform-mock").forEach((element) => element.remove());
+  preview.querySelectorAll("img").forEach((image) => {
+    if (image.src?.startsWith("blob:")) URL.revokeObjectURL(image.src);
+    image.removeAttribute("src");
+    image.style.display = "none";
+  });
+  const emptyState = preview.querySelector(".preview-empty-state");
+  emptyState?.classList.remove("is-hidden");
+
+  const caption = document.getElementById("caption-wrapper-auto");
+  if (caption) caption.style.display = "none";
+  const watermark = document.getElementById("overlay-wm-auto");
+  if (watermark) {
+    watermark.style.display = "none";
+    watermark.textContent = "";
+  }
+  const autoStudioRoot = document.getElementById("auto-studio");
+  autoStudioRoot?.querySelectorAll(".platform-preview-mock, .platform-mock, .platform-preview").forEach((element) => element.remove());
+  autoStudioRoot?.querySelectorAll(".upload-progress, .upload-progress-bar, .auto-upload-progress, .auto-progress").forEach((element) => element.remove());
+  document.querySelectorAll("#auto-studio .workflow-step.active, #auto-studio .workflow-step.complete").forEach((step) => {
+    step.classList.remove("active", "complete");
+  });
+  document.querySelectorAll("#auto-studio .draft-saved-status").forEach((status) => status.classList.add("is-hidden"));
+  window.clearTimeout(autoStudioDraftStatusTimer);
+}
+
+function rerenderAutoStudioOverlaysFromControls() {
+  const logoInput = document.querySelector('#auto-studio input[type="file"][id="file-auto-logo"]');
+  if (logoInput?.files?.[0]) loadOverlay(logoInput, "auto", "logo");
+  const watermarkImageInput = document.querySelector('#auto-studio input[type="file"][id="file-auto-watermark-image"]');
+  if (watermarkImageInput?.files?.[0]) loadOverlay(watermarkImageInput, "auto", "watermark-image");
+  const watermarkText = document.querySelector("#auto-studio #auto-wm-text, #auto-studio #auto-watermark-text");
+  if (watermarkText?.value.trim()) updateWatermark("auto", watermarkText.value);
+}
+
+function toggleAutoStudioMode(mode, options = {}) {
+  const selectedMode = mode === "category" ? "category" : "script";
+  const previousMode = autoStudioMode || getAutoStudioMode();
+  const changed = previousMode !== selectedMode;
+
+  if (changed && !options.initial) {
+    if (autoStudioGenerationController) autoStudioGenerationController.abort();
+    autoStudioGenerationEpoch += 1;
+    resetAutoStudioPreview();
+    setAutoStudioDraftStatus("autoStudio.draftRestored", false);
+    if (selectedMode === "script") {
+      const category = document.getElementById("auto-category-select");
+      if (category) category.value = "";
+      const categoryPreviewText = document.getElementById("auto-category-script-preview-text");
+      if (categoryPreviewText) categoryPreviewText.value = "";
+    } else {
+      const script = document.getElementById("auto-script-input");
+      if (script) script.value = "";
+    }
+  }
+
+  autoStudioMode = selectedMode;
+  document.querySelectorAll("#auto-studio .auto-studio-mode-option[data-mode]").forEach((button) => {
+    const selected = button.dataset.mode === selectedMode;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  document.querySelectorAll("#auto-studio .auto-studio-field-wrapper[data-mode]").forEach((wrapper) => {
+    wrapper.classList.toggle("is-hidden", wrapper.dataset.mode !== selectedMode);
+  });
+
+  if (changed && !options.initial && selectedMode === "script") selectAutoStudioCategory("", { silent: true });
+  else selectAutoStudioCategory(document.getElementById("auto-category-select")?.value || "", { silent: true });
+
+  const categoryPreview = document.getElementById("auto-category-script-preview");
+  const hasCategory = Boolean(document.getElementById("auto-category-select")?.value);
+  if (categoryPreview) categoryPreview.classList.toggle("is-hidden", selectedMode !== "category" || !hasCategory);
+  updateAutoStudioGenerateState();
+
+  if (changed && !options.initial) {
+    rerenderAutoStudioOverlaysFromControls();
+    scheduleAutoStudioDraftSave();
+  }
+}
+
+function getAutoStudioDraftSnapshot() {
+  const mode = getAutoStudioMode();
+  const voiceState = getVoicePanelState("auto");
+  const watermarkInput = document.querySelector("#auto-studio #auto-wm-text, #auto-studio #auto-watermark-text");
+  const watermarkToggle = document.querySelector("#auto-studio #auto-use-text-watermark, #auto-studio input[name='useTextWatermark']");
+  const logoPosition = document.querySelector("#auto-studio #auto-logo-position, #auto-studio #auto-logo-position-select");
+  const logoWidth = document.querySelector("#auto-studio #auto-logo-width, #auto-studio #auto-logo-size");
+  const logoOpacity = document.querySelector("#auto-studio #auto-logo-opacity");
+  const ratio = document.querySelector("#auto-studio .ratio-group .btn-option.active")?.dataset.ratio || "16-9";
+  const category = mode === "category" ? (document.getElementById("auto-category-select")?.value || "") : "";
+  const watermarkText = watermarkInput?.value || "";
+  return {
+    mode,
+    script: mode === "script" ? (document.getElementById("auto-script-input")?.value || "") : "",
+    category,
+    voice: voiceState.selectedVoice || "thiha",
+    ratio,
+    logoPosition: logoPosition?.value || "top-right",
+    logoWidth: Number(logoWidth?.value || 100),
+    logoOpacity: Number(logoOpacity?.value || 1),
+    watermarkText,
+    useTextWatermark: watermarkToggle ? Boolean(watermarkToggle.checked) : Boolean(watermarkText),
+    savedAt: new Date().toISOString(),
+  };
+}
+
+function persistAutoStudioDraft() {
+  try {
+    localStorage.setItem(AUTO_STUDIO_DRAFT_KEY, JSON.stringify(getAutoStudioDraftSnapshot()));
+    return true;
+  } catch (error) {
+    console.warn("Could not persist the Auto Studio draft:", error);
+    return false;
+  }
+}
+
+function scheduleAutoStudioDraftSave() {
+  window.clearTimeout(autoStudioDraftTimer);
+  autoStudioDraftTimer = window.setTimeout(persistAutoStudioDraft, 300);
+}
+
+function saveAutoStudioDraft() {
+  window.clearTimeout(autoStudioDraftTimer);
+  if (persistAutoStudioDraft()) setAutoStudioDraftStatus("autoStudio.draftSaved");
+}
+
+function clearAutoStudioDraft() {
+  window.clearTimeout(autoStudioDraftTimer);
+  try {
+    localStorage.removeItem(AUTO_STUDIO_DRAFT_KEY);
+  } catch (error) {
+    console.warn("Could not clear the Auto Studio draft:", error);
+  }
+  setAutoStudioDraftStatus("autoStudio.draftRestored", false);
+}
+
+function restoreAutoStudioOptionalControls(draft) {
+  const root = document.getElementById("auto-studio");
+  if (!root) return;
+  const controls = [
+    ["#auto-logo-position, #auto-logo-position-select", draft.logoPosition],
+    ["#auto-logo-width, #auto-logo-size", draft.logoWidth],
+    ["#auto-logo-opacity", draft.logoOpacity],
+    ["#auto-wm-text, #auto-watermark-text", draft.watermarkText],
+    ["#auto-use-text-watermark, input[name='useTextWatermark']", draft.useTextWatermark],
+  ];
+  controls.forEach(([selector, value]) => {
+    const element = root.querySelector(selector);
+    if (!element || value == null) return;
+    if (element.type === "checkbox") element.checked = Boolean(value);
+    else element.value = String(value);
+  });
+}
+
+function initializeAutoStudio() {
+  const root = document.getElementById("auto-studio");
+  if (!root) return;
+  let draft = null;
+  try {
+    const saved = localStorage.getItem(AUTO_STUDIO_DRAFT_KEY);
+    if (saved) draft = JSON.parse(saved);
+  } catch (error) {
+    console.warn("Could not restore the Auto Studio draft:", error);
+  }
+
+  const mode = draft?.mode === "category" ? "category" : "script";
+  const script = document.getElementById("auto-script-input");
+  if (script) script.value = mode === "script" && typeof draft?.script === "string" ? draft.script : "";
+  const category = mode === "category" && AUTO_STUDIO_CATEGORIES.has(draft?.category) ? draft.category : "";
+  const categoryInput = document.getElementById("auto-category-select");
+  if (categoryInput) categoryInput.value = category;
+
+  autoStudioMode = null;
+  toggleAutoStudioMode(mode, { initial: true });
+  selectAutoStudioCategory(category, { silent: true });
+  restoreAutoStudioOptionalControls(draft || {});
+
+  if (draft?.voice && Object.values(voiceData).flat().some((voice) => voice.id === draft.voice)) {
+    selectVoice("auto", draft.voice);
+  }
+  if (["16-9", "9-16", "1-1"].includes(draft?.ratio)) {
+    const ratioGroup = root.querySelector(".ratio-group");
+    const ratioButton = ratioGroup?.querySelector(`[data-ratio="${draft.ratio}"]`);
+    ratioGroup?.querySelectorAll(".btn-option").forEach((button) => button.classList.toggle("active", button === ratioButton));
+    const preview = document.getElementById("preview-autostudio");
+    preview?.classList.remove("ratio-16-9", "ratio-9-16", "ratio-1-1");
+    preview?.classList.add(`ratio-${draft.ratio}`);
+  }
+  rerenderAutoStudioOverlaysFromControls();
+
+  root.addEventListener("input", scheduleAutoStudioDraftSave);
+  root.addEventListener("change", scheduleAutoStudioDraftSave);
+  root.addEventListener("click", (event) => {
+    if (event.target.closest("#auto-clear-draft, #auto-save-draft, #auto-copy-ai-prompt")) return;
+    if (event.target.closest(".auto-studio-mode-option, .auto-studio-category-button, .ratio-group .btn-option, .voice-option-select, .voice-language-toggle")) {
+      window.setTimeout(scheduleAutoStudioDraftSave, 0);
+    }
+  });
+
+  applyAutoStudioTranslations();
+  updateAutoStudioGenerateState();
+  if (draft) setAutoStudioDraftStatus("autoStudio.draftRestored");
+}
+
+document.addEventListener("DOMContentLoaded", initializeAutoStudio);
+
+document.addEventListener("click", (event) => {
+  const categoryButton = event.target.closest("#auto-studio .auto-studio-category-button");
+  if (categoryButton) selectAutoStudioCategory(categoryButton.dataset.category);
 });
 
 function showAutoStudioGenerationStatus(preview, mode) {
   preview.querySelector(".auto-generation-status")?.remove();
   const labels = mode === "category"
     ? [
-        uiText("Writing Script...", "ဇာတ်ညွှန်း ရေးနေသည်..."),
-        uiText("Generating Voice...", "အသံ ဖန်တီးနေသည်..."),
-        uiText("Fetching Images...", "ပုံများ ပြင်ဆင်နေသည်..."),
-        uiText("Rendering Video...", "ဗီဒီယို ဖန်တီးနေသည်..."),
+        "autoStudio.writingScript",
+        "autoStudio.generatingVoice",
+        "autoStudio.fetchingImages",
+        "autoStudio.renderingVideo",
       ]
     : [
-        uiText("Generating Voice...", "အသံ ဖန်တီးနေသည်..."),
-        uiText("Fetching Images...", "ပုံများ ပြင်ဆင်နေသည်..."),
-        uiText("Rendering Video...", "ဗီဒီယို ဖန်တီးနေသည်..."),
+        "autoStudio.generatingVoice",
+        "autoStudio.fetchingImages",
+        "autoStudio.renderingVideo",
       ];
   const overlay = document.createElement("div");
   overlay.className = "auto-generation-status";
   overlay.setAttribute("role", "status");
   overlay.setAttribute("aria-live", "polite");
   overlay.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><strong class="auto-generation-stage"></strong><div class="auto-generation-progress" aria-hidden="true"><span></span></div><p></p>';
-  overlay.querySelector("p").textContent = uiText(
-    "Creating your video, voice and visuals. This may take a few minutes.",
-    "ဗီဒီယို၊ အသံနှင့် ရုပ်ပုံများကို ဖန်တီးနေပါသည်။ မိနစ်အနည်းငယ် ကြာနိုင်ပါသည်။",
-  );
+  const note = overlay.querySelector("p");
+  note.dataset.i18n = "autoStudio.generationNote";
+  note.textContent = autoStudioText(note.dataset.i18n);
   preview.appendChild(overlay);
   const stageText = overlay.querySelector(".auto-generation-stage");
   let stageIndex = 0;
-  const updateStage = () => { stageText.textContent = labels[stageIndex]; };
+  const updateStage = () => {
+    stageText.dataset.i18n = labels[stageIndex];
+    stageText.textContent = autoStudioText(stageText.dataset.i18n);
+  };
   updateStage();
   const interval = window.setInterval(() => {
     stageIndex = Math.min(stageIndex + 1, labels.length - 1);
@@ -2052,43 +2244,101 @@ function showAutoStudioGenerationStatus(preview, mode) {
   };
 }
 
+function showAutoStudioGeneratedVideo(blob) {
+  const preview = document.getElementById("preview-autostudio");
+  if (!preview) return;
+  resetAutoStudioPreview();
+  const url = URL.createObjectURL(blob);
+  generatedVideoUrls.auto = url;
+  const video = document.createElement("video");
+  video.id = "generated-video-auto";
+  video.className = "generated-output-video";
+  video.src = url;
+  video.controls = true;
+  video.autoplay = true;
+  video.playsInline = true;
+  video.controlsList = "nofullscreen";
+  video.setAttribute("controlsList", "nofullscreen");
+  video.style.cssText = "position:absolute; inset:0; z-index:1; width:100%; height:100%; object-fit:contain; background:#000;";
+  preview.prepend(video);
+  preview.querySelector(".preview-empty-state")?.classList.add("is-hidden");
+
+  const download = document.createElement("a");
+  download.className = "btn-download-icon";
+  download.href = url;
+  download.download = "redcat-auto-video.mp4";
+  download.title = autoStudioText("autoStudio.downloadVideo");
+  download.setAttribute("aria-label", download.title);
+  download.innerHTML = '<i class="fa-solid fa-download" aria-hidden="true"></i>';
+  preview.appendChild(download);
+  rerenderAutoStudioOverlaysFromControls();
+}
+
+async function copyAutoStudioPrompts() {
+  const text = `LOGO_PROMPT: "${AUTO_STUDIO_PROMPTS.logo}"\nWATERMARK_PROMPT: "${AUTO_STUDIO_PROMPTS.watermark}"`;
+  let copied = false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } else {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      copied = document.execCommand("copy");
+      field.remove();
+    }
+  } catch (error) {
+    console.warn("Could not copy Auto Studio prompt templates:", error);
+  }
+  const status = document.getElementById("auto-prompt-copy-status");
+  if (status) {
+    window.clearTimeout(autoStudioPromptStatusTimer);
+    status.dataset.i18n = copied ? "autoStudio.promptsCopied" : "autoStudio.promptsCopyFailed";
+    status.textContent = autoStudioText(status.dataset.i18n);
+    status.classList.remove("is-hidden");
+    autoStudioPromptStatusTimer = window.setTimeout(() => status.classList.add("is-hidden"), 2500);
+  }
+}
+
 async function generateAutoStudioVideo() {
   const button = document.getElementById("auto-generate-ai-video");
   const preview = document.getElementById("preview-autostudio");
-  const workflowMode = document.querySelector('input[name="auto-studio-mode"]:checked')?.value === "category"
-    ? "category"
-    : "script";
+  const workflowMode = getAutoStudioMode();
   const scriptInput = document.getElementById("auto-script-input");
-  const titleInput = document.getElementById("auto-script-title");
-  const title = String(titleInput?.value || "").trim();
-  const content = String(scriptInput?.value || "").trim();
+  const script = String(scriptInput?.value || "").trim();
+  const category = document.getElementById("auto-category-select")?.value || "";
+  const content = workflowMode === "category" ? category : script;
   if (!button || !preview) return;
-  if (workflowMode === "category" && !title) {
-    window.alert(uiText("Generate titles and select one before continuing.", "ဆက်မလုပ်မီ ခေါင်းစဉ်များထုတ်ပြီး တစ်ခုရွေးပါ။"));
-    document.getElementById("auto-category-input-group")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (workflowMode === "category" && !category) {
+    document.getElementById("auto-category-hint")?.classList.remove("is-hidden");
+    document.querySelector("#auto-studio .auto-studio-category-button")?.focus();
     return;
   }
-  if (!content) {
-    if (workflowMode === "category") {
-      window.alert(uiText("Generate a script, then review or edit it before rendering.", "ဗီဒီယိုမဖန်တီးမီ ဇာတ်ညွှန်းထုတ်ပြီး စစ်ဆေးပြင်ဆင်ပါ။"));
-      document.getElementById("auto-title-picker")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      return;
-    }
-    window.alert(uiText("Enter your script first.", "ဇာတ်ညွှန်းကို အရင်ထည့်ပါ။"));
+  if (workflowMode === "script" && !script) {
+    window.alert(autoStudioText("autoStudio.enterScript"));
     scriptInput?.focus();
     return;
   }
 
   const planUsage = window.RedCatPlanUsage;
   if (!planUsage || typeof planUsage.runIfAllowed !== "function") {
-    window.alert(uiText("The export controls failed to load. Refresh the page and try again.", "ထုတ်ယူမှုစနစ် မဖွင့်နိုင်ပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။"));
+    window.alert(autoStudioText("autoStudio.planControlsError"));
     return;
   }
 
   const originalMarkup = button.innerHTML;
+  const requestEpoch = ++autoStudioGenerationEpoch;
+  const controller = new AbortController();
+  autoStudioGenerationController = controller;
   const status = showAutoStudioGenerationStatus(preview, workflowMode);
   button.disabled = true;
-  button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>${uiText("Generating AI video…", "AI ဗီဒီယို ဖန်တီးနေသည်…")}</span>`;
+  button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span data-i18n="autoStudio.generating"></span>';
+  applyAutoStudioTranslations();
 
   try {
     const result = await planUsage.runIfAllowed(async () => {
@@ -2096,14 +2346,12 @@ async function generateAutoStudioVideo() {
       const selectedVoice = Object.values(voiceData).flat().find((voice) => voice.id === voiceState.selectedVoice) || voiceData.my[0];
       const ratio = document.querySelector("#auto-studio .ratio-group .btn-option.active")?.dataset.ratio || "16-9";
       const formData = new FormData();
-      // Category mode has already generated a script in the browser; send that reviewed text to the renderer.
-      formData.append("mode", "script");
+      formData.append("mode", workflowMode);
       formData.append("content", content);
-      if (title) formData.append("title", title);
       formData.append("voice", getEdgeTtsVoiceId(selectedVoice));
       formData.append("ratio", ratio);
-      console.log("Sending Auto-Studio request to:", AUTO_API_URL, { workflowMode, renderMode: "script", title, ratio, voice: selectedVoice.id });
-      const response = await fetch(AUTO_API_URL, { method: "POST", body: formData });
+      console.log("Sending Auto-Studio request to:", AUTO_API_URL, { mode: workflowMode, category: workflowMode === "category" ? category : undefined, ratio, voice: selectedVoice.id });
+      const response = await fetch(AUTO_API_URL, { method: "POST", body: formData, signal: controller.signal });
       if (!response.ok) {
         const details = await response.text();
         throw new Error(`Auto-Studio generation failed (${response.status}): ${details}`);
@@ -2113,23 +2361,32 @@ async function generateAutoStudioVideo() {
       return { success: true, blob };
     });
 
+    if (requestEpoch !== autoStudioGenerationEpoch) return;
     if (result.success) {
-      showGeneratedVideo("auto", result.result.blob);
+      showAutoStudioGeneratedVideo(result.result.blob);
       refreshPlanUsageUI();
     } else if (result.code === "plan-limit-reached") {
-      const period = result.allowance.reason === "weekly-limit" ? "weekly" : "daily";
-      window.alert(uiText(
-        `The ${result.allowance.planKey} plan's ${period} export limit has been reached.`,
-        `${result.allowance.planKey} အစီအစဉ်၏ ${period} ထုတ်ယူမှုကန့်သတ်ချက် ပြည့်သွားပါပြီ။`,
-      ));
+      const period = result.allowance.reason === "weekly-limit" ? "autoStudio.weekly" : "autoStudio.daily";
+      const message = autoStudioText("autoStudio.planLimitReached")
+        .replace("{{plan}}", result.allowance.planKey)
+        .replace("{{period}}", autoStudioText(period));
+      window.alert(message);
     } else {
       if (result.error) console.error("Auto-Studio generation failed:", result.error);
-      window.alert(uiText("AI video generation failed. Please try again.", "AI ဗီဒီယို ဖန်တီးမှု မအောင်မြင်ပါ။ ထပ်မံကြိုးစားပါ။"));
+      window.alert(autoStudioText("autoStudio.generationFailed"));
+    }
+  } catch (error) {
+    if (error?.name !== "AbortError" && requestEpoch === autoStudioGenerationEpoch) {
+      console.error("Auto-Studio generation failed:", error);
+      window.alert(autoStudioText("autoStudio.generationFailed"));
     }
   } finally {
     status.remove();
     button.disabled = false;
     button.innerHTML = originalMarkup;
+    applyAutoStudioTranslations();
+    if (autoStudioGenerationController === controller) autoStudioGenerationController = null;
+    updateAutoStudioGenerateState();
   }
 }
 
