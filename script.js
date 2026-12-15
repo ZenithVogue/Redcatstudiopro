@@ -1899,7 +1899,7 @@ const AUTO_STUDIO_I18N = {
     "autoStudio.ideaTemplate8": "ကျွမ်းကျင်သူတွေ မပြောပြတဲ့ {{category}} ရဲ့ အရေးကြီးဆုံးအချက်",
     "autoStudio.ideaTemplate9": "ဒီ {{category}} နည်းလမ်းက ရလဒ်ကောင်းတစ်ခု ဖန်တီးပေးနိုင်တယ်",
     "autoStudio.ideaTemplate10": "{{category}} အကြောင်း စိတ်ဝင်စားစရာ အချက် ၁၀ ချက်",
-    "autoStudio.mockScript1": "ဒီနေ့ ကျွန်ုပ်တို့ {{title}} အကြောင်း လေ့လာကြပါမယ်။",
+    "autoStudio.mockScript1": "ဒီနေ့ အဓိက အကြောင်းအရာကို အတူတကွ လေ့လာကြပါမယ်။",
     "autoStudio.mockScript2": "အရေးကြီးဆုံးက အချက်အလက်ကို နားလည်ပြီး လက်တွေ့အသုံးချနိုင်ဖို့ ဖြစ်ပါတယ်။",
     "autoStudio.mockScript3": "သေးငယ်တဲ့ ခြေလှမ်းတစ်ခုကနေ စတင်ပြီး တစ်ဆင့်ချင်း တိုးတက်အောင် လုပ်ဆောင်ပါ။",
     "autoStudio.mockScript4": "အခက်အခဲတွေကို သင်ခန်းစာအဖြစ်ယူပြီး ကြိုးစားမှုကို ဆက်လက်ထိန်းသိမ်းပါ။",
@@ -1996,7 +1996,7 @@ const AUTO_STUDIO_I18N = {
     "autoStudio.ideaTemplate8": "ကျွမ်းကျင်သူတွေ မပြောပြတဲ့ {{category}} ရဲ့ အရေးကြီးဆုံးအချက်",
     "autoStudio.ideaTemplate9": "ဒီ {{category}} နည်းလမ်းက ရလဒ်ကောင်းတစ်ခု ဖန်တီးပေးနိုင်တယ်",
     "autoStudio.ideaTemplate10": "{{category}} အကြောင်း စိတ်ဝင်စားစရာ အချက် ၁၀ ချက်",
-    "autoStudio.mockScript1": "ဒီနေ့ ကျွန်ုပ်တို့ {{title}} အကြောင်း လေ့လာကြပါမယ်။",
+    "autoStudio.mockScript1": "ဒီနေ့ အဓိက အကြောင်းအရာကို အတူတကွ လေ့လာကြပါမယ်။",
     "autoStudio.mockScript2": "အရေးကြီးဆုံးက အချက်အလက်ကို နားလည်ပြီး လက်တွေ့အသုံးချနိုင်ဖို့ ဖြစ်ပါတယ်။",
     "autoStudio.mockScript3": "သေးငယ်တဲ့ ခြေလှမ်းတစ်ခုကနေ စတင်ပြီး တစ်ဆင့်ချင်း တိုးတက်အောင် လုပ်ဆောင်ပါ။",
     "autoStudio.mockScript4": "အခက်အခဲတွေကို သင်ခန်းစာအဖြစ်ယူပြီး ကြိုးစားမှုကို ဆက်လက်ထိန်းသိမ်းပါ။",
@@ -2428,10 +2428,11 @@ function generateAutoStudioScriptMock() {
   const count = DURATION_OPTIONS.find((option) => option.value === duration)?.mockLines || DURATION_OPTIONS[0].mockLines;
   const lines = [];
   for (let index = 1; index <= count; index += 1) {
-    lines.push(autoStudioText(`autoStudio.mockScript${index}`).replace(/\{\{title\}\}/g, autoStudioSelectedIdea));
+    lines.push(autoStudioText(`autoStudio.mockScript${index}`));
   }
   const output = document.getElementById("auto-category-script-preview-text");
-  if (output) output.value = `${autoStudioSelectedIdea}\n\n${lines.join("\n\n")}`;
+  // Idea title is UI-only. It must never appear in the exported MP4.
+  if (output) output.value = lines.join("\n\n");
   document.getElementById("auto-category-script-preview")?.classList.remove("is-hidden");
   updateAutoStudioGenerateState();
   // TODO: Replace this client-side mock with the future script-generation endpoint.
