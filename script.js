@@ -1842,16 +1842,7 @@ function showApiKeyToast(message) {
   toast.textContent = message; toast.classList.add("visible"); clearTimeout(showApiKeyToast.timer);
   showApiKeyToast.timer = setTimeout(() => toast.classList.remove("visible"), 1500);
 }
-function setupGeminiKeyBanner() {
-  const banner = document.getElementById("gemini-key-banner"); if (!banner) return;
-  const dismissed = localStorage.getItem("redcat.apiKeyBannerDismissed") === "1";
-  const refresh = () => { banner.hidden = Boolean(window.getGeminiKey()) || localStorage.getItem("redcat.apiKeyBannerDismissed") === "1"; };
-  document.getElementById("gemini-key-banner-open")?.addEventListener("click", () => { document.querySelector('[data-target="api-keys"]')?.click(); });
-  document.getElementById("gemini-key-banner-dismiss")?.addEventListener("click", () => { localStorage.setItem("redcat.apiKeyBannerDismissed", "1"); refresh(); });
-  if (!dismissed) refresh();
-  window.addEventListener("redcat:gemini-key-changed", refresh);
-}
-document.addEventListener("DOMContentLoaded", setupGeminiKeyBanner);
+
 function setupGeminiApiKeySettings() {
   const input = document.getElementById("gemini-api-key"); if (!input) return;
   document.querySelectorAll("[data-provider=gemini] a.api-link").forEach((link) => { link.href = PROVIDER_LINKS.gemini; });

@@ -68,3 +68,16 @@
 - [ ] Tablet at 768px, 834px, and 1024px: no sidebar toggle, fixed 280px sidebar, stacked dashboard when needed, and no horizontal scroll.
 - [ ] Desktop above 1024px: sidebar and layout remain unchanged.
 - [ ] Verify light/dark mode, reduced-motion behavior, and no browser console errors.
+
+## API-key prompt removal
+
+- Removed the Gemini API-key prompt banner and its add-key/dismiss controls from Auto Studio; no page renders a prompt banner asking users to add a key.
+- Kept the sidebar `API Keys` item and API Keys page save, clear, test, and activation behavior unchanged.
+
+### API-key prompt regression checklist
+
+- [ ] Dashboard renders without a blue Gemini API-key banner, toast, or add-key prompt.
+- [ ] Auto Studio renders without a blue Gemini API-key banner, toast, or add-key prompt.
+- [ ] Other pages do not show an API-key add prompt; only the sidebar `API Keys` item exposes the settings page.
+- [ ] API Keys page saves a key, shows Saved status, and subsequent AI/export requests include the saved key.
+- [ ] API Keys page clear/test controls still work.
