@@ -1,8 +1,9 @@
 // ================== English / Burmese UI localization ==================
-const LANGUAGE_STORAGE_KEY = "redcat-language";
+const LANGUAGE_STORAGE_KEY = "redcat.lang";
 
 function getUiLanguage() {
-  return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "en" ? "en" : "my";
+  try { return (localStorage.getItem(LANGUAGE_STORAGE_KEY) || localStorage.getItem("redcat-language")) === "en" ? "en" : "my"; }
+  catch (_) { return "my"; }
 }
 
 function uiText(english, burmese) {
@@ -36,7 +37,8 @@ function changeLanguage(lang) {
     }
   });
 
-  localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  try { localStorage.setItem(LANGUAGE_STORAGE_KEY, language); } catch (_) {}
+  document.querySelectorAll("[data-language]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.language === language)));
   if (typeof applyAutoStudioTranslations === "function") applyAutoStudioTranslations();
   if (typeof renderAutoStudioScriptStyles === "function") renderAutoStudioScriptStyles();
   const selector = document.getElementById("voice-lang-select");
@@ -49,8 +51,8 @@ function changeLanguage(lang) {
 document.addEventListener("DOMContentLoaded", function () {
   // Theme Toggle
   const themeToggle = document.getElementById("themeToggle");
-  if (!themeToggle.checked) document.body.classList.add("dark-mode");
-  themeToggle.addEventListener("change", () => {
+  if (themeToggle && !themeToggle.checked) document.body.classList.add("dark-mode");
+  themeToggle?.addEventListener("change", () => {
     if (themeToggle.checked) document.body.classList.remove("dark-mode");
     else document.body.classList.add("dark-mode");
   });
@@ -106,8 +108,8 @@ document.addEventListener("DOMContentLoaded", function () {
 document.addEventListener("DOMContentLoaded", function () {
   // 1. Theme Toggle
   const themeToggle = document.getElementById("themeToggle");
-  if (!themeToggle.checked) document.body.classList.add("dark-mode");
-  themeToggle.addEventListener("change", () => {
+  if (themeToggle && !themeToggle.checked) document.body.classList.add("dark-mode");
+  themeToggle?.addEventListener("change", () => {
     if (themeToggle.checked) document.body.classList.remove("dark-mode");
     else document.body.classList.add("dark-mode");
   });
@@ -368,8 +370,8 @@ function makeDraggable(element) {
 document.addEventListener("DOMContentLoaded", function () {
   // 1. Theme Toggle
   const themeToggle = document.getElementById("themeToggle");
-  if (!themeToggle.checked) document.body.classList.add("dark-mode");
-  themeToggle.addEventListener("change", () => {
+  if (themeToggle && !themeToggle.checked) document.body.classList.add("dark-mode");
+  themeToggle?.addEventListener("change", () => {
     if (themeToggle.checked) document.body.classList.remove("dark-mode");
     else document.body.classList.add("dark-mode");
   });
@@ -3097,13 +3099,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeToggle = document.getElementById("themeToggle");
   if (themeToggle) {
     let savedTheme = null;
-    try { savedTheme = localStorage.getItem("redcat-theme"); } catch (_) {}
+    try { savedTheme = localStorage.getItem("redcat.theme") || localStorage.getItem("redcat-theme"); } catch (_) {}
     if (savedTheme === "dark") themeToggle.checked = false;
     else if (savedTheme === "light") themeToggle.checked = true;
     document.body.classList.toggle("dark-mode", !themeToggle.checked);
     themeToggle.addEventListener("change", () => {
       document.body.classList.toggle("dark-mode", !themeToggle.checked);
-      try { localStorage.setItem("redcat-theme", themeToggle.checked ? "light" : "dark"); } catch (_) {}
+      try { localStorage.setItem("redcat.theme", themeToggle.checked ? "light" : "dark"); } catch (_) {}
     });
   }
 
@@ -4627,3 +4629,44 @@ generateAutoStudioScriptMock = async function() {
   if (!script) return;
   output.value = script; document.getElementById("auto-category-script-preview")?.classList.remove("is-hidden"); setAutoStudioResolvedStyle(request.script_style === "auto" ? resolved : "", "script"); updateAutoStudioGenerateState();
 };
+
+// Persistent premium theme and language controls shared by sidebar and mobile header.
+function syncStudioThemeControls(dark) {
+  document.querySelectorAll(".theme-icon-toggle").forEach((button) => {
+    button.setAttribute("aria-pressed", String(dark));
+    const label = getUiLanguage() === "en"
+      ? (dark ? "Switch to light theme" : "Switch to dark theme")
+      : (dark ? "အလင်းရောင် အပြင်အဆင်သို့ ပြောင်းရန်" : "အမှောင် အပြင်အဆင်သို့ ပြောင်းရန်");
+    button.setAttribute("aria-label", label);
+  });
+}
+function initializePremiumControls() {
+  let savedTheme = "";
+  try {
+    savedTheme = localStorage.getItem("redcat.theme") || localStorage.getItem("redcat-theme") || "";
+    if (!savedTheme) {
+      savedTheme = window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      localStorage.setItem("redcat.theme", savedTheme);
+    } else if (!localStorage.getItem("redcat.theme")) localStorage.setItem("redcat.theme", savedTheme);
+  } catch (_) { savedTheme = window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
+  document.body.classList.toggle("dark-mode", savedTheme === "dark");
+  syncStudioThemeControls(savedTheme === "dark");
+  changeLanguage(getUiLanguage());
+  document.addEventListener("click", (event) => {
+    const themeButton = event.target.closest(".theme-icon-toggle");
+    if (themeButton) {
+      const dark = !document.body.classList.contains("dark-mode");
+      document.body.classList.toggle("dark-mode", dark);
+      try { localStorage.setItem("redcat.theme", dark ? "dark" : "light"); } catch (_) {}
+      syncStudioThemeControls(dark);
+    }
+    const languageButton = event.target.closest("[data-language]");
+    if (languageButton) changeLanguage(languageButton.dataset.language);
+  });
+  const login = document.getElementById("btn-login");
+  const create = document.getElementById("btn-create-account");
+  const sidebarCreate = document.getElementById("sidebar-create-account");
+  login?.addEventListener("click", () => { if (create) create.hidden = true; if (sidebarCreate) sidebarCreate.hidden = true; });
+  document.querySelector("#profile .btn-login")?.addEventListener("click", () => { if (create) create.hidden = false; if (sidebarCreate) sidebarCreate.hidden = false; });
+}
+document.addEventListener("DOMContentLoaded", initializePremiumControls);

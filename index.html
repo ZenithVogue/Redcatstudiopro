@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="my">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,11 +15,21 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <script>(function(){try{let t=localStorage.getItem("redcat.theme")||localStorage.getItem("redcat-theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark")document.body.classList.add("dark-mode");}catch(_){}})();</script>
     <header class="mobile-header">
       <a class="mobile-logo" href="index.html" aria-label="Red Cat Studio home" data-en="Red Cat Studio home" data-mm="Red Cat Studio ပင်မစာမျက်နှာ" data-en-aria-label="Red Cat Studio home" data-mm-aria-label="Red Cat Studio ပင်မစာမျက်နှာ">
         <i class="fa-solid fa-cat" aria-hidden="true"></i>
         <span><span data-en="Red Cat Studio" data-mm="Red Cat Studio">Red Cat Studio</span></span>
       </a>
+      <div class="mobile-header-settings" aria-label="Quick settings">
+        <div class="language-toggle" role="group" aria-label="Language">
+          <button type="button" data-language="my" data-en="MY" data-mm="မြန်မာ" aria-label="မြန်မာ" data-en-aria-label="Burmese">မြန်မာ</button>
+          <button type="button" data-language="en" data-en="EN" data-mm="EN" aria-label="English" data-en-aria-label="English">EN</button>
+        </div>
+        <button class="theme-icon-toggle" type="button" aria-label="Switch theme" aria-pressed="false" data-en-aria-label="Switch theme" data-mm-aria-label="အပြင်အဆင်ပြောင်းရန်">
+          <span class="theme-icon sun"><i class="fa-solid fa-sun" aria-hidden="true"></i></span><span class="theme-icon moon"><i class="fa-solid fa-moon" aria-hidden="true"></i></span><span class="theme-toggle-thumb"></span>
+        </button>
+      </div>
       <button
         class="mobile-menu-toggle"
         id="mobile-menu-toggle"
@@ -60,19 +70,21 @@
       </ul>
 
       <div class="sidebar-bottom">
-        <div class="setting-item">
-          <span><span data-en="Language" data-mm="ဘာသာစကား">Language</span></span>
-          <select id="voice-lang-select" onchange="changeLanguage(this.value)">
-            <option value="my" data-en="Burmese" data-mm="မြန်မာ">မြန်မာ</option>
-            <option value="en" data-en="English" data-mm="အင်္ဂလိပ်">English</option>
-          </select>
+        <a class="sidebar-create-account" id="sidebar-create-account" href="signup.html">
+          <i class="fa-solid fa-user-plus" aria-hidden="true"></i><span data-en="Create Account" data-mm="အကောင့်ဖွင့်ရန်">အကောင့်ဖွင့်ရန်</span>
+        </a>
+        <div class="sidebar-setting-row">
+          <span data-en="Language" data-mm="ဘာသာစကား">ဘာသာစကား</span>
+          <div class="language-toggle" role="group" aria-label="Language">
+            <button type="button" data-language="my" data-en="MY" data-mm="မြန်မာ" aria-label="မြန်မာ" data-en-aria-label="Burmese">မြန်မာ</button>
+            <button type="button" data-language="en" data-en="EN" data-mm="EN" aria-label="English" data-en-aria-label="English">EN</button>
+          </div>
         </div>
-        <div class="setting-item">
-          <span><span data-en="Theme" data-mm="အပြင်အဆင်">Theme</span></span>
-          <label class="switch">
-            <input type="checkbox" id="themeToggle" checked />
-            <span class="slider"></span>
-          </label>
+        <div class="sidebar-setting-row">
+          <span data-en="Theme" data-mm="အပြင်အဆင်">အပြင်အဆင်</span>
+          <button class="theme-icon-toggle" id="theme-toggle-sidebar" type="button" aria-label="Switch theme" aria-pressed="false" data-en-aria-label="Switch theme" data-mm-aria-label="အပြင်အဆင်ပြောင်းရန်">
+            <span class="theme-icon sun"><i class="fa-solid fa-sun" aria-hidden="true"></i></span><span class="theme-icon moon"><i class="fa-solid fa-moon" aria-hidden="true"></i></span><span class="theme-toggle-thumb"></span>
+          </button>
         </div>
       </div>
     </aside>
@@ -83,8 +95,9 @@
       <header class="top-header">
         <div class="header-left"></div>
         <div class="header-right">
+          <a class="btn-create-account" id="btn-create-account" href="signup.html"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><span data-en="Create Account" data-mm="အကောင့်ဖွင့်ရန်">အကောင့်ဖွင့်ရန်</span></a>
           <a class="btn-login" id="btn-login" href="login.html">
-            <span data-en="Create Account / Login" data-mm="အကောင့်ဖွင့်ရန် / ဝင်ရောက်ရန်">Create Account / Login</span>
+            <span data-en="Log in" data-mm="ဝင်ရောက်ရန်">ဝင်ရောက်ရန်</span>
           </a>
           <div class="user-credits" id="user-credits" style="display: none">
             <span class="credit-badge"
