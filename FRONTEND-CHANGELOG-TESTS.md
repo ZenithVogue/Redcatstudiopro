@@ -48,3 +48,9 @@
 - [ ] Test Burmese and English UI, dark mode, and the ≤768px sidebar drawer; inspect browser console for errors.
 - [ ] With the backend available, verify duration/pitch, captions, logo, watermark, and visuals in the actual MP4 against preview. These export checks require backend integration and are not certified by frontend-only static checks.
 - [ ] Export PNG, JPG, and SVG photo logos from both Dashboard and Auto Studio; verify SVG conversion to PNG keeps transparency and no server-side ImageMagick dependency is needed.
+
+## Multi-audio Dashboard additions
+
+- Dashboard accepts up to 30 MP3, WAV, M4A, AAC, or OGG audio segments with drag/reorder and mobile-friendly arrow controls.
+- Segment names/order metadata persist in `redcat.dashboardAudios`; bulk volume/speed persist in `redcat.audioBulk`.
+- Bulk controls and optional per-segment overrides are sent as `volume`, `speed`, and `audio_overrides`; Auto Studio remains unchanged.

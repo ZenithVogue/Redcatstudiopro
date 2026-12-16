@@ -526,6 +526,52 @@ function removeVisual(type) {
   }
 }
 
+const DASHBOARD_AUDIOS_KEY = "redcat.dashboardAudios";
+const DASHBOARD_AUDIO_BULK_KEY = "redcat.audioBulk";
+let dashboardAudios = [];
+let dashboardAudioBulk = { volume: 1, speed: 1 };
+function formatAudioDuration(seconds) { if (!Number.isFinite(seconds) || seconds <= 0) return "—"; const total = Math.round(seconds); return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`; }
+function getDashboardAudioTotalDuration() { return dashboardAudios.reduce((total, item) => { const override = item.override; const speed = Number(override?.speed || dashboardAudioBulk.speed || 1); return total + (Number(item.duration) || 0) / speed; }, 0); }
+function showDashboardAudioError(message) { const node = document.getElementById("dashboard-audio-error"); if (node) { node.textContent = message || ""; node.hidden = !message; } }
+function persistDashboardAudioOrder() { try { localStorage.setItem(DASHBOARD_AUDIOS_KEY, JSON.stringify(dashboardAudios.map((item) => ({ name: item.file.name, duration: item.duration, override: item.override || null })))); localStorage.setItem(DASHBOARD_AUDIO_BULK_KEY, JSON.stringify(dashboardAudioBulk)); } catch (_) {} }
+function updateDashboardAudioTotal() { const total = getDashboardAudioTotalDuration(); const node = document.getElementById("dashboard-audio-total"); if (node) node.textContent = `${uiText("Total", "စုစုပေါင်း")}: ${formatAudioDuration(total)}`; const player = document.getElementById("dash-audio"); if (player && dashboardAudios[0] && !player.src) player.src = dashboardAudios[0].url; updateDashboardAudioTimeline(); }
+function moveDashboardAudio(from, to) { if (from < 0 || to < 0 || to >= dashboardAudios.length || from === to) return; const [item] = dashboardAudios.splice(from, 1); dashboardAudios.splice(to, 0, item); renderDashboardAudios(); persistDashboardAudioOrder(); }
+function removeDashboardAudio(index) { const item = dashboardAudios[index]; if (item?.url) URL.revokeObjectURL(item.url); dashboardAudios.splice(index, 1); renderDashboardAudios(); persistDashboardAudioOrder(); updateDashboardAudioTotal(); updateWorkflowFromUploads(); }
+function renderDashboardAudios() {
+  const list = document.getElementById("dashboard-audio-list"); if (!list) return; list.replaceChildren();
+  dashboardAudios.forEach((item, index) => {
+    const row = document.createElement("article"); row.className = "dashboard-audio-row"; row.draggable = true;
+    const number = document.createElement("span"); number.className = "dashboard-audio-number"; number.textContent = String(index + 1);
+    const details = document.createElement("div"); details.className = "dashboard-audio-details";
+    const name = document.createElement("span"); name.className = "dashboard-audio-name"; name.textContent = item.file.name; name.title = item.file.name;
+    const duration = document.createElement("span"); duration.className = "dashboard-audio-row-duration"; duration.textContent = formatAudioDuration(item.duration);
+    details.append(name, duration);
+    const preview = document.createElement("audio"); preview.className = "dashboard-audio-preview"; preview.controls = true; preview.preload = "metadata"; preview.src = item.url;
+    const actions = document.createElement("div"); actions.className = "dashboard-audio-row-actions";
+    const up = document.createElement("button"); up.type = "button"; up.className = "btn-sm"; up.textContent = "↑"; up.disabled = index === 0; up.onclick = () => moveDashboardAudio(index, index - 1);
+    const down = document.createElement("button"); down.type = "button"; down.className = "btn-sm"; down.textContent = "↓"; down.disabled = index === dashboardAudios.length - 1; down.onclick = () => moveDashboardAudio(index, index + 1);
+    const overrideToggle = document.createElement("button"); overrideToggle.type = "button"; overrideToggle.className = "btn-sm dashboard-audio-override-toggle"; overrideToggle.textContent = uiText("Adjust this segment", "ဒီအပိုင်းကို သီးသန့်ချိန်ညှိမည်"); overrideToggle.setAttribute("aria-expanded", String(Boolean(item.override))); overrideToggle.onclick = () => { item.override = item.override ? null : { volume: dashboardAudioBulk.volume, speed: dashboardAudioBulk.speed }; renderDashboardAudios(); persistDashboardAudioOrder(); updateDashboardAudioTotal(); };
+    const remove = document.createElement("button"); remove.type = "button"; remove.className = "dashboard-visual-remove"; remove.textContent = "×"; remove.onclick = () => removeDashboardAudio(index);
+    actions.append(up, down, overrideToggle, remove); row.append(number, details, preview, actions);
+    if (item.override) { const panel = document.createElement("div"); panel.className = "dashboard-audio-override-panel"; panel.innerHTML = `<label>${uiText("Volume", "အသံအတိုးအကျယ်")} <output>${Math.round(item.override.volume * 100)}%</output><input type="range" min="0" max="2" step="0.01" value="${item.override.volume}"></label><label>${uiText("Speed", "အမြန်နှုန်း")} <output>${Number(item.override.speed).toFixed(1)}x</output><input type="range" min="0.5" max="2" step="0.1" value="${item.override.speed}"></label>`; const inputs = panel.querySelectorAll("input"); inputs[0].oninput = (event) => { item.override.volume = Number(event.target.value); renderDashboardAudios(); persistDashboardAudioOrder(); updateDashboardAudioTotal(); }; inputs[1].oninput = (event) => { item.override.speed = Number(event.target.value); renderDashboardAudios(); persistDashboardAudioOrder(); updateDashboardAudioTotal(); }; row.appendChild(panel); }
+    if (item.override) { const badge = document.createElement("span"); badge.className = "dashboard-audio-override-badge"; badge.textContent = "•"; badge.title = uiText("Override active", "သီးသန့်ချိန်ညှိမှု ဖွင့်ထားသည်"); row.appendChild(badge); }
+    row.addEventListener("dragstart", (event) => { event.dataTransfer.setData("text/plain", String(index)); }); row.addEventListener("dragover", (event) => event.preventDefault()); row.addEventListener("drop", (event) => { event.preventDefault(); moveDashboardAudio(Number(event.dataTransfer.getData("text/plain")), index); }); list.appendChild(row);
+  });
+  updateDashboardAudioTotal();
+}
+async function addDashboardAudioFiles(fileList) {
+  const files = Array.from(fileList || []); if (!files.length) return;
+  const allowed = files.filter((file) => ["audio/mpeg", "audio/wav", "audio/x-wav", "audio/mp4", "audio/aac", "audio/ogg"].includes(file.type) || /\.(mp3|wav|m4a|aac|ogg)$/i.test(file.name));
+  if (allowed.length !== files.length) showDashboardAudioError(uiText("Only MP3, WAV, M4A, AAC, and OGG files are supported.", "MP3၊ WAV၊ M4A၊ AAC နှင့် OGG ဖိုင်များကိုသာ အသုံးပြုနိုင်ပါသည်။")); else showDashboardAudioError("");
+  const room = Math.max(0, 30 - dashboardAudios.length); if (allowed.length > room) showDashboardAudioError(uiText("You can add up to 30 audio segments.", "အသံအပိုင်း ၃၀ အထိ ထည့်နိုင်ပါသည်။"));
+  for (const file of allowed.slice(0, room)) { const url = URL.createObjectURL(file); const item = { file, url, duration: 0, override: null }; await new Promise((resolve) => { const probe = new Audio(); probe.preload = "metadata"; probe.onloadedmetadata = () => { item.duration = Number(probe.duration) || 0; resolve(); }; probe.onerror = resolve; probe.src = url; }); dashboardAudios.push(item); }
+  renderDashboardAudios(); persistDashboardAudioOrder(); showDraftSaved(); updateWorkflowFromUploads();
+}
+function setupDashboardAudioControls() {
+  try { const saved = JSON.parse(localStorage.getItem(DASHBOARD_AUDIO_BULK_KEY) || "{}"); dashboardAudioBulk.volume = Math.min(2, Math.max(0, Number(saved.volume) || 1)); dashboardAudioBulk.speed = Math.min(2, Math.max(.5, Number(saved.speed) || 1)); } catch (_) {}
+  const volume = document.getElementById("dashboard-audio-bulk-volume"); const speed = document.getElementById("dashboard-audio-bulk-speed"); const update = () => { dashboardAudioBulk.volume = Number(volume?.value || 1); dashboardAudioBulk.speed = Number(speed?.value || 1); const vo = document.getElementById("dashboard-audio-bulk-volume-value"); const so = document.getElementById("dashboard-audio-bulk-speed-value"); if (vo) vo.textContent = `${Math.round(dashboardAudioBulk.volume * 100)}%`; if (so) so.textContent = `${dashboardAudioBulk.speed.toFixed(1)}x`; persistDashboardAudioOrder(); updateDashboardAudioTotal(); }; if (volume) { volume.value = String(dashboardAudioBulk.volume); volume.addEventListener("input", update); } if (speed) { speed.value = String(dashboardAudioBulk.speed); speed.addEventListener("input", update); } update(); }
+document.addEventListener("DOMContentLoaded", setupDashboardAudioControls);
+
 function loadAudio(input, playerBoxId, audioId) {
   const playerBox = document.getElementById(playerBoxId);
   const audioTag = document.getElementById(audioId);
@@ -567,6 +613,7 @@ function removeAudio(playerBoxId, inputId) {
 }
 
 function clearDashboardMedia() {
+  if (typeof dashboardAudios !== "undefined") { dashboardAudios.forEach((item) => { if (item.url) URL.revokeObjectURL(item.url); }); dashboardAudios.length = 0; renderDashboardAudios(); persistDashboardAudioOrder(); }
   removeAudio("dash-audio-player-box", "file-dash-audio");
   removeAudio("dash-bgm-player-box", "file-dash-bgm");
   removeVisual("dashboard");
@@ -2801,6 +2848,7 @@ async function generateAutoStudioVideo() {
       const formData = appendGeminiKey(new FormData());
       formData.append("mode", workflowMode);
       formData.append("content", content);
+      formData.append("volume", "1");
       // The selected idea title is UI-only; send the reviewed script separately when in category mode.
       if (workflowMode === "category" && categoryScript) formData.append("script", categoryScript);
       formData.append("voice", getEdgeTtsVoiceId(selectedVoice));
@@ -3218,7 +3266,7 @@ function setWorkflowStep(step) {
 }
 
 function updateWorkflowFromUploads() {
-  const hasAudio = Boolean(document.getElementById("file-dash-audio")?.files?.length || document.getElementById("tts-audio-dash")?.dataset.objectUrl);
+  const hasAudio = Boolean(dashboardAudios.length || document.getElementById("file-dash-audio")?.files?.length || document.getElementById("tts-audio-dash")?.dataset.objectUrl);
   const hasVisual = Boolean(document.getElementById("file-dash-visual")?.files?.length);
   setWorkflowStep(hasAudio && hasVisual ? 2 : 1);
 }
@@ -3855,6 +3903,7 @@ let autoScriptRequestController = null;
 let restoredBadgeTimeout = null;
 
 function getDashboardAudioDuration() {
+  if (dashboardAudios.length) { const total = getDashboardAudioTotalDuration(); return total > 0 ? total : null; }
   const player = document.getElementById("dash-audio");
   return Number.isFinite(player?.duration) && player.duration > 0 ? player.duration : null;
 }
@@ -4236,10 +4285,10 @@ generateVideoProcess = async function(studio) {
       const voicePlayer = document.getElementById("tts-audio-dash");
       const audioUrl = voicePlayer?.dataset.objectUrl;
       const selected = dashboardVisuals.filter((item) => item.use);
-      if ((!audioInput?.files?.[0] && !audioUrl) || !selected.length) return { success: false, code: "missing-inputs" };
-      let audioFile = audioInput.files[0], audioName = audioFile?.name || "generated-voice.mp3";
-      if (audioUrl) { const response = await fetch(audioUrl); if (!response.ok) throw new Error("Could not read generated voice audio."); audioFile = await response.blob(); audioName = voicePlayer.dataset.audioFilename || audioName; }
-      const form = appendGeminiKey(new FormData()); form.append("audio", audioFile, audioName);
+      if ((!dashboardAudios.length && !audioInput?.files?.[0] && !audioUrl) || !selected.length) return { success: false, code: "missing-inputs" };
+      const form = appendGeminiKey(new FormData());
+      if (dashboardAudios.length) { dashboardAudios.forEach((item) => form.append("audios", item.file, item.file.name)); form.append("audio_overrides", JSON.stringify(dashboardAudios.map((item, index) => item.override ? ({ index, volume: item.override.volume, speed: item.override.speed }) : null).filter(Boolean))); }
+      else { let audioFile = audioInput.files[0], audioName = audioFile?.name || "generated-voice.mp3"; if (audioUrl) { const response = await fetch(audioUrl); if (!response.ok) throw new Error("Could not read generated voice audio."); audioFile = await response.blob(); audioName = voicePlayer.dataset.audioFilename || audioName; } form.append("audio", audioFile, audioName); }
       selected.forEach((item) => form.append("visuals", item.file, item.file.name));
       const ratio = document.querySelector("#dashboard .ratio-group .btn-option.active")?.dataset.ratio || "16-9";
       form.append("ratio", ratio);
@@ -4254,8 +4303,9 @@ generateVideoProcess = async function(studio) {
       form.append("watermark_text", document.getElementById("dash-wm-text")?.value.trim() || "");
       form.append("watermark_font", "NotoSansMyanmar-Bold"); form.append("watermark_size", "0");
       form.append("watermark_position", "bottom-right"); form.append("watermark_opacity", "0.5"); form.append("watermark_color", "#ffffff");
-      const speed = Number(document.getElementById("dash-audio-speed")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
+      const speed = dashboardAudios.length ? dashboardAudioBulk.speed : Number(document.getElementById("dash-audio-speed")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
       form.append("speed", String(Math.min(2, Math.max(.5, speed))));
+      if (dashboardAudios.length) form.append("volume", String(Math.min(2, Math.max(0, dashboardAudioBulk.volume))));
       const preview = document.getElementById("preview-dashboard"); const status = showRenderStatus(preview);
       try {
         const response = await fetch(API_URL, { method: "POST", body: form });
@@ -4309,7 +4359,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 // Keep existing Dashboard preview/workflow helpers compatible with the multi-file queue.
 const legacyUpdateWorkflowFromUploads = updateWorkflowFromUploads;
 updateWorkflowFromUploads = function() {
-  const hasAudio = Boolean(document.getElementById("file-dash-audio")?.files?.length || document.getElementById("tts-audio-dash")?.dataset.objectUrl);
+  const hasAudio = Boolean(dashboardAudios.length || document.getElementById("file-dash-audio")?.files?.length || document.getElementById("tts-audio-dash")?.dataset.objectUrl);
   const hasVisual = dashboardVisuals.some((item) => item.use);
   setWorkflowStep(hasAudio && hasVisual ? 2 : 1);
 };

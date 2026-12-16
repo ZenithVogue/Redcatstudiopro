@@ -204,21 +204,10 @@
                 </button>
               </div>
               <div class="upload-row">
-                <div
-                  class="upload-box"
-                  onclick="document.getElementById('file-dash-audio').click()"
-                >
+                <div class="upload-box dashboard-audio-picker" onclick="document.getElementById('file-dash-audio').click()">
                   <i class="fa-solid fa-music"></i>
-                  <p><span data-en="Upload Audio" data-mm="အသံဖိုင် တင်ရန်">Upload Audio</span><br /><small><span data-en="(MP3, WAV)" data-mm="(MP3, WAV)">(MP3, WAV)</span></small></p>
-                  <input
-                    type="file"
-                    id="file-dash-audio"
-                    accept="audio/*"
-                    style="display: none"
-                    onchange="
-                      loadAudio(this, 'dash-audio-player-box', 'dash-audio')
-                    "
-                  />
+                  <p><span data-en="Add audio segments" data-mm="အသံအပိုင်းများ ထည့်ရန်">Add audio segments</span><br /><small><span data-en="MP3 / WAV / M4A / AAC / OGG · up to 30" data-mm="MP3 / WAV / M4A / AAC / OGG · အများဆုံး ၃၀ ခု">MP3 / WAV / M4A / AAC / OGG · up to 30</span></small></p>
+                  <input type="file" id="file-dash-audio" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/ogg,.mp3,.wav,.m4a,.aac,.ogg" multiple style="display: none" onchange="addDashboardAudioFiles(this.files); this.value=''" />
                 </div>
                 <div class="upload-box dashboard-image-picker" onclick="document.getElementById('file-dash-visual').click()">
                   <i class="fa-regular fa-images" aria-hidden="true"></i>
@@ -227,6 +216,18 @@
                 </div>
               </div>
               <p id="dashboard-visual-error" class="dashboard-visual-error" role="alert" aria-live="polite" hidden></p>
+              <p id="dashboard-audio-error" class="dashboard-visual-error" role="alert" aria-live="polite" hidden></p>
+              <div class="dashboard-audio-list-card" aria-labelledby="dashboard-audio-list-title">
+                <div class="dashboard-audio-list-heading"><strong id="dashboard-audio-list-title" data-en="Audio segments" data-mm="အသံအပိုင်းများ">Audio segments</strong><span id="dashboard-audio-total" class="dashboard-audio-duration" data-en="Total: —" data-mm="စုစုပေါင်း: —">Total: —</span></div>
+                <div id="dashboard-audio-list" class="dashboard-audio-list"></div>
+              </div>
+              <div class="dashboard-audio-bulk-card">
+                <div class="dashboard-audio-list-heading"><strong data-en="Audio settings (for all)" data-mm="အသံ ဆက်တင်များ (အားလုံးအတွက်)">Audio settings (for all)</strong></div>
+                <p class="dashboard-audio-bulk-note" data-en="Volume and speed apply to every segment. Total duration is recalculated." data-mm="အသံအတိုးအကျယ်နှင့် အမြန်နှုန်းကို အပိုင်းအားလုံးတွင် သုံးပါမည်။ စုစုပေါင်းကြာချိန်ကို ပြန်တွက်ပါမည်။">Volume and speed apply to every segment. Total duration is recalculated.</p>
+                <div class="dashboard-audio-bulk-control"><label for="dashboard-audio-bulk-volume" data-en="Volume" data-mm="အသံအတိုးအကျယ်">Volume</label><output id="dashboard-audio-bulk-volume-value">100%</output><input id="dashboard-audio-bulk-volume" type="range" min="0" max="2" step="0.01" value="1" /></div>
+                <div class="dashboard-audio-bulk-control"><label for="dashboard-audio-bulk-speed" data-en="Speed" data-mm="အမြန်နှုန်း">Speed</label><output id="dashboard-audio-bulk-speed-value">1.0x</output><input id="dashboard-audio-bulk-speed" type="range" min="0.5" max="2" step="0.1" value="1" /></div>
+              </div>
+
               <div id="dashboard-audio-first-hint" class="dashboard-audio-hint" role="note" hidden data-en="Upload audio first — images will be paced to its duration." data-mm="အသံကို အရင်တင်ပါ — ပုံများကို အသံအရှည်အတိုင်း စီပေးပါမည်။">Upload audio first — images will be paced to its duration.</div>
               <div class="dashboard-visual-timeline">
                 <div class="dashboard-visual-timeline-heading"><strong data-en="Visual timeline" data-mm="ပုံအစီအစဉ်">Visual timeline</strong><span id="dashboard-audio-duration" class="dashboard-audio-duration" data-en="Audio duration: —" data-mm="အသံကြာချိန်: —">Audio duration: —</span></div>
