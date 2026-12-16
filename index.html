@@ -626,6 +626,14 @@
                         <button type="button" class="color-dot" aria-label="Pink" title="Pink" style="background:#FF69B4" onclick="updateCaptionStyle('dash', 'bgColor', '#FF69B4', this)"></button>
                         <input type="color" id="cap-bg-wheel-dash" value="#000000" class="color-wheel-input" aria-label="Custom caption background box color" onchange="updateCaptionStyle('dash', 'bgColor', this.value)" />
                       </div>
+                      <span class="section-label"><span data-en="Box Width / Padding X" data-mm="အကွက် အလျား">Box Width / Padding X</span></span>
+                      <div class="slider-group caption-box-padding-control">
+                        <input id="caption-box-pad-x-dash" type="range" min="0" max="60" step="1" value="12" oninput="updateCaptionBoxPadding('dash', 'x', this.value)" /><span id="caption-box-pad-x-value-dash">12px</span>
+                      </div>
+                      <span class="section-label"><span data-en="Box Height / Padding Y" data-mm="အကွက် အနံ">Box Height / Padding Y</span></span>
+                      <div class="slider-group caption-box-padding-control">
+                        <input id="caption-box-pad-y-dash" type="range" min="0" max="60" step="1" value="6" oninput="updateCaptionBoxPadding('dash', 'y', this.value)" /><span id="caption-box-pad-y-value-dash">6px</span>
+                      </div>
                       <span class="section-label"><span data-en="Round Corner" data-mm="ထောင့်ဝိုင်းမှု">Round Corner</span></span>
                       <div class="slider-group">
                         <input
@@ -1064,6 +1072,14 @@
                         <button type="button" class="color-dot" aria-label="Green" title="Green" style="background:#20B26B" onclick="updateCaptionStyle('auto', 'bgColor', '#20B26B', this)"></button>
                         <button type="button" class="color-dot" aria-label="Pink" title="Pink" style="background:#FF69B4" onclick="updateCaptionStyle('auto', 'bgColor', '#FF69B4', this)"></button>
                         <input type="color" id="cap-bg-wheel-auto" value="#000000" class="color-wheel-input" aria-label="Custom caption background box color" onchange="updateCaptionStyle('auto', 'bgColor', this.value)" />
+                      </div>
+                      <span class="section-label"><span data-en="Box Width / Padding X" data-mm="အကွက် အလျား">Box Width / Padding X</span></span>
+                      <div class="slider-group caption-box-padding-control">
+                        <input id="caption-box-pad-x-auto" type="range" min="0" max="60" step="1" value="12" oninput="updateCaptionBoxPadding('auto', 'x', this.value)" /><span id="caption-box-pad-x-value-auto">12px</span>
+                      </div>
+                      <span class="section-label"><span data-en="Box Height / Padding Y" data-mm="အကွက် အနံ">Box Height / Padding Y</span></span>
+                      <div class="slider-group caption-box-padding-control">
+                        <input id="caption-box-pad-y-auto" type="range" min="0" max="60" step="1" value="6" oninput="updateCaptionBoxPadding('auto', 'y', this.value)" /><span id="caption-box-pad-y-value-auto">6px</span>
                       </div>
                       <span class="section-label"><span data-en="Round Corner" data-mm="ထောင့်ဝိုင်းမှု">Round Corner</span></span>
                       <div class="slider-group">

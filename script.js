@@ -775,12 +775,16 @@ let captionStates = {
     bgRadius: "5px",
     outlineColor: "#000000",
     outlineWidth: "2px",
+    boxPadX: 12,
+    boxPadY: 6,
   },
   auto: {
     bgColor: "#000000",
     bgRadius: "5px",
     outlineColor: "#000000",
     outlineWidth: "2px",
+    boxPadX: 12,
+    boxPadY: 6,
   },
 };
 
@@ -861,6 +865,67 @@ function updateCaptionStyle(type, property, value, element) {
     document.getElementById(`cap-radius-val-${type}`).innerText = value;
     applyBgStyle(type);
   }
+}
+
+const CAPTION_BOX_PADDING_KEY = "redcat.captionBoxPad";
+const AUDIO_SPEED_KEY = "redcat.audioSpeed";
+
+function updateCaptionBoxPadding(type, axis, rawValue) {
+  const value = Math.min(60, Math.max(0, Math.round(Number(rawValue) || 0)));
+  if (!captionStates[type]) return;
+  if (axis === "x") captionStates[type].boxPadX = value;
+  else captionStates[type].boxPadY = value;
+  const wrapper = document.getElementById(`caption-wrapper-${type}`);
+  if (wrapper) {
+    wrapper.style.setProperty("--box-pad-x", `${captionStates[type].boxPadX}px`);
+    wrapper.style.setProperty("--box-pad-y", `${captionStates[type].boxPadY}px`);
+  }
+  const input = document.getElementById(`caption-box-pad-${axis}-${type}`);
+  const output = document.getElementById(`caption-box-pad-${axis}-value-${type}`);
+  if (input) input.value = String(value);
+  if (output) output.textContent = `${value}px`;
+  try {
+    const stored = JSON.parse(localStorage.getItem(CAPTION_BOX_PADDING_KEY) || "{}") || {};
+    stored[type] = { x: captionStates[type].boxPadX, y: captionStates[type].boxPadY };
+    localStorage.setItem(CAPTION_BOX_PADDING_KEY, JSON.stringify(stored));
+  } catch (error) { console.warn("Could not save caption box padding:", error); }
+  clampElementToPreview(wrapper);
+}
+
+function initializeCaptionBoxPadding() {
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem(CAPTION_BOX_PADDING_KEY) || "{}") || {}; } catch (_) {}
+  ["dash", "auto"].forEach((type) => {
+    updateCaptionBoxPadding(type, "x", stored[type]?.x ?? 12);
+    updateCaptionBoxPadding(type, "y", stored[type]?.y ?? 6);
+  });
+}
+
+function getCaptionExportData(prefix) {
+  const type = prefix === "dash" ? "dash" : "auto";
+  const wrapper = document.getElementById(`caption-wrapper-${type}`);
+  const text = document.getElementById(`caption-text-${type}`);
+  const size = document.querySelector(`#${prefix}-caption-settings input[type="range"]`);
+  const preview = wrapper?.closest(".video-preview");
+  const left = Number.parseFloat(wrapper?.style.left || "") || (preview ? (preview.clientWidth - wrapper.clientWidth) / 2 : 0);
+  const top = Number.parseFloat(wrapper?.style.top || "") || (preview ? preview.clientHeight * 0.8 : 0);
+  const position = { x: preview?.clientWidth ? left / preview.clientWidth : 0.5, y: preview?.clientHeight ? top / preview.clientHeight : 0.8 };
+  return {
+    enabled: Boolean(document.getElementById(`toggle-${prefix}-caption`)?.checked),
+    text: text?.innerText?.trim() || "",
+    start: 0, end: 3600,
+    font_size: Number.parseFloat(size?.value || "18") || 18,
+    color: text?.style.color || "#FFD700",
+    outline_color: captionStates[type]?.outlineColor || "#000000",
+    outline_width: Number.parseInt(captionStates[type]?.outlineWidth || "2", 10) || 0,
+    bg_enabled: Boolean(document.getElementById(`toggle-bg-${type}`)?.checked),
+    bg_color: captionStates[type]?.bgColor || "#000000",
+    bg_opacity: 0.7,
+    corner_radius: Number.parseInt(captionStates[type]?.bgRadius || "5", 10) || 0,
+    box_pad_x: captionStates[type]?.boxPadX ?? 12,
+    box_pad_y: captionStates[type]?.boxPadY ?? 6,
+    position,
+  };
 }
 
 // Outline ကို အလုပ်လုပ်စေမယ့် function
@@ -1299,6 +1364,7 @@ function refreshVoicePanels() {
 }
 
 document.addEventListener("DOMContentLoaded", refreshVoicePanels);
+document.addEventListener("DOMContentLoaded", initializeCaptionBoxPadding);
 
 function changeVoice(voiceId, studio = "auto") {
   const language = Object.keys(voiceData).find((key) => voiceData[key].some((voice) => voice.id === voiceId));
@@ -1428,6 +1494,7 @@ function updateVoiceValue(type, value, studio = "auto") {
     if (slider) slider.value = String(amount);
     if (output) output.textContent = `${amount.toFixed(1)}x`;
     if (previewAudioObj) previewAudioObj.playbackRate = amount;
+    try { localStorage.setItem(AUDIO_SPEED_KEY, String(amount)); } catch (_) {}
   } else if (type === "pitch") {
     const slider = document.getElementById(`voice-pitch-slider-${studio}`);
     if (slider) slider.value = String(amount);
@@ -1788,6 +1855,7 @@ function showGeneratedVideo(studio, blob) {
   video.controls = true;
   video.autoplay = true;
   video.playsInline = true;
+  video.playbackRate = Number(document.getElementById(studio === "auto" ? "voice-speed-slider-auto" : "dash-audio-speed")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
   video.controlsList = "nofullscreen";
   video.setAttribute("controlsList", "nofullscreen");
   video.style.cssText = "position:absolute; inset:0; z-index:1; width:100%; height:100%; object-fit:contain; background:#000;";
@@ -2506,6 +2574,10 @@ function initializeAutoStudio() {
   if (!root) return;
   renderAutoStudioDurationOptions();
   initializeAutoStudioLogoSettings();
+  try {
+    const savedSpeed = Number(localStorage.getItem(AUDIO_SPEED_KEY) || 1);
+    ["dash-audio-speed", "voice-speed-slider-dash", "voice-speed-slider-auto"].forEach((id) => { const input = document.getElementById(id); if (input) input.value = String(Math.min(2, Math.max(0.5, savedSpeed))); });
+  } catch (_) {}
   let savedDuration = "60s";
   try {
     savedDuration = localStorage.getItem(AUTO_STUDIO_DURATION_KEY) || "60s";
@@ -2588,6 +2660,7 @@ function showAutoStudioGeneratedVideo(blob) {
   video.controls = true;
   video.autoplay = true;
   video.playsInline = true;
+  video.playbackRate = Number(document.getElementById("voice-speed-slider-auto")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
   video.controlsList = "nofullscreen";
   video.setAttribute("controlsList", "nofullscreen");
   video.style.cssText = "position:absolute; inset:0; z-index:1; width:100%; height:100%; object-fit:contain; background:#000;";
@@ -2695,6 +2768,9 @@ async function generateAutoStudioVideo() {
       formData.append("voice", getEdgeTtsVoiceId(selectedVoice));
       formData.append("ratio", ratio);
       formData.append("duration", duration);
+      const autoSpeed = Number(document.getElementById("voice-speed-slider-auto")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
+      formData.append("speed", String(Math.min(2, Math.max(0.5, autoSpeed))));
+      formData.append("captions_data", JSON.stringify(getCaptionExportData("auto")));
       const watermarkEnabled = Boolean(document.getElementById("auto-watermark-text-toggle")?.checked);
       const logoFile = watermarkEnabled ? null : document.getElementById("file-auto-logo")?.files?.[0];
       const watermarkText = watermarkEnabled ? document.getElementById("watermark-text")?.value.trim() || "" : "";
@@ -2826,12 +2902,7 @@ async function generateVideoProcess(studio) {
           `#${prefix}-caption-settings input[type="range"]`,
         );
         const captionColorInput = document.getElementById(`cap-color-wheel-${prefix}`);
-        const captionsData = {
-          enabled: Boolean(captionToggle?.checked),
-          text: captionTextElement?.innerText?.trim() || "",
-          size: Number.parseFloat(captionSizeSlider?.value || "18") || 18,
-          color: captionColorInput?.value || "#FFD700",
-        };
+        const captionsData = getCaptionExportData(prefix);
         formData.append("captions_data", JSON.stringify(captionsData));
 
         const logoInput = document.getElementById(`file-${prefix}-logo`);
@@ -2847,6 +2918,10 @@ async function generateVideoProcess(studio) {
         const logoOpacity = document.getElementById(`${prefix}-logo-opacity`);
         formData.append("logo_width", logoSize?.value || "100");
         formData.append("logo_opacity", logoOpacity?.value || "1");
+        formData.append("logo_position", prefix === "auto" ? autoStudioLogoPosition : "top-right");
+        const speedInput = document.getElementById(prefix === "auto" ? "voice-speed-slider-auto" : "dash-audio-speed");
+        const exportSpeed = Number(speedInput?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
+        formData.append("speed", String(Math.min(2, Math.max(0.5, exportSpeed))));
 
         console.log("Sending request to:", API_URL);
         const response = await fetch(API_URL, {
@@ -3039,7 +3114,9 @@ function updateMediaControl(audioId, property, rawValue) {
     if (output) output.textContent = `${Math.round(value * 100)}%`;
   } else if (property === "speed") {
     audio.playbackRate = value;
+    document.querySelectorAll(".uploaded-visual, .generated-output-video").forEach((media) => { media.playbackRate = value; });
     if (output) output.textContent = `${value.toFixed(1)}x`;
+    try { localStorage.setItem(AUDIO_SPEED_KEY, String(value)); } catch (_) {}
   }
 }
 

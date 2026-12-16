@@ -5425,3 +5425,17 @@ body.dark-mode #auto-studio .auto-studio-prompt-copy-status { color: #6ee7a5; }
   #auto-studio .watermark-controls { width: 100%; }
   #auto-studio .logo-position-button { min-height: 43px; font-size: .64rem; }
 }
+
+/* Export caption box padding mirrors the live preview. */
+.caption-wrapper {
+  --box-pad-x: 12px;
+  --box-pad-y: 6px;
+  padding: var(--box-pad-y) var(--box-pad-x);
+}
+.preview-center-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+.caption-box-padding-control { margin-bottom: 6px; }
