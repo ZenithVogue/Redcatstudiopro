@@ -54,3 +54,17 @@
 - Dashboard accepts up to 30 MP3, WAV, M4A, AAC, or OGG audio segments with drag/reorder and mobile-friendly arrow controls.
 - Segment names/order metadata persist in `redcat.dashboardAudios`; bulk volume/speed persist in `redcat.audioBulk`.
 - Bulk controls and optional per-segment overrides are sent as `volume`, `speed`, and `audio_overrides`; Auto Studio remains unchanged.
+
+## Mobile menu and tablet responsive additions
+
+- Added a phone-only sidebar drawer toggle with accessible bars/close icons, backdrop dismissal, Escape handling, focus trapping, focus return, and no persisted drawer state.
+- Added phone reflow for the dashboard, horizontally scrolling tabs, stacked upload tiles, two-column logo positions, touch-sized controls, and stacked multi-audio rows.
+- Added tablet-only responsive reflow for 768–1024px while keeping the fixed 280px sidebar and omitting the mobile menu toggle.
+
+### Responsive manual checklist
+
+- [ ] Phone below 768px: menu opens/closes, backdrop and Escape close it, `aria-expanded` changes, focus enters the drawer and returns to the toggle.
+- [ ] Phone at 430px, 390px, and 360px: no horizontal scroll; dashboard, tabs, uploads, audio rows, and logo controls reflow correctly.
+- [ ] Tablet at 768px, 834px, and 1024px: no sidebar toggle, fixed 280px sidebar, stacked dashboard when needed, and no horizontal scroll.
+- [ ] Desktop above 1024px: sidebar and layout remain unchanged.
+- [ ] Verify light/dark mode, reduced-motion behavior, and no browser console errors.

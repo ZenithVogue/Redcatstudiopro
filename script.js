@@ -3073,45 +3073,63 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeToggle = document.getElementById("themeToggle");
   if (themeToggle) {
     let savedTheme = null;
-    try {
-      savedTheme = localStorage.getItem("redcat-theme");
-    } catch (_) {}
-
+    try { savedTheme = localStorage.getItem("redcat-theme"); } catch (_) {}
     if (savedTheme === "dark") themeToggle.checked = false;
     else if (savedTheme === "light") themeToggle.checked = true;
     document.body.classList.toggle("dark-mode", !themeToggle.checked);
-
     themeToggle.addEventListener("change", () => {
       document.body.classList.toggle("dark-mode", !themeToggle.checked);
-      try {
-        localStorage.setItem(
-          "redcat-theme",
-          themeToggle.checked ? "light" : "dark",
-        );
-      } catch (_) {}
+      try { localStorage.setItem("redcat-theme", themeToggle.checked ? "light" : "dark"); } catch (_) {}
     });
   }
 
   const menuToggle = document.getElementById("mobile-menu-toggle");
-  const sidebar = document.querySelector(".sidebar");
-  if (!menuToggle || !sidebar) return;
+  const sidebar = document.getElementById("sidebar");
+  const backdrop = document.getElementById("sidebar-backdrop");
+  const icon = document.getElementById("mobile-menu-icon");
+  if (!menuToggle || !sidebar || !backdrop) return;
+  const phoneQuery = window.matchMedia("(max-width: 767px)");
+  let lastFocusedElement = menuToggle;
 
-  menuToggle.addEventListener("click", () => {
-    const isOpen = sidebar.classList.toggle("active");
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
-    menuToggle.setAttribute(
-      "aria-label",
-      isOpen ? "Close navigation menu" : "Open navigation menu",
-    );
-  });
+  const focusable = () => Array.from(sidebar.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )).filter((element) => element.offsetParent !== null);
 
-  document.querySelectorAll(".nav-menu li").forEach((navItem) => {
-    navItem.addEventListener("click", () => {
-      sidebar.classList.remove("active");
-      menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.setAttribute("aria-label", "Open navigation menu");
-    });
+  const setOpen = (open, restoreFocus = true) => {
+    if (!phoneQuery.matches) open = false;
+    if (open) lastFocusedElement = document.activeElement || menuToggle;
+    sidebar.classList.toggle("active", open);
+    backdrop.classList.toggle("active", open);
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    if (icon) { icon.classList.toggle("fa-bars", !open); icon.classList.toggle("fa-xmark", open); }
+    backdrop.setAttribute("aria-hidden", String(!open));
+    document.body.classList.toggle("mobile-menu-open", open);
+    if (open) {
+      const items = focusable();
+      (items[0] || sidebar).focus?.();
+    } else if (restoreFocus) {
+      menuToggle.focus();
+    }
+  };
+
+  menuToggle.addEventListener("click", () => setOpen(!sidebar.classList.contains("active")));
+  backdrop.addEventListener("click", () => setOpen(false));
+  document.querySelectorAll(".nav-menu li").forEach((navItem) => navItem.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", (event) => {
+    if (!sidebar.classList.contains("active")) return;
+    if (event.key === "Escape") { event.preventDefault(); setOpen(false); return; }
+    if (event.key !== "Tab") return;
+    const items = focusable();
+    if (!items.length) { event.preventDefault(); return; }
+    const first = items[0]; const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
+  const handleViewportChange = () => { if (!phoneQuery.matches) setOpen(false, false); };
+  phoneQuery.addEventListener?.("change", handleViewportChange);
+  window.addEventListener("resize", handleViewportChange);
+  setOpen(false, false);
 });
 
 document.addEventListener("DOMContentLoaded", () => {
