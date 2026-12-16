@@ -1482,41 +1482,43 @@
 
       <!-- ================= PAGE: API KEYS ================= -->
       <section id="api-keys" class="page-section">
-        <div class="card" style="margin-top: 20px">
-          <p style="margin-bottom: 20px; color: var(--text-muted)">
-            <span data-en="API Key ရယူရန် အောက်ပါ Link များကို နှိပ်ပါ။" data-mm="API Key များရယူရန် အောက်ပါလင့်ခ်များကို နှိပ်ပါ။">API Key ရယူရန် အောက်ပါ Link များကို နှိပ်ပါ။</span>
-          </p>
-          <div class="api-item">
-            <div>
-              <h4><span data-en="AI Ideas API (OpenAI)" data-mm="AI အကြံဉာဏ် API (OpenAI)">AI Ideas API (OpenAI)</span></h4>
-              <a
-                href="https://platform.openai.com/api-keys"
-                target="_blank"
-                class="api-link"
-                ><span data-en="Get Key" data-mm="ရယူရန်">Get Key</span> <i class="fa-solid fa-arrow-up-right-from-square"></i
-              ></a>
-            </div>
-            <input type="password" class="input-field" placeholder="sk-..."  data-en="sk-..." data-mm="sk-..." data-en-placeholder="sk-..." data-mm-placeholder="sk-..."/>
+        <div class="card api-keys-card" style="margin-top: 20px">
+          <div class="api-page-intro">
+            <h3><i class="fa-solid fa-key" aria-hidden="true"></i> <span data-en="API Keys" data-mm="API Key များ">API Keys</span></h3>
+            <p><span data-en="Optional provider keys improve AI results. The app still works with built-in templates when no key is saved." data-mm="ရွေးချယ်နိုင်သော provider key များက AI ရလဒ်များကို ပိုကောင်းစေပါသည်။ Key မထည့်ထားလည်း အခြေခံ template များဖြင့် app ကို ဆက်လက်အသုံးပြုနိုင်ပါသည်။">Optional provider keys improve AI results. The app still works with built-in templates when no key is saved.</span></p>
           </div>
-          <div class="api-item">
-            <div>
-              <h4><span data-en="Voice API (ElevenLabs)" data-mm="အသံ API (ElevenLabs)">Voice API (ElevenLabs)</span></h4>
-              <a
-                href="https://elevenlabs.io/app/settings/api-keys"
-                target="_blank"
-                class="api-link"
-                ><span data-en="Get Key" data-mm="ရယူရန်">Get Key</span> <i class="fa-solid fa-arrow-up-right-from-square"></i
-              ></a>
+          <article class="api-provider-card" data-provider="gemini">
+            <div class="api-provider-header">
+              <div>
+                <h4><span data-en="Google Gemini" data-mm="Google Gemini">Google Gemini</span> <span class="api-optional-badge" data-en="Optional" data-mm="ရွေးချယ်နိုင်သည်">Optional</span></h4>
+                <span id="gemini-key-status" class="api-status-pill not-set" data-en="Not set" data-mm="မသတ်မှတ်ရသေး">Not set</span>
+              </div>
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="api-link"><span data-en="Get API key" data-mm="API key ရယူရန်">Get API key</span> <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
             </div>
-            <input
-              type="password"
-              class="input-field"
-              placeholder="Enter ElevenLabs Key..."
-             data-en="Enter ElevenLabs Key..." data-mm="ElevenLabs Key ကို ထည့်ပါ..." data-en-placeholder="Enter ElevenLabs Key..." data-mm-placeholder="ElevenLabs Key ကို ထည့်ပါ..."/>
-          </div>
-          <button class="btn-generate" style="margin-top: 20px">
-            <span data-en="Save API Keys" data-mm="API Key များကို သိမ်းဆည်းရန်">Save API Keys</span>
-          </button>
+            <div class="api-key-entry">
+              <div class="api-key-input-wrap">
+                <input id="gemini-api-key" type="password" class="input-field" autocomplete="off" placeholder="Paste your Gemini API key" data-en-placeholder="Paste your Gemini API key" data-mm-placeholder="Gemini API key ကို ကူးထည့်ပါ" aria-describedby="gemini-key-helper" />
+                <button id="gemini-key-toggle" class="api-icon-button" type="button" aria-label="Show API key" data-en-aria-label="Show API key" data-mm-aria-label="API key ပြရန်"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+              </div>
+              <button id="gemini-key-save" class="btn-generate" type="button"><span data-en="Save" data-mm="သိမ်းရန်">Save</span></button>
+              <button id="gemini-key-test" class="btn-outline" type="button"><span data-en="Test" data-mm="စမ်းသပ်ရန်">Test</span></button>
+              <button id="gemini-key-clear" class="api-icon-button" type="button" aria-label="Clear saved API key" data-en-aria-label="Clear saved API key" data-mm-aria-label="သိမ်းထားသော API key ဖျက်ရန်"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+            </div>
+            <p id="gemini-key-helper" class="api-helper"><span data-en="ဒီ key က သင့် browser ထဲမှာပဲ သိမ်းထားပြီး သင့် backend ဆီ request နဲ့အတူ ပို့ပါမည်။ မထည့်လည်း ရပါသည် — AI feature များသည် အခြေခံ template ဖြင့် ဆက်လက်အလုပ်လုပ်ပါမည်။" data-mm="ဒီ key က သင့် browser ထဲမှာပဲ သိမ်းထားပြီး သင့် backend ဆီ request နဲ့အတူ ပို့ပါမည်။ မထည့်လည်း ရပါသည် — AI feature များသည် အခြေခံ template ဖြင့် ဆက်လက်အလုပ်လုပ်ပါမည်။">ဒီ key က သင့် browser ထဲမှာပဲ သိမ်းထားပြီး သင့် backend ဆီ request နဲ့အတူ ပို့ပါမည်။ မထည့်လည်း ရပါသည် — AI feature များသည် အခြေခံ template ဖြင့် ဆက်လက်အလုပ်လုပ်ပါမည်။</span></p>
+            <p id="gemini-key-result" class="api-key-result" role="status" aria-live="polite"></p>
+            <details class="api-how-to">
+              <summary><span data-en="How to get a Gemini key" data-mm="Gemini key ရယူနည်း">How to get a Gemini key</span></summary>
+              <ol>
+                <li><span data-en="Open Google AI Studio and sign in." data-mm="Google AI Studio ကိုဖွင့်ပြီး sign in ဝင်ပါ။">Open Google AI Studio and sign in.</span></li>
+                <li><span data-en="Choose Create API key, then select a project." data-mm="Create API key ကိုရွေးပြီး project တစ်ခုရွေးပါ။">Choose Create API key, then select a project.</span></li>
+                <li><span data-en="Copy the key and paste it above." data-mm="Key ကိုကူးပြီး အပေါ်တွင် paste လုပ်ပါ။">Copy the key and paste it above.</span></li>
+              </ol>
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener"><span data-en="Open Google AI Studio API keys" data-mm="Google AI Studio API keys ဖွင့်ရန်">Open Google AI Studio API keys</span></a>
+              <p><span data-en="Free tier is enough for testing." data-mm="စမ်းသပ်ရန်အတွက် Free tier ဖြင့် လုံလောက်ပါသည်။">Free tier is enough for testing.</span></p>
+            </details>
+          </article>
+          <p class="api-security-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span data-en="Keys are stored in this browser only. Do not use a shared computer." data-mm="Key များကို ဤ browser ထဲမှာသာ သိမ်းထားပါသည်။ အများသုံးကွန်ပျူတာတွင် မသုံးပါနှင့်။">Keys are stored in this browser only. Do not use a shared computer.</span></p>
+          <div id="api-key-toast" class="api-key-toast" role="status" aria-live="polite"></div>
         </div>
       </section>
 

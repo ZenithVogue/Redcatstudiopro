@@ -5486,3 +5486,33 @@ body.dark-mode .draft-restored-badge { background: #143323; color: #86efac; }
   .dashboard-order-actions { flex-direction: column; }
   .dashboard-visual-timeline-heading { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Gemini API key settings */
+.api-keys-card { max-width: 900px; }
+.api-page-intro h3 { margin-bottom: 8px; }
+.api-page-intro p, .api-helper, .api-security-note { color: var(--text-muted); line-height: 1.6; }
+.api-provider-card { margin-top: 22px; padding: 20px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--input-bg); }
+.api-provider-header, .api-key-entry { display: flex; align-items: center; gap: 12px; }
+.api-provider-header { justify-content: space-between; margin-bottom: 16px; }
+.api-provider-header h4 { margin: 0 0 8px; }
+.api-optional-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: .7rem; font-weight: 600; background: rgba(79,117,255,.14); color: #4f75ff; vertical-align: middle; }
+.api-status-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+.api-status-pill.not-set { color: var(--text-muted); background: rgba(127,127,127,.16); }
+.api-status-pill.saved { color: #168347; background: rgba(40,167,69,.16); }
+.api-status-pill.invalid { color: #c0392b; background: rgba(220,53,69,.16); }
+.api-key-entry { align-items: stretch; }
+.api-key-input-wrap { position: relative; flex: 1; }
+.api-key-input-wrap .input-field { width: 100%; padding-right: 44px; }
+.api-icon-button { flex: 0 0 auto; width: 40px; min-height: 40px; border: 1px solid var(--border-color); border-radius: 7px; background: transparent; color: var(--text-muted); cursor: pointer; }
+.api-key-input-wrap .api-icon-button { position: absolute; right: 3px; top: 3px; border: 0; }
+.api-helper, .api-key-result { margin: 12px 0 0; font-size: .86rem; }
+.api-key-result { min-height: 1.3em; }
+.api-how-to { margin-top: 18px; color: var(--text-muted); }
+.api-how-to summary { cursor: pointer; color: var(--text-color); font-weight: 600; }
+.api-how-to ol { margin: 12px 0; padding-left: 22px; line-height: 1.8; }
+.api-how-to p { margin: 8px 0 0; }
+.api-security-note { margin-top: 18px; font-size: .85rem; }
+.api-key-toast { position: fixed; right: 24px; bottom: 24px; opacity: 0; transform: translateY(8px); pointer-events: none; padding: 10px 14px; border-radius: 8px; color: #fff; background: #168347; transition: .2s ease; z-index: 20; }
+.api-key-toast.visible { opacity: 1; transform: translateY(0); }
+@media (max-width: 650px) { .api-key-entry { flex-wrap: wrap; } .api-key-input-wrap { flex-basis: 100%; } .api-provider-header { align-items: flex-start; flex-direction: column; } }

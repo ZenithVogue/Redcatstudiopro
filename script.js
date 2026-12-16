@@ -1780,6 +1780,35 @@ function showCommentaryIdeas() {
 // Voice List ကို စတင် သတ်မှတ်မယ်
 // Voice List ကို စတင် သတ်မှတ်မယ်
 // GitHub main API endpoint ကို ထိန်းသိမ်းထားပြီး export success သာ usage တိုးစေမည်။
+const PROVIDER_LINKS = { gemini: "https://aistudio.google.com/app/apikey" };
+const GEMINI_API_URL = "https://redcatpro-backend.onrender.com/verify-api-key";
+const GEMINI_KEYS_STORAGE_KEY = "redcat.apiKeys";
+function getSavedGeminiKey() {
+  try { return String(JSON.parse(localStorage.getItem(GEMINI_KEYS_STORAGE_KEY) || "{}").gemini || "").trim(); }
+  catch (_) { return ""; }
+}
+function appendGeminiKey(formData) { const key = getSavedGeminiKey(); if (key) formData.append("gemini_api_key", key); return formData; }
+function geminiKeyPayload(payload = {}) { const key = getSavedGeminiKey(); return key ? { ...payload, gemini_api_key: key } : payload; }
+function maskedGeminiKey(key) { return key ? `••••••••${key.slice(-4)}` : ""; }
+function showApiKeyToast(message) {
+  const toast = document.getElementById("api-key-toast"); if (!toast) return;
+  toast.textContent = message; toast.classList.add("visible"); clearTimeout(showApiKeyToast.timer);
+  showApiKeyToast.timer = setTimeout(() => toast.classList.remove("visible"), 1500);
+}
+function setupGeminiApiKeySettings() {
+  const input = document.getElementById("gemini-api-key"); if (!input) return;
+  document.querySelectorAll("[data-provider=gemini] a.api-link").forEach((link) => { link.href = PROVIDER_LINKS.gemini; });
+  const status = document.getElementById("gemini-key-status"); const result = document.getElementById("gemini-key-result");
+  const save = document.getElementById("gemini-key-save"); const test = document.getElementById("gemini-key-test");
+  const clear = document.getElementById("gemini-key-clear"); const toggle = document.getElementById("gemini-key-toggle");
+  const render = () => { const key = getSavedGeminiKey(); status.textContent = key ? uiText("Saved ✓", "သိမ်းပြီး ✓") : uiText("Not set", "မသတ်မှတ်ရသေး"); status.className = `api-status-pill ${key ? "saved" : "not-set"}`; input.value = ""; input.placeholder = key ? maskedGeminiKey(key) : uiText("Paste your Gemini API key", "Gemini API key ကို ကူးထည့်ပါ"); };
+  toggle.addEventListener("click", () => { input.type = input.type === "password" ? "text" : "password"; toggle.innerHTML = `<i class="fa-solid fa-eye${input.type === "password" ? "" : "-slash"}" aria-hidden="true"></i>`; });
+  save.addEventListener("click", () => { const key = input.value.trim() || getSavedGeminiKey(); if (!key) { localStorage.removeItem(GEMINI_KEYS_STORAGE_KEY); render(); return; } localStorage.setItem(GEMINI_KEYS_STORAGE_KEY, JSON.stringify({ gemini: key, updatedAt: new Date().toISOString() })); render(); result.textContent = ""; showApiKeyToast(uiText("Saved ✓", "သိမ်းဆည်းပြီးပါပြီ ✓")); });
+  clear.addEventListener("click", () => { localStorage.removeItem(GEMINI_KEYS_STORAGE_KEY); result.textContent = ""; render(); showApiKeyToast(uiText("Cleared", "ဖျက်ပြီးပါပြီ")); });
+  test.addEventListener("click", async () => { const key = input.value.trim() || getSavedGeminiKey(); if (!key) { result.textContent = uiText("Enter or save a key first.", "Key ကို အရင်ထည့်ပါ သို့မဟုတ် သိမ်းပါ။"); return; } test.disabled = true; result.textContent = uiText("Testing…", "စမ်းသပ်နေသည်…"); try { const form = new FormData(); form.append("gemini_api_key", key); const response = await fetch(GEMINI_API_URL, { method: "POST", body: form }); const data = await response.json(); if (data.ok) { status.textContent = uiText("Saved ✓", "သိမ်းပြီး ✓"); status.className = "api-status-pill saved"; result.textContent = uiText("Valid", "မှန်ကန်ပါသည်"); } else { status.textContent = uiText("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid"; result.textContent = `${uiText("Invalid", "မမှန်ကန်ပါ")}: ${data.reason || uiText("Could not verify the key.", "Key ကို စစ်ဆေးမရပါ။")}`; } } catch (_) { status.textContent = uiText("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid"; result.textContent = uiText("Could not reach the verification service.", "စစ်ဆေးရေးဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။"); } finally { test.disabled = false; } });
+  render();
+}
+document.addEventListener("DOMContentLoaded", setupGeminiApiKeySettings);
 const API_URL = "https://redcatpro-backend.onrender.com/generate";
 const TTS_API_URL = "https://redcatpro-backend.onrender.com/tts";
 const AUTO_API_URL = "https://redcatpro-backend.onrender.com/generate-auto";
@@ -2759,7 +2788,7 @@ async function generateAutoStudioVideo() {
       const voiceState = getVoicePanelState("auto");
       const selectedVoice = Object.values(voiceData).flat().find((voice) => voice.id === voiceState.selectedVoice) || voiceData.my[0];
       const ratio = document.querySelector("#auto-studio .ratio-group .btn-option.active")?.dataset.ratio || "16-9";
-      const formData = new FormData();
+      const formData = appendGeminiKey(new FormData());
       formData.append("mode", workflowMode);
       formData.append("content", content);
       // The selected idea title is UI-only; send the reviewed script separately when in category mode.
@@ -2877,7 +2906,7 @@ async function generateVideoProcess(studio) {
       const status = previewBox ? showRenderStatus(previewBox) : null;
 
       try {
-        const formData = new FormData();
+        const formData = appendGeminiKey(new FormData());
         formData.append(
           "audio",
           audioFile,
@@ -3974,7 +4003,7 @@ async function orderDashboardVisuals() {
   if (button) { button.disabled = true; button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Arranging…", "အစီအစဉ်ချနေသည်…")}`; }
   showDashboardVisualError("");
   try {
-    const form = new FormData();
+    const form = appendGeminiKey(new FormData());
     form.append("audio_duration", String(duration));
     form.append("context", document.getElementById("tts-script")?.value || "");
     selected.forEach((item) => form.append("visuals", item.file, item.file.name));
@@ -4083,7 +4112,7 @@ async function generateAutoStudioIdeas() {
   try {
     const response = await fetch(IDEAS_API_URL, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ category, custom_category: document.getElementById("custom-category")?.value.trim() || "", duration, language: getUiLanguage() }),
+      body: JSON.stringify(geminiKeyPayload({ category, custom_category: document.getElementById("custom-category")?.value.trim() || "", duration, language: getUiLanguage() })),
       signal: autoIdeaRequestController.signal,
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -4134,7 +4163,7 @@ async function generateAutoStudioScriptMock() {
   let script = "";
   const request = { title: autoStudioSelectedIdea, category: getAutoStudioEffectiveCategory(), duration: getAutoStudioDuration() };
   try {
-    const response = await fetch(SCRIPT_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request), signal: autoScriptRequestController.signal });
+    const response = await fetch(SCRIPT_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(geminiKeyPayload(request)), signal: autoScriptRequestController.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     script = String(data.script || "").trim();
