@@ -1783,29 +1783,39 @@ function showCommentaryIdeas() {
 const PROVIDER_LINKS = { gemini: "https://aistudio.google.com/app/apikey" };
 const GEMINI_API_URL = "https://redcatpro-backend.onrender.com/verify-api-key";
 const GEMINI_KEYS_STORAGE_KEY = "redcat.apiKeys";
-function getSavedGeminiKey() {
+window.getGeminiKey = function getGeminiKey() {
   try { return String(JSON.parse(localStorage.getItem(GEMINI_KEYS_STORAGE_KEY) || "{}").gemini || "").trim(); }
   catch (_) { return ""; }
 }
-function appendGeminiKey(formData) { const key = getSavedGeminiKey(); if (key) formData.append("gemini_api_key", key); return formData; }
-function geminiKeyPayload(payload = {}) { const key = getSavedGeminiKey(); return key ? { ...payload, gemini_api_key: key } : payload; }
+function appendGeminiKey(formData) { const key = window.getGeminiKey(); if (key) formData.append("gemini_api_key", key); return formData; }
+function geminiKeyPayload(payload = {}) { const key = window.getGeminiKey(); return key ? { ...payload, gemini_api_key: key } : payload; }
 function maskedGeminiKey(key) { return key ? `••••••••${key.slice(-4)}` : ""; }
 function showApiKeyToast(message) {
   const toast = document.getElementById("api-key-toast"); if (!toast) return;
   toast.textContent = message; toast.classList.add("visible"); clearTimeout(showApiKeyToast.timer);
   showApiKeyToast.timer = setTimeout(() => toast.classList.remove("visible"), 1500);
 }
+function setupGeminiKeyBanner() {
+  const banner = document.getElementById("gemini-key-banner"); if (!banner) return;
+  const dismissed = localStorage.getItem("redcat.apiKeyBannerDismissed") === "1";
+  const refresh = () => { banner.hidden = Boolean(window.getGeminiKey()) || localStorage.getItem("redcat.apiKeyBannerDismissed") === "1"; };
+  document.getElementById("gemini-key-banner-open")?.addEventListener("click", () => { document.querySelector('[data-target="api-keys"]')?.click(); });
+  document.getElementById("gemini-key-banner-dismiss")?.addEventListener("click", () => { localStorage.setItem("redcat.apiKeyBannerDismissed", "1"); refresh(); });
+  if (!dismissed) refresh();
+  window.addEventListener("redcat:gemini-key-changed", refresh);
+}
+document.addEventListener("DOMContentLoaded", setupGeminiKeyBanner);
 function setupGeminiApiKeySettings() {
   const input = document.getElementById("gemini-api-key"); if (!input) return;
   document.querySelectorAll("[data-provider=gemini] a.api-link").forEach((link) => { link.href = PROVIDER_LINKS.gemini; });
   const status = document.getElementById("gemini-key-status"); const result = document.getElementById("gemini-key-result");
   const save = document.getElementById("gemini-key-save"); const test = document.getElementById("gemini-key-test");
   const clear = document.getElementById("gemini-key-clear"); const toggle = document.getElementById("gemini-key-toggle");
-  const render = () => { const key = getSavedGeminiKey(); status.textContent = key ? uiText("Saved ✓", "သိမ်းပြီး ✓") : uiText("Not set", "မသတ်မှတ်ရသေး"); status.className = `api-status-pill ${key ? "saved" : "not-set"}`; input.value = ""; input.placeholder = key ? maskedGeminiKey(key) : uiText("Paste your Gemini API key", "Gemini API key ကို ကူးထည့်ပါ"); };
+  const render = () => { const key = window.getGeminiKey(); status.textContent = key ? uiText("Saved ✓", "သိမ်းပြီး ✓") : uiText("Not set", "မသတ်မှတ်ရသေး"); status.className = `api-status-pill ${key ? "saved" : "not-set"}`; input.value = ""; input.placeholder = key ? maskedGeminiKey(key) : uiText("Paste your Gemini API key", "Gemini API key ကို ကူးထည့်ပါ"); };
   toggle.addEventListener("click", () => { input.type = input.type === "password" ? "text" : "password"; toggle.innerHTML = `<i class="fa-solid fa-eye${input.type === "password" ? "" : "-slash"}" aria-hidden="true"></i>`; });
-  save.addEventListener("click", () => { const key = input.value.trim() || getSavedGeminiKey(); if (!key) { localStorage.removeItem(GEMINI_KEYS_STORAGE_KEY); render(); return; } localStorage.setItem(GEMINI_KEYS_STORAGE_KEY, JSON.stringify({ gemini: key, updatedAt: new Date().toISOString() })); render(); result.textContent = ""; showApiKeyToast(uiText("Saved ✓", "သိမ်းဆည်းပြီးပါပြီ ✓")); });
-  clear.addEventListener("click", () => { localStorage.removeItem(GEMINI_KEYS_STORAGE_KEY); result.textContent = ""; render(); showApiKeyToast(uiText("Cleared", "ဖျက်ပြီးပါပြီ")); });
-  test.addEventListener("click", async () => { const key = input.value.trim() || getSavedGeminiKey(); if (!key) { result.textContent = uiText("Enter or save a key first.", "Key ကို အရင်ထည့်ပါ သို့မဟုတ် သိမ်းပါ။"); return; } test.disabled = true; result.textContent = uiText("Testing…", "စမ်းသပ်နေသည်…"); try { const form = new FormData(); form.append("gemini_api_key", key); const response = await fetch(GEMINI_API_URL, { method: "POST", body: form }); const data = await response.json(); if (data.ok) { status.textContent = uiText("Saved ✓", "သိမ်းပြီး ✓"); status.className = "api-status-pill saved"; result.textContent = uiText("Valid", "မှန်ကန်ပါသည်"); } else { status.textContent = uiText("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid"; result.textContent = `${uiText("Invalid", "မမှန်ကန်ပါ")}: ${data.reason || uiText("Could not verify the key.", "Key ကို စစ်ဆေးမရပါ။")}`; } } catch (_) { status.textContent = uiText("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid"; result.textContent = uiText("Could not reach the verification service.", "စစ်ဆေးရေးဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။"); } finally { test.disabled = false; } });
+  save.addEventListener("click", () => { const key = input.value.trim() || window.getGeminiKey(); if (!key) { localStorage.removeItem(GEMINI_KEYS_STORAGE_KEY); render(); return; } localStorage.setItem(GEMINI_KEYS_STORAGE_KEY, JSON.stringify({ gemini: key, updatedAt: new Date().toISOString() })); render(); window.dispatchEvent(new Event("redcat:gemini-key-changed")); result.textContent = ""; showApiKeyToast(uiText("Saved ✓", "သိမ်းဆည်းပြီးပါပြီ ✓")); });
+  clear.addEventListener("click", () => { localStorage.removeItem(GEMINI_KEYS_STORAGE_KEY); window.dispatchEvent(new Event("redcat:gemini-key-changed")); result.textContent = ""; render(); showApiKeyToast(uiText("Cleared", "ဖျက်ပြီးပါပြီ")); });
+  test.addEventListener("click", async () => { const key = input.value.trim() || window.getGeminiKey(); if (!key) { result.textContent = uiText("Enter or save a key first.", "Key ကို အရင်ထည့်ပါ သို့မဟုတ် သိမ်းပါ။"); return; } test.disabled = true; result.textContent = uiText("Testing…", "စမ်းသပ်နေသည်…"); try { const form = new FormData(); form.append("gemini_api_key", key); const response = await fetch(GEMINI_API_URL, { method: "POST", body: form }); const data = await response.json(); if (data.ok) { status.textContent = uiText("Saved ✓", "သိမ်းပြီး ✓"); status.className = "api-status-pill saved"; result.textContent = uiText("Valid", "မှန်ကန်ပါသည်"); } else { status.textContent = uiText("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid"; result.textContent = `${uiText("Invalid", "မမှန်ကန်ပါ")}: ${data.reason || uiText("Could not verify the key.", "Key ကို စစ်ဆေးမရပါ။")}`; } } catch (_) { status.textContent = uiText("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid"; result.textContent = uiText("Could not reach the verification service.", "စစ်ဆေးရေးဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။"); } finally { test.disabled = false; } });
   render();
 }
 document.addEventListener("DOMContentLoaded", setupGeminiApiKeySettings);
@@ -3919,14 +3929,23 @@ function renderDashboardVisuals() {
     card.className = `dashboard-visual-card${item.use ? "" : " is-skipped"}`;
     card.draggable = true;
     card.dataset.index = String(index);
-    const image = document.createElement("img");
-    image.className = "dashboard-visual-thumb";
-    image.alt = item.file.name;
-    image.src = item.previewUrl || URL.createObjectURL(item.file);
-    if (!item.previewUrl) item.previewUrl = image.src;
+    const isVideo = item.kind === "video";
+    const media = document.createElement(isVideo ? "video" : "img");
+    media.className = "dashboard-visual-thumb";
+    media.alt = item.file.name;
+    media.src = item.previewUrl || URL.createObjectURL(item.file);
+    if (!item.previewUrl) item.previewUrl = media.src;
+    if (isVideo) {
+      media.muted = true; media.playsInline = true; media.preload = "metadata";
+      media.addEventListener("loadedmetadata", () => { duration.textContent = formatDashboardDuration(media.duration); item.duration = media.duration; if (item.loop == null) item.loop = media.duration < (getDashboardAudioDuration() || media.duration); const loopButton = card.querySelector(".dashboard-visual-loop"); if (loopButton) { loopButton.textContent = item.loop ? uiText("Loop on", "Loop ဖွင့်") : uiText("Loop off", "Loop ပိတ်"); loopButton.setAttribute("aria-pressed", String(item.loop)); } const gifButton = card.querySelector(".dashboard-visual-gif"); if (gifButton) { gifButton.disabled = media.duration > 10; gifButton.title = gifButton.disabled ? uiText("Only videos up to 10 seconds can be converted.", "၁၀ စက္ကန့်အထိ ဗီဒီယိုများကိုသာ GIF ပြောင်းနိုင်ပါသည်။") : ""; } });
+    }
     const number = document.createElement("span");
     number.className = "dashboard-visual-number";
     number.textContent = String(index + 1);
+    const duration = document.createElement("span");
+    duration.className = "dashboard-visual-duration";
+    duration.textContent = item.duration ? formatDashboardDuration(item.duration) : "";
+    if (isVideo) { const play = document.createElement("span"); play.className = "dashboard-visual-play-badge"; play.innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>'; card.appendChild(play); const hint = document.createElement("p"); hint.className = "dashboard-visual-media-hint"; hint.textContent = uiText("Faster option — try Loop first. GIFs can be larger and lower quality.", "ပိုမြန်သောနည်း — Loop ကို ပထမဆုံးစမ်းပါ။ GIF သည် ဖိုင်ပိုကြီးပြီး အရည်အသွေးနိမ့်နိုင်သည်။"); card.appendChild(hint); }
     const filename = document.createElement("span");
     filename.className = "dashboard-visual-name";
     filename.textContent = item.file.name;
@@ -3946,12 +3965,20 @@ function renderDashboardVisuals() {
     skip.textContent = item.use ? uiText("Use", "အသုံးပြု") : uiText("Skipped", "ကျော်ထား");
     skip.setAttribute("aria-pressed", String(item.use));
     skip.onclick = () => { item.use = !item.use; dashboardVisualOrderUndo = null; document.getElementById("dashboard-order-undo").hidden = true; renderDashboardVisuals(); persistDashboardVisuals(); };
+    if (isVideo || item.isGif) {
+      const loop = document.createElement("button"); loop.type = "button";
+      if (item.isGif) loop.hidden = true; loop.className = "btn-sm dashboard-visual-loop"; loop.textContent = item.loop === false ? uiText("Loop off", "Loop ပိတ်") : uiText("Loop on", "Loop ဖွင့်"); loop.setAttribute("aria-pressed", String(item.loop !== false));
+      loop.onclick = () => { item.loop = item.loop === false; loop.textContent = item.loop ? uiText("Loop on", "Loop ဖွင့်") : uiText("Loop off", "Loop ပိတ်"); loop.setAttribute("aria-pressed", String(item.loop)); persistDashboardVisuals(); };
+      actions.append(loop);
+      const gif = document.createElement("button"); gif.type = "button"; gif.className = "btn-sm dashboard-visual-gif"; gif.textContent = item.isGif ? uiText("Undo GIF", "GIF ပြန်ဖျက်") : uiText("Convert to GIF", "GIF ပြောင်း"); gif.disabled = !item.isGif && Number(item.duration || 0) > 10; gif.title = gif.disabled ? uiText("Only videos up to 10 seconds can be converted.", "၁၀ စက္ကန့်အထိ ဗီဒီယိုများကိုသာ GIF ပြောင်းနိုင်ပါသည်။") : ""; gif.onclick = () => item.isGif ? undoDashboardGif(index) : convertDashboardVisualToGif(index); actions.append(gif);
+    }
     const remove = document.createElement("button");
     remove.type = "button"; remove.className = "dashboard-visual-remove"; remove.textContent = "×";
     remove.setAttribute("aria-label", `${uiText("Remove", "ဖယ်ရှားရန်")}: ${item.file.name}`);
     remove.onclick = () => removeDashboardVisual(index);
     actions.append(up, down, skip, remove);
-    card.append(image, number, filename, actions);
+    if (item.isGif) { const gifBadge = document.createElement("span"); gifBadge.className = "dashboard-visual-gif-badge"; gifBadge.textContent = "GIF"; card.appendChild(gifBadge); }
+    card.append(media, number, duration, filename, actions);
     card.addEventListener("dragstart", (event) => { event.dataTransfer.setData("text/plain", String(index)); event.dataTransfer.effectAllowed = "move"; });
     card.addEventListener("dragover", (event) => { event.preventDefault(); card.classList.add("drag-over"); });
     card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
@@ -3981,18 +4008,27 @@ function removeDashboardVisual(index) {
 async function addDashboardVisualFiles(fileList) {
   const files = Array.from(fileList || []);
   if (!files.length) return;
-  const allowed = files.filter((file) => ["image/png", "image/jpeg", "image/webp"].includes(file.type));
-  if (allowed.length !== files.length) showDashboardVisualError(uiText("Only PNG, JPG, and WebP image files are supported.", "PNG၊ JPG နှင့် WebP ပုံဖိုင်များကိုသာ အသုံးပြုနိုင်ပါသည်။"));
+  const allowedTypes = ["image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4", "video/quicktime", "video/webm"];
+  const allowed = files.filter((file) => allowedTypes.includes(file.type) || /\.(png|jpe?g|webp|gif|mp4|mov|webm)$/i.test(file.name));
+  if (allowed.length !== files.length) showDashboardVisualError(uiText("Only PNG, JPG, WebP, MP4, MOV, WebM, and GIF files are supported.", "PNG၊ JPG၊ WebP၊ MP4၊ MOV၊ WebM နှင့် GIF ဖိုင်များကိုသာ အသုံးပြုနိုင်ပါသည်။"));
   else showDashboardVisualError("");
   const room = Math.max(0, 10 - dashboardVisuals.length);
-  if (allowed.length > room) showDashboardVisualError(uiText("You can add up to 10 images. Extra files were not added.", "ပုံ ၁၀ ပုံအထိ ထည့်နိုင်ပါသည်။ ပိုနေသောဖိုင်များကို မထည့်ပါ။"));
+  if (allowed.length > room) showDashboardVisualError(uiText("You can add up to 10 visuals. Extra files were not added.", "ပုံ/ဗီဒီယို ၁၀ ခုအထိ ထည့်နိုင်ပါသည်။ ပိုနေသောဖိုင်များကို မထည့်ပါ။"));
   if (!room || !allowed.length) { renderDashboardVisuals(); return; }
   dashboardVisualOrderUndo = null; document.getElementById("dashboard-order-undo").hidden = true;
-  allowed.slice(0, room).forEach((file) => dashboardVisuals.push({ file, use: true, previewUrl: URL.createObjectURL(file) }));
+  allowed.slice(0, room).forEach((file) => { const isVideo = file.type.startsWith("video/") || /\.(mp4|mov|webm)$/i.test(file.name); dashboardVisuals.push({ file, kind: isVideo ? "video" : "image", isGif: file.type === "image/gif" || /\.gif$/i.test(file.name), loop: isVideo ? null : undefined, use: true, previewUrl: URL.createObjectURL(file) }); });
   renderDashboardVisuals();
   await persistDashboardVisuals();
   showDraftSaved();
 }
+async function convertDashboardVisualToGif(index) {
+  const item = dashboardVisuals[index]; if (!item || item.kind !== "video") return;
+  if (!item.duration) { const probe = document.createElement("video"); probe.src = item.previewUrl; await new Promise((resolve) => { probe.onloadedmetadata = resolve; probe.onerror = resolve; }); item.duration = probe.duration; }
+  if (!item.duration || item.duration > 10) return;
+  const button = document.querySelectorAll(".dashboard-visual-gif")[index]; if (button) button.disabled = true;
+  try { const form = appendGeminiKey(new FormData()); form.append("file", item.file, item.file.name); const response = await fetch("https://redcatpro-backend.onrender.com/visual-to-gif", { method: "POST", body: form }); if (!response.ok) throw new Error(`HTTP ${response.status}`); const blob = await response.blob(); item.originalFile = item.file; item.originalPreviewUrl = item.previewUrl; item.file = new File([blob], `${item.file.name.replace(/\.[^.]+$/, "")}.gif`, { type: "image/gif" }); item.kind = "image"; item.isGif = true; item.previewUrl = URL.createObjectURL(blob); renderDashboardVisuals(); await persistDashboardVisuals(); } catch (error) { showDashboardVisualError(uiText("GIF conversion failed. Try Loop instead.", "GIF ပြောင်းမရပါ။ Loop ကို စမ်းကြည့်ပါ။")); } finally { if (button) button.disabled = false; }
+}
+function undoDashboardGif(index) { const item = dashboardVisuals[index]; if (!item?.originalFile) return; if (item.previewUrl?.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl); item.file = item.originalFile; item.kind = "video"; item.isGif = false; item.previewUrl = item.originalPreviewUrl; delete item.originalFile; delete item.originalPreviewUrl; renderDashboardVisuals(); void persistDashboardVisuals(); }
 async function orderDashboardVisuals() {
   const duration = getDashboardAudioDuration();
   const selected = dashboardVisuals.filter((item) => item.use);
@@ -4203,7 +4239,7 @@ generateVideoProcess = async function(studio) {
       if ((!audioInput?.files?.[0] && !audioUrl) || !selected.length) return { success: false, code: "missing-inputs" };
       let audioFile = audioInput.files[0], audioName = audioFile?.name || "generated-voice.mp3";
       if (audioUrl) { const response = await fetch(audioUrl); if (!response.ok) throw new Error("Could not read generated voice audio."); audioFile = await response.blob(); audioName = voicePlayer.dataset.audioFilename || audioName; }
-      const form = new FormData(); form.append("audio", audioFile, audioName);
+      const form = appendGeminiKey(new FormData()); form.append("audio", audioFile, audioName);
       selected.forEach((item) => form.append("visuals", item.file, item.file.name));
       const ratio = document.querySelector("#dashboard .ratio-group .btn-option.active")?.dataset.ratio || "16-9";
       form.append("ratio", ratio);

@@ -51,7 +51,7 @@
         <li data-target="history">
           <i class="fa-solid fa-clock-rotate-left"></i> <span data-en="History" data-mm="မှတ်တမ်း">History</span>
         </li>
-        <li data-target="api-keys"><i class="fa-solid fa-key"></i> <span data-en="API keys" data-mm="API ကီးများ">API keys</span></li>
+        <li data-target="api-keys"><i class="fa-solid fa-key"></i> <span data-en="API Keys" data-mm="API Key များ">API Keys</span></li>
         <li data-target="support">
           <i class="fa-solid fa-headset"></i> <span data-en="Support" data-mm="အကူအညီ">Support</span>
         </li>
@@ -222,8 +222,8 @@
                 </div>
                 <div class="upload-box dashboard-image-picker" onclick="document.getElementById('file-dash-visual').click()">
                   <i class="fa-regular fa-images" aria-hidden="true"></i>
-                  <p><span data-en="Add images" data-mm="ပုံများ ထည့်ရန်">Add images</span><br /><small><span data-en="PNG / JPG / WebP · up to 10" data-mm="PNG / JPG / WebP · အများဆုံး ၁၀ ပုံ">PNG / JPG / WebP · up to 10</span></small></p>
-                  <input type="file" id="file-dash-visual" accept="image/png,image/jpeg,image/webp" multiple style="display:none" onchange="addDashboardVisualFiles(this.files); this.value=''" />
+                  <p><span data-en="Add visuals" data-mm="ပုံ/ဗီဒီယိုများ ထည့်ရန်">Add visuals</span><br /><small><span data-en="PNG / JPG / WebP / MP4 / MOV / WebM / GIF · up to 10" data-mm="PNG / JPG / WebP / MP4 / MOV / WebM / GIF · အများဆုံး ၁၀ ခု">PNG / JPG / WebP / MP4 / MOV / WebM / GIF · up to 10</span></small></p>
+                  <input type="file" id="file-dash-visual" accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm,image/gif" multiple style="display:none" onchange="addDashboardVisualFiles(this.files); this.value=''" />
                 </div>
               </div>
               <p id="dashboard-visual-error" class="dashboard-visual-error" role="alert" aria-live="polite" hidden></p>
@@ -789,6 +789,11 @@
 
       <!-- ================= PAGE: AUTO-STUDIO ================= -->
       <section id="auto-studio" class="page-section">
+        <div id="gemini-key-banner" class="gemini-key-banner" role="status" hidden>
+          <span class="gemini-key-banner-message" data-en="✨ No Gemini API key saved — add one for better AI titles, scripts, and images." data-mm="✨ Gemini API key မထည့်ရသေးပါ — AI ခေါင်းစဉ်/ဇာတ်ညွှန်း/ပုံများ ပိုကောင်းစေရန် API Key ထည့်ပါ">✨ Gemini API key မထည့်ရသေးပါ — AI ခေါင်းစဉ်/ဇာတ်ညွှန်း/ပုံများ ပိုကောင်းစေရန် API Key ထည့်ပါ</span>
+          <button id="gemini-key-banner-open" class="btn-outline" type="button" data-en="Add key" data-mm="ထည့်မည်">ထည့်မည်</button>
+          <button id="gemini-key-banner-dismiss" class="gemini-key-banner-dismiss" type="button" aria-label="Dismiss API key notice" data-en-aria-label="Dismiss API key notice" data-mm-aria-label="API key အသိပေးချက် ပိတ်ရန်">×</button>
+        </div>
         <div class="dashboard-grid">
           <div class="left-column">
             <div class="card auto-studio-preview-card">
