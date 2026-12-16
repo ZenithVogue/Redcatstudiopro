@@ -42,6 +42,7 @@ function changeLanguage(lang) {
   if (selector && selector.value !== language) selector.value = language;
   if (typeof refreshVoicePanels === "function") refreshVoicePanels();
   if (typeof refreshPlanUsageUI === "function") refreshPlanUsageUI();
+  if (typeof renderDashboardVisuals === "function") renderDashboardVisuals();
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -1992,7 +1993,7 @@ const AUTO_STUDIO_I18N = {
     "autoStudio.generationFailed": "AI video generation failed. Please try again.",
     "autoStudio.writingScript": "Writing Script...",
     "autoStudio.generatingVoice": "Generating Voice...",
-    "autoStudio.fetchingImages": "Fetching Images...",
+    "autoStudio.fetchingImages": "Creating AI images...",
     "autoStudio.renderingVideo": "Rendering Video...",
     "autoStudio.generationNote": "Creating your video, voice and visuals. This may take a few minutes.",
     "autoStudio.generating": "Generating AI video…",
@@ -2095,7 +2096,7 @@ const AUTO_STUDIO_I18N = {
     "autoStudio.generationFailed": "AI ဗီဒီယို ဖန်တီးမှု မအောင်မြင်ပါ။ ထပ်မံကြိုးစားပါ။",
     "autoStudio.writingScript": "ဇာတ်ညွှန်း ရေးနေသည်...",
     "autoStudio.generatingVoice": "အသံ ဖန်တီးနေသည်...",
-    "autoStudio.fetchingImages": "ပုံများ ပြင်ဆင်နေသည်...",
+    "autoStudio.fetchingImages": "AI ပုံများ ဖန်တီးနေသည်...",
     "autoStudio.renderingVideo": "ဗီဒီယို ဖန်တီးနေသည်...",
     "autoStudio.generationNote": "ဗီဒီယို၊ အသံနှင့် ရုပ်ပုံများကို ဖန်တီးနေပါသည်။ မိနစ်အနည်းငယ် ကြာနိုင်ပါသည်။",
     "autoStudio.generating": "AI ဗီဒီယို ဖန်တီးနေသည်…",
@@ -2193,7 +2194,7 @@ function readAutoOverlaySettings() {
 function showAutoLogoSavedToast() {
   const toast = document.getElementById("auto-logo-save-toast");
   if (!toast) return;
-  toast.textContent = "Saved ✓";
+  toast.textContent = uiText("Saved ✓", "သိမ်းဆည်းပြီးပါပြီ ✓");
   toast.classList.remove("is-hidden");
   clearTimeout(autoLogoSaveToastTimer);
   autoLogoSaveToastTimer = setTimeout(() => toast.classList.add("is-hidden"), 1500);
@@ -2682,6 +2683,34 @@ async function copyAutoStudioPrompt(kind) {
   }
 }
 
+async function prepareLogoForExport(file, fallbackName = "logo.png") {
+  if (!file) return null;
+  const name = String(file.name || fallbackName);
+  if (!/\.svg(?:$|[?#])/i.test(name) && !/svg/i.test(file.type || "")) return file;
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not read the SVG logo."));
+    reader.readAsDataURL(file);
+  });
+  const image = new Image();
+  image.src = dataUrl;
+  if (typeof image.decode === "function") await image.decode();
+  else await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; });
+  const sourceWidth = image.naturalWidth || image.width || 300;
+  const sourceHeight = image.naturalHeight || image.height || 150;
+  const scale = Math.min(1, 2048 / Math.max(sourceWidth, sourceHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+  canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not prepare the SVG logo for export.");
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const png = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!png) throw new Error("Could not convert the SVG logo to PNG.");
+  return new File([png], name.replace(/\.svg$/i, ".png"), { type: "image/png" });
+}
+
 async function generateAutoStudioVideo() {
   const button = document.getElementById("auto-generate-ai-video");
   const preview = document.getElementById("preview-autostudio");
@@ -2691,6 +2720,7 @@ async function generateAutoStudioVideo() {
   const category = getAutoStudioEffectiveCategory();
   const categoryScript = document.getElementById("auto-category-script-preview-text")?.value.trim() || "";
   const duration = getAutoStudioDuration();
+  // The selected idea title is UI-only; never include it in /generate-auto content, captions, or watermark fields.
   const content = workflowMode === "category" ? category : script;
   if (!button || !preview) return;
   if (workflowMode === "category" && !category) {
@@ -2732,19 +2762,23 @@ async function generateAutoStudioVideo() {
       const formData = new FormData();
       formData.append("mode", workflowMode);
       formData.append("content", content);
+      // The selected idea title is UI-only; send the reviewed script separately when in category mode.
+      if (workflowMode === "category" && categoryScript) formData.append("script", categoryScript);
       formData.append("voice", getEdgeTtsVoiceId(selectedVoice));
       formData.append("ratio", ratio);
       formData.append("duration", duration);
       const autoSpeed = Number(document.getElementById("voice-speed-slider-auto")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
       formData.append("speed", String(Math.min(2, Math.max(0.5, autoSpeed))));
-      formData.append("captions_data", JSON.stringify(getCaptionExportData("auto")));
+      const autoCaption = getCaptionExportData("auto");
+      formData.append("captions_data", JSON.stringify(autoCaption.enabled ? [autoCaption] : []));
       let logoFile = document.getElementById("file-auto-logo")?.files?.[0] || null;
-      if (!logoFile && autoPhotoLogo.dataUrl) { const response = await fetch(autoPhotoLogo.dataUrl); logoFile = await response.blob(); }
+      if (!logoFile && autoPhotoLogo.dataUrl) { const response = await fetch(autoPhotoLogo.dataUrl); const blob = await response.blob(); logoFile = new File([blob], autoPhotoLogo.fileName || "logo.png", { type: blob.type || "image/png" }); }
+      if (logoFile) logoFile = await prepareLogoForExport(logoFile, autoPhotoLogo.fileName || "logo.png");
       const logoWidth = Number(document.getElementById("logo-width")?.value || 100);
       const logoOpacity = Number(document.getElementById("logo-opacity")?.value || 100);
       const watermarkText = document.getElementById("auto-watermark-text")?.value.trim() || "";
       formData.append("watermark_text", watermarkText);
-      formData.append("watermark_font", ({"Noto Sans Myanmar":"NotoSansMyanmar", "Noto Sans Myanmar Bold":"NotoSansMyanmar-Bold"}[document.getElementById("auto-watermark-font")?.value] || document.getElementById("auto-watermark-font")?.value || "NotoSansMyanmar"));
+      formData.append("watermark_font", ({"Noto Sans Myanmar":"NotoSansMyanmar-Bold", "Noto Sans Myanmar Bold":"NotoSansMyanmar-Bold"}[document.getElementById("auto-watermark-font")?.value] || document.getElementById("auto-watermark-font")?.value || "NotoSansMyanmar-Bold"));
       formData.append("watermark_size", String(Number(document.getElementById("auto-watermark-size")?.value || 20)));
       formData.append("watermark_position", autoStudioWatermarkPosition);
       formData.append("watermark_opacity", (Number(document.getElementById("auto-watermark-opacity")?.value || 50) / 100).toFixed(2));
@@ -2752,13 +2786,10 @@ async function generateAutoStudioVideo() {
       formData.append("logo_width", String(Math.round(logoWidth)));
       formData.append("logo_opacity", (Math.min(100, Math.max(0, Number(document.getElementById("logo-opacity")?.value || 100))) / 100).toFixed(2));
       formData.append("logo_position", autoStudioLogoPosition);
-      if (logoFile) formData.append("logo", logoFile, autoPhotoLogo.fileName || "logo.png");
+      if (logoFile) formData.append("logo", logoFile, logoFile.name || "logo.png");
       console.log("Sending Auto-Studio request to:", AUTO_API_URL, { mode: workflowMode, category: workflowMode === "category" ? category : undefined, ratio, duration, voice: selectedVoice.id });
       const response = await fetch(AUTO_API_URL, { method: "POST", body: formData, signal: controller.signal });
-      if (!response.ok) {
-        const details = await response.text();
-        throw new Error(`Auto-Studio generation failed (${response.status}): ${details}`);
-      }
+      if (!response.ok) throw new Error(`Auto-Studio generation failed (${response.status}).`);
       const blob = await response.blob();
       if (!blob.size) throw new Error("The Auto-Studio endpoint returned an empty video.");
       return { success: true, blob };
@@ -2875,11 +2906,12 @@ async function generateVideoProcess(studio) {
         );
         const captionColorInput = document.getElementById(`cap-color-wheel-${prefix}`);
         const captionsData = getCaptionExportData(prefix);
-        formData.append("captions_data", JSON.stringify(captionsData));
+        formData.append("captions_data", JSON.stringify(captionsData.enabled ? [captionsData] : []));
 
         const logoInput = document.getElementById(`file-${prefix}-logo`);
-        const logoFile = logoInput?.files?.[0];
-        if (logoFile) formData.append("logo", logoFile, logoFile.name);
+        let logoFile = logoInput?.files?.[0];
+        if (logoFile) logoFile = await prepareLogoForExport(logoFile, logoFile.name);
+        if (logoFile) formData.append("logo", logoFile, logoFile.name || "logo.png");
 
         const watermarkInput = document.getElementById(`${prefix}-wm-text`);
         const watermarkText = watermarkInput?.value?.trim() || "";
@@ -3771,3 +3803,533 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+// ===== Frontend completion: audio-first Dashboard image queue and Auto Studio API wiring =====
+const DASHBOARD_VISUALS_KEY = "redcat.dashboardVisuals";
+const IDEAS_API_URL = "https://redcatpro-backend.onrender.com/generate-ideas";
+const SCRIPT_API_URL = "https://redcatpro-backend.onrender.com/generate-script";
+let dashboardVisuals = [];
+let dashboardVisualOrderUndo = null;
+let dashboardVisualsRestored = false;
+let autoIdeaRequestController = null;
+let autoScriptRequestController = null;
+let restoredBadgeTimeout = null;
+
+function getDashboardAudioDuration() {
+  const player = document.getElementById("dash-audio");
+  return Number.isFinite(player?.duration) && player.duration > 0 ? player.duration : null;
+}
+function formatDashboardDuration(seconds) {
+  if (!seconds) return "—";
+  const total = Math.round(seconds);
+  const minutes = Math.floor(total / 60);
+  return `${minutes}:${String(total % 60).padStart(2, "0")}`;
+}
+function showDashboardVisualError(message) {
+  const node = document.getElementById("dashboard-visual-error");
+  if (!node) return;
+  node.textContent = message || "";
+  node.hidden = !message;
+}
+function updateDashboardAudioTimeline() {
+  const duration = getDashboardAudioDuration();
+  const output = document.getElementById("dashboard-audio-duration");
+  const hint = document.getElementById("dashboard-audio-first-hint");
+  if (output) output.textContent = duration
+    ? `${uiText("Audio duration", "အသံကြာချိန်")}: ${formatDashboardDuration(duration)}`
+    : `${uiText("Audio duration", "အသံကြာချိန်")}: —`;
+  if (hint) hint.hidden = !(dashboardVisuals.length && !duration);
+  const orderButton = document.getElementById("dashboard-ai-order");
+  if (orderButton) {
+    const canOrder = Boolean(duration && dashboardVisuals.some((item) => item.use));
+    orderButton.hidden = !canOrder;
+    orderButton.disabled = !canOrder;
+  }
+}
+function makeDashboardVisualFile(dataUrl, name) {
+  const [header, data] = String(dataUrl).split(",", 2);
+  const mime = header.match(/data:([^;]+)/)?.[1] || "image/jpeg";
+  const binary = atob(data);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return new File([bytes], name || "restored-image.jpg", { type: mime });
+}
+async function getDashboardPersistableDataUrl(file) {
+  try {
+    const sourceUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    if (file.size <= 300000) return sourceUrl;
+    const image = new Image();
+    image.src = sourceUrl;
+    await image.decode();
+    const scale = Math.min(1, 1200 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.72);
+  } catch (_) { return ""; }
+}
+async function persistDashboardVisuals() {
+  const snapshot = await Promise.all(dashboardVisuals.map(async (item) => ({
+    name: item.file.name, use: item.use, dataUrl: await getDashboardPersistableDataUrl(item.file),
+  })));
+  try { localStorage.setItem(DASHBOARD_VISUALS_KEY, JSON.stringify(snapshot)); }
+  catch (error) { console.warn("Could not save Dashboard image draft:", error); }
+}
+function renderDashboardVisuals() {
+  const grid = document.getElementById("dashboard-visual-grid");
+  if (!grid) return;
+  grid.replaceChildren();
+  dashboardVisuals.forEach((item, index) => {
+    const card = document.createElement("article");
+    card.className = `dashboard-visual-card${item.use ? "" : " is-skipped"}`;
+    card.draggable = true;
+    card.dataset.index = String(index);
+    const image = document.createElement("img");
+    image.className = "dashboard-visual-thumb";
+    image.alt = item.file.name;
+    image.src = item.previewUrl || URL.createObjectURL(item.file);
+    if (!item.previewUrl) item.previewUrl = image.src;
+    const number = document.createElement("span");
+    number.className = "dashboard-visual-number";
+    number.textContent = String(index + 1);
+    const filename = document.createElement("span");
+    filename.className = "dashboard-visual-name";
+    filename.textContent = item.file.name;
+    filename.title = item.file.name;
+    const actions = document.createElement("div");
+    actions.className = "dashboard-visual-card-actions";
+    const up = document.createElement("button");
+    up.type = "button"; up.className = "btn-sm"; up.textContent = "↑";
+    up.setAttribute("aria-label", uiText("Move image up", "ပုံကို အပေါ်ရွှေ့ရန်"));
+    up.disabled = index === 0; up.onclick = () => moveDashboardVisual(index, index - 1);
+    const down = document.createElement("button");
+    down.type = "button"; down.className = "btn-sm"; down.textContent = "↓";
+    down.setAttribute("aria-label", uiText("Move image down", "ပုံကို အောက်ရွှေ့ရန်"));
+    down.disabled = index === dashboardVisuals.length - 1; down.onclick = () => moveDashboardVisual(index, index + 1);
+    const skip = document.createElement("button");
+    skip.type = "button"; skip.className = "btn-sm dashboard-visual-skip";
+    skip.textContent = item.use ? uiText("Use", "အသုံးပြု") : uiText("Skipped", "ကျော်ထား");
+    skip.setAttribute("aria-pressed", String(item.use));
+    skip.onclick = () => { item.use = !item.use; dashboardVisualOrderUndo = null; document.getElementById("dashboard-order-undo").hidden = true; renderDashboardVisuals(); persistDashboardVisuals(); };
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.className = "dashboard-visual-remove"; remove.textContent = "×";
+    remove.setAttribute("aria-label", `${uiText("Remove", "ဖယ်ရှားရန်")}: ${item.file.name}`);
+    remove.onclick = () => removeDashboardVisual(index);
+    actions.append(up, down, skip, remove);
+    card.append(image, number, filename, actions);
+    card.addEventListener("dragstart", (event) => { event.dataTransfer.setData("text/plain", String(index)); event.dataTransfer.effectAllowed = "move"; });
+    card.addEventListener("dragover", (event) => { event.preventDefault(); card.classList.add("drag-over"); });
+    card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+    card.addEventListener("drop", (event) => {
+      event.preventDefault(); card.classList.remove("drag-over");
+      const from = Number(event.dataTransfer.getData("text/plain"));
+      if (Number.isInteger(from)) moveDashboardVisual(from, index);
+    });
+    grid.appendChild(card);
+  });
+  updateDashboardAudioTimeline();
+  updateWorkflowFromUploads();
+}
+function moveDashboardVisual(from, to) {
+  if (from < 0 || to < 0 || from >= dashboardVisuals.length || to >= dashboardVisuals.length || from === to) return;
+  dashboardVisualOrderUndo = null; document.getElementById("dashboard-order-undo").hidden = true;
+  const [item] = dashboardVisuals.splice(from, 1); dashboardVisuals.splice(to, 0, item);
+  renderDashboardVisuals(); void persistDashboardVisuals();
+}
+function removeDashboardVisual(index) {
+  const item = dashboardVisuals[index];
+  if (item?.previewUrl?.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl);
+  dashboardVisualOrderUndo = null; document.getElementById("dashboard-order-undo").hidden = true;
+  dashboardVisuals.splice(index, 1);
+  renderDashboardVisuals(); void persistDashboardVisuals();
+}
+async function addDashboardVisualFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const allowed = files.filter((file) => ["image/png", "image/jpeg", "image/webp"].includes(file.type));
+  if (allowed.length !== files.length) showDashboardVisualError(uiText("Only PNG, JPG, and WebP image files are supported.", "PNG၊ JPG နှင့် WebP ပုံဖိုင်များကိုသာ အသုံးပြုနိုင်ပါသည်။"));
+  else showDashboardVisualError("");
+  const room = Math.max(0, 10 - dashboardVisuals.length);
+  if (allowed.length > room) showDashboardVisualError(uiText("You can add up to 10 images. Extra files were not added.", "ပုံ ၁၀ ပုံအထိ ထည့်နိုင်ပါသည်။ ပိုနေသောဖိုင်များကို မထည့်ပါ။"));
+  if (!room || !allowed.length) { renderDashboardVisuals(); return; }
+  dashboardVisualOrderUndo = null; document.getElementById("dashboard-order-undo").hidden = true;
+  allowed.slice(0, room).forEach((file) => dashboardVisuals.push({ file, use: true, previewUrl: URL.createObjectURL(file) }));
+  renderDashboardVisuals();
+  await persistDashboardVisuals();
+  showDraftSaved();
+}
+async function orderDashboardVisuals() {
+  const duration = getDashboardAudioDuration();
+  const selected = dashboardVisuals.filter((item) => item.use);
+  if (!duration || !selected.length) return;
+  const button = document.getElementById("dashboard-ai-order");
+  const original = button?.innerHTML;
+  dashboardVisualOrderUndo = dashboardVisuals.map((item) => item);
+  if (button) { button.disabled = true; button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Arranging…", "အစီအစဉ်ချနေသည်…")}`; }
+  showDashboardVisualError("");
+  try {
+    const form = new FormData();
+    form.append("audio_duration", String(duration));
+    form.append("context", document.getElementById("tts-script")?.value || "");
+    selected.forEach((item) => form.append("visuals", item.file, item.file.name));
+    const response = await fetch("https://redcatpro-backend.onrender.com/order-visuals", { method: "POST", body: form });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const order = data.ordered_indices || data.order || data.indices || data.ordered;
+    if (!Array.isArray(order) || order.length !== selected.length || order.some((value) => !Number.isInteger(Number(value)))) throw new Error("Invalid ordering response");
+    let indices = order.map(Number);
+    if (indices.includes(selected.length) && !indices.includes(0)) indices = indices.map((index) => index - 1);
+    if (new Set(indices).size !== selected.length || indices.some((index) => index < 0 || index >= selected.length)) throw new Error("Invalid ordering response");
+    const ordered = indices.map((index) => selected[index]);
+    const skipped = dashboardVisuals.filter((item) => !item.use);
+    // Keep skipped files at the end so their relative order is preserved but they are never exported.
+    dashboardVisuals = [...ordered, ...skipped];
+    renderDashboardVisuals(); await persistDashboardVisuals();
+    document.getElementById("dashboard-order-undo").hidden = false;
+  } catch (error) {
+    dashboardVisualOrderUndo = null;
+    showDashboardVisualError(uiText("AI ordering is unavailable right now. Your upload order is unchanged.", "AI အစီအစဉ်ချခြင်း မရနိုင်ပါ။ တင်ထားသည့် မူလအစီအစဉ်ကို မပြောင်းလဲပါ။"));
+    console.warn("Dashboard image ordering request failed:", error.message);
+  } finally {
+    if (button) { button.innerHTML = original; updateDashboardAudioTimeline(); }
+  }
+}
+function undoDashboardVisualOrder() {
+  if (!dashboardVisualOrderUndo) return;
+  dashboardVisuals = dashboardVisualOrderUndo;
+  dashboardVisualOrderUndo = null;
+  document.getElementById("dashboard-order-undo").hidden = true;
+  renderDashboardVisuals(); void persistDashboardVisuals();
+}
+async function restoreDashboardVisuals() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(DASHBOARD_VISUALS_KEY) || "[]"); } catch (_) { return; }
+  if (!Array.isArray(saved) || !saved.length) return;
+  for (const item of saved.slice(0, 10)) {
+    if (!item.dataUrl) continue;
+    try {
+      const file = makeDashboardVisualFile(item.dataUrl, item.name);
+      dashboardVisuals.push({ file, use: item.use !== false, previewUrl: item.dataUrl });
+    } catch (error) { console.warn("Could not restore one Dashboard image:", error); }
+  }
+  if (dashboardVisuals.length) { dashboardVisualsRestored = true; renderDashboardVisuals(); }
+}
+function showDraftRestored() {
+  const badge = document.getElementById("draft-restored-badge");
+  if (!badge) return;
+  badge.hidden = false;
+  clearTimeout(restoredBadgeTimeout);
+  restoredBadgeTimeout = setTimeout(() => { badge.hidden = true; }, 2000);
+}
+function updateCaptionBackgroundOpacity(type, rawValue) {
+  const opacity = Math.min(100, Math.max(0, Number(rawValue) || 0));
+  const input = document.getElementById(`caption-bg-opacity-${type}`);
+  const output = document.getElementById(`caption-bg-opacity-value-${type}`);
+  if (input) input.value = String(opacity);
+  if (output) output.textContent = `${opacity}%`;
+  captionStates[type].bgOpacity = opacity / 100;
+  applyBgStyle(type);
+}
+const baseUpdateCaptionStyle = updateCaptionStyle;
+updateCaptionStyle = function(type, property, value, element) {
+  baseUpdateCaptionStyle(type, property, value, element);
+  if (property === "bgColor") applyBgStyle(type);
+};
+const baseApplyBgStyle = applyBgStyle;
+applyBgStyle = function(type) {
+  baseApplyBgStyle(type);
+  const wrapper = document.getElementById(`caption-wrapper-${type}`);
+  const enabled = Boolean(document.getElementById(`toggle-bg-${type}`)?.checked);
+  const color = captionStates[type]?.bgColor || "#000000";
+  const opacity = captionStates[type]?.bgOpacity ?? 0.7;
+  const hex = color.replace("#", "");
+  const rgb = hex.length === 6 ? [0, 2, 4].map((offset) => parseInt(hex.slice(offset, offset + 2), 16)).join(",") : "0,0,0";
+  if (wrapper) wrapper.style.background = enabled ? `rgba(${rgb}, ${opacity})` : "transparent";
+  const preview = document.getElementById(`cap-preview-${type}`);
+  if (preview) preview.style.backgroundColor = enabled ? `rgba(${rgb}, ${opacity})` : "";
+};
+const baseGetCaptionExportData = getCaptionExportData;
+getCaptionExportData = function(prefix) {
+  const result = baseGetCaptionExportData(prefix);
+  result.bg_opacity = captionStates[prefix === "dash" ? "dash" : "auto"]?.bgOpacity ?? 0.7;
+  result.outline_width = Number.parseInt(captionStates[prefix === "dash" ? "dash" : "auto"]?.outlineWidth || "2", 10) || 0;
+  result.box_pad_x = captionStates[prefix === "dash" ? "dash" : "auto"]?.boxPadX ?? 12;
+  result.box_pad_y = captionStates[prefix === "dash" ? "dash" : "auto"]?.boxPadY ?? 6;
+  return result;
+};
+
+// AI-backed by default; deterministic local ideas/scripts remain a network-offline fallback only.
+async function generateAutoStudioIdeas() {
+  const category = getAutoStudioEffectiveCategory();
+  const duration = getAutoStudioDuration();
+  if (!category || !DURATION_OPTIONS.some((option) => option.value === duration)) return;
+  const list = document.getElementById("auto-idea-items");
+  const wrapper = document.getElementById("auto-idea-list");
+  const button = document.getElementById("btn-generate-ideas");
+  if (!list || !wrapper || !button) return;
+  clearAutoStudioIdeaWorkflow();
+  const original = button.innerHTML;
+  button.disabled = true;
+  button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Generating ideas…", "အကြံဉာဏ်များ ဖန်တီးနေသည်…")}`;
+  autoIdeaRequestController?.abort();
+  autoIdeaRequestController = new AbortController();
+  let ideas;
+  try {
+    const response = await fetch(IDEAS_API_URL, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ category, custom_category: document.getElementById("custom-category")?.value.trim() || "", duration, language: getUiLanguage() }),
+      signal: autoIdeaRequestController.signal,
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (!Array.isArray(data.ideas) || data.ideas.length < 1) throw new Error("No ideas returned");
+    ideas = data.ideas.slice(0, 10).map((idea, index) => typeof idea === "string" ? { id: index, title: idea } : idea);
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    console.warn("Ideas API unavailable; using offline fallback:", error.message);
+    const categoryLabel = getAutoStudioCategoryLabelForIdeas() || category;
+    ideas = Array.from({ length: 10 }, (_, index) => ({ id: index + 1, title: AUTO_STUDIO_I18N.my[`autoStudio.ideaTemplate${index + 1}`].replace(/\{\{category\}\}/g, categoryLabel) }));
+    showAutoStudioInlineNotice(uiText("Could not reach the idea service. Showing offline suggestions.", "အကြံဉာဏ်ဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။ အော့ဖ်လိုင်း အကြံပြုချက်များကို ပြသထားပါသည်။"));
+  } finally {
+    button.disabled = false; button.innerHTML = original; applyAutoStudioTranslations(); updateAutoStudioGenerateState();
+  }
+  if (!ideas) return;
+  const cards = ideas.map((idea, index) => {
+    const title = String(idea.title || idea.headline || "").trim();
+    const card = document.createElement("button");
+    card.type = "button"; card.className = "auto-studio-title-option idea-item";
+    card.dataset.ideaId = String(idea.id ?? index + 1); card.setAttribute("role", "listitem"); card.setAttribute("aria-pressed", "false");
+    card.title = title; card.textContent = title;
+    card.addEventListener("click", () => selectAutoStudioIdea(title, card));
+    return card;
+  }).filter((card) => card.textContent);
+  list.replaceChildren(...cards); wrapper.classList.remove("is-hidden");
+  updateAutoStudioGenerateState();
+}
+function showAutoStudioInlineNotice(message, english = message, burmese = message) {
+  const parent = document.getElementById("auto-generate-ideas-group");
+  if (!parent) return;
+  let note = document.getElementById("auto-studio-api-notice");
+  if (!note) { note = document.createElement("p"); note.id = "auto-studio-api-notice"; note.className = "auto-studio-api-notice"; note.setAttribute("role", "status"); parent.appendChild(note); }
+  note.dataset.en = english; note.dataset.mm = burmese;
+  note.textContent = getUiLanguage() === "en" ? english : burmese;
+  clearTimeout(note._timer); note._timer = setTimeout(() => note.remove(), 5000);
+}
+async function generateAutoStudioScriptMock() {
+  if (!autoStudioSelectedIdea) return;
+  const button = document.getElementById("btn-generate-script");
+  const output = document.getElementById("auto-category-script-preview-text");
+  if (!button || !output) return;
+  const original = button.innerHTML;
+  button.disabled = true;
+  button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Writing script…", "ဇာတ်ညွှန်း ရေးနေသည်…")}`;
+  autoScriptRequestController?.abort();
+  autoScriptRequestController = new AbortController();
+  let script = "";
+  const request = { title: autoStudioSelectedIdea, category: getAutoStudioEffectiveCategory(), duration: getAutoStudioDuration() };
+  try {
+    const response = await fetch(SCRIPT_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request), signal: autoScriptRequestController.signal });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    script = String(data.script || "").trim();
+    if (!script) throw new Error("Empty script response");
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    console.warn("Script API unavailable; using offline fallback:", error.message);
+    const count = DURATION_OPTIONS.find((option) => option.value === request.duration)?.mockLines || 3;
+    script = Array.from({ length: count }, (_, index) => autoStudioText(`autoStudio.mockScript${index + 1}`)).join("\n\n");
+    showAutoStudioInlineNotice(uiText("Could not reach the script service. Showing an offline draft.", "ဇာတ်ညွှန်းဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။ အော့ဖ်လိုင်း မူကြမ်းကို ပြသထားပါသည်။"));
+  } finally { button.disabled = false; button.innerHTML = original; applyAutoStudioTranslations(); }
+  if (!script) return;
+  // The chosen idea title is UI-only: never place it in script/caption/export fields.
+  output.value = script;
+  document.getElementById("auto-category-script-preview")?.classList.remove("is-hidden");
+  updateAutoStudioGenerateState();
+}
+
+const legacyGenerateVideoProcess = generateVideoProcess;
+generateVideoProcess = async function(studio) {
+  if (studio !== "dashboard") return legacyGenerateVideoProcess(studio);
+  const planUsage = window.RedCatPlanUsage;
+  if (!planUsage || typeof planUsage.runIfAllowed !== "function") {
+    window.alert(uiText("The export controls failed to load. Refresh the page and try again.", "ထုတ်ယူမှုစနစ် မဖွင့်နိုင်ပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။")); return;
+  }
+  const button = document.querySelector("#dashboard button[onclick=\"generateVideoProcess('dashboard')\"]");
+  if (!button) return;
+  const oldMarkup = button.innerHTML;
+  button.disabled = true; button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Rendering…", "ဖန်တီးနေပါသည်…")}`;
+  showDashboardProgress(); setWorkflowStep(3);
+  try {
+    const result = await planUsage.runIfAllowed(async () => {
+      const audioInput = document.getElementById("file-dash-audio");
+      const voicePlayer = document.getElementById("tts-audio-dash");
+      const audioUrl = voicePlayer?.dataset.objectUrl;
+      const selected = dashboardVisuals.filter((item) => item.use);
+      if ((!audioInput?.files?.[0] && !audioUrl) || !selected.length) return { success: false, code: "missing-inputs" };
+      let audioFile = audioInput.files[0], audioName = audioFile?.name || "generated-voice.mp3";
+      if (audioUrl) { const response = await fetch(audioUrl); if (!response.ok) throw new Error("Could not read generated voice audio."); audioFile = await response.blob(); audioName = voicePlayer.dataset.audioFilename || audioName; }
+      const form = new FormData(); form.append("audio", audioFile, audioName);
+      selected.forEach((item) => form.append("visuals", item.file, item.file.name));
+      const ratio = document.querySelector("#dashboard .ratio-group .btn-option.active")?.dataset.ratio || "16-9";
+      form.append("ratio", ratio);
+      const bgm = document.getElementById("file-dash-bgm")?.files?.[0]; if (bgm) form.append("bgm", bgm, bgm.name);
+      const dashboardCaption = getCaptionExportData("dash");
+      form.append("captions_data", JSON.stringify(dashboardCaption.enabled ? [dashboardCaption] : []));
+      let logo = document.getElementById("file-dash-logo")?.files?.[0]; if (logo) logo = await prepareLogoForExport(logo, logo.name);
+      if (logo) form.append("logo", logo, logo.name || "logo.png");
+      const logoWidth = document.getElementById("dash-logo-size")?.value || "100";
+      const logoOpacity = document.getElementById("dash-logo-opacity")?.value || "1";
+      form.append("logo_width", logoWidth); form.append("logo_opacity", logoOpacity); form.append("logo_position", "top-right");
+      form.append("watermark_text", document.getElementById("dash-wm-text")?.value.trim() || "");
+      form.append("watermark_font", "NotoSansMyanmar-Bold"); form.append("watermark_size", "0");
+      form.append("watermark_position", "bottom-right"); form.append("watermark_opacity", "0.5"); form.append("watermark_color", "#ffffff");
+      const speed = Number(document.getElementById("dash-audio-speed")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
+      form.append("speed", String(Math.min(2, Math.max(.5, speed))));
+      const preview = document.getElementById("preview-dashboard"); const status = showRenderStatus(preview);
+      try {
+        const response = await fetch(API_URL, { method: "POST", body: form });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const blob = await response.blob(); if (!blob.size) throw new Error("Empty video export");
+        return { success: true, blob };
+      } finally { status.remove(); }
+    });
+    if (result.success) { showGeneratedVideo("dashboard", result.result.blob); refreshPlanUsageUI(); }
+    else if (result.code === "plan-limit-reached") {
+      const weekly = result.allowance.reason === "weekly-limit";
+      window.alert(uiText(`The ${result.allowance.planKey} plan's ${weekly ? "weekly" : "daily"} export limit has been reached.`, `${result.allowance.planKey} အစီအစဉ်၏ ထုတ်ယူမှုကန့်သတ်ချက် ပြည့်သွားပါပြီ။`));
+    } else if (result.code === "missing-inputs") window.alert(uiText("Upload audio and add at least one image marked Use.", "အသံတင်ပြီး အသုံးပြုရန် ရွေးထားသော ပုံ အနည်းဆုံးတစ်ပုံ ထည့်ပါ။"));
+    else window.alert(uiText("Video export failed. Please try again.", "ဗီဒီယို ထုတ်ယူမှု မအောင်မြင်ပါ။ ထပ်မံကြိုးစားပါ။"));
+  } catch (error) {
+    console.error("Dashboard video generation failed:", error.message);
+    window.alert(uiText("Video export failed. Please check the backend service and try again.", "ဗီဒီယို ထုတ်ယူမှု မအောင်မြင်ပါ။ Backend ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။"));
+  } finally { button.disabled = false; button.innerHTML = oldMarkup; hideDashboardProgress(0); }
+};
+
+// Restore visual files, speed, caption padding and independently saved Auto Studio overlays once DOM exists.
+document.addEventListener("DOMContentLoaded", async () => {
+  await restoreDashboardVisuals();
+  let restoredAny = dashboardVisualsRestored;
+  try {
+    const speed = Number(localStorage.getItem(AUDIO_SPEED_KEY));
+    if (Number.isFinite(speed) && speed >= .5 && speed <= 2) {
+      ["dash-audio-speed", "voice-speed-slider-dash", "voice-speed-slider-auto"].forEach((id) => {
+        const input = document.getElementById(id); if (input) input.value = String(speed);
+      });
+      updateMediaControl("dash-audio", "speed", speed);
+      updateVoiceValue("speed", speed, "dash"); updateVoiceValue("speed", speed, "auto");
+      restoredAny = true;
+    }
+    if (localStorage.getItem(AUTO_STUDIO_DURATION_KEY)) restoredAny = true;
+    if (localStorage.getItem(CAPTION_BOX_PADDING_KEY)) restoredAny = true;
+    if (localStorage.getItem(AUTO_PHOTO_LOGO_KEY) || localStorage.getItem(AUTO_TEXT_WATERMARK_KEY)) restoredAny = true;
+  } catch (_) {}
+  ["dash", "auto"].forEach((type) => {
+    // initializeCaptionBoxPadding has already loaded persisted axis values.
+    const opacity = document.getElementById(`caption-bg-opacity-${type}`);
+    if (opacity) updateCaptionBackgroundOpacity(type, opacity.value);
+  });
+  const dashAudio = document.getElementById("dash-audio");
+  dashAudio?.addEventListener("loadedmetadata", updateDashboardAudioTimeline);
+  dashAudio?.addEventListener("durationchange", updateDashboardAudioTimeline);
+  updateDashboardAudioTimeline();
+  if (restoredAny) showDraftRestored();
+});
+
+// Keep existing Dashboard preview/workflow helpers compatible with the multi-file queue.
+const legacyUpdateWorkflowFromUploads = updateWorkflowFromUploads;
+updateWorkflowFromUploads = function() {
+  const hasAudio = Boolean(document.getElementById("file-dash-audio")?.files?.length || document.getElementById("tts-audio-dash")?.dataset.objectUrl);
+  const hasVisual = dashboardVisuals.some((item) => item.use);
+  setWorkflowStep(hasAudio && hasVisual ? 2 : 1);
+};
+const legacyClearDashboardMedia = clearDashboardMedia;
+clearDashboardMedia = function() {
+  dashboardVisuals.forEach((item) => { if (item.previewUrl?.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl); });
+  dashboardVisuals = []; dashboardVisualOrderUndo = null;
+  try { localStorage.removeItem(DASHBOARD_VISUALS_KEY); } catch (_) {}
+  const grid = document.getElementById("dashboard-visual-grid"); grid?.replaceChildren();
+  document.getElementById("dashboard-order-undo").hidden = true;
+  showDashboardVisualError("");
+  legacyClearDashboardMedia();
+  updateDashboardAudioTimeline();
+};
+const priorRenderDashboardVisuals = renderDashboardVisuals;
+renderDashboardVisuals = function() {
+  priorRenderDashboardVisuals();
+  const preview = document.getElementById("preview-dashboard");
+  if (!preview) return;
+  let current = preview.querySelector(".dashboard-primary-visual");
+  const first = dashboardVisuals.find((item) => item.use);
+  if (!first) {
+    current?.remove();
+    const empty = preview.querySelector(".preview-empty-state"); if (empty) empty.style.display = "flex";
+  } else {
+    if (!current) { current = document.createElement("img"); current.className = "uploaded-visual dashboard-primary-visual"; current.style.cssText = "position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:contain;"; preview.appendChild(current); }
+    current.src = first.previewUrl;
+    const empty = preview.querySelector(".preview-empty-state"); if (empty) empty.style.display = "none";
+  }
+  syncPlatformPreviewMedia(); updateDashboardPreviewEffects();
+};
+const priorAudioDuration = getDashboardAudioDuration;
+getDashboardAudioDuration = function() {
+  const uploaded = priorAudioDuration(); if (uploaded) return uploaded;
+  const generated = document.getElementById("tts-audio-dash");
+  return Number.isFinite(generated?.duration) && generated.duration > 0 ? generated.duration : null;
+};
+const priorUpdateVoiceValue = updateVoiceValue;
+updateVoiceValue = function(type, value, studio = "auto") {
+  priorUpdateVoiceValue(type, value, studio);
+  if (type === "speed") {
+    const rate = Number(value);
+    const ttsAudio = document.getElementById(`tts-audio-${studio}`);
+    if (ttsAudio) ttsAudio.playbackRate = rate;
+    const generated = document.getElementById(`generated-video-${studio}`);
+    if (generated) generated.playbackRate = rate;
+  }
+};
+
+// A dragged overlay is assigned the nearest supported backend anchor; resizing never updates position.
+function recordDraggedAutoOverlayPosition(element) {
+  if (!element || element.dataset.manualPosition !== "true") return;
+  const preview = element.closest(".video-preview");
+  const box = element.getBoundingClientRect(); const bounds = preview?.getBoundingClientRect();
+  if (!bounds?.width || !bounds?.height) return;
+  const cx = (box.left + box.width / 2 - bounds.left) / bounds.width;
+  const cy = (box.top + box.height / 2 - bounds.top) / bounds.height;
+  const horizontal = cx < .34 ? "left" : cx > .66 ? "right" : "center";
+  const vertical = cy < .34 ? "top" : cy > .66 ? "bottom" : "center";
+  const position = horizontal === "center" && vertical === "center" ? "center" : `${vertical}-${horizontal}`;
+  if (element.id === "overlay-logo-auto") autoStudioLogoPosition = autoPhotoLogo.position = position;
+  else autoStudioWatermarkPosition = autoTextWatermark.position = position;
+  applyAutoStudioLogoSettings();
+}
+document.addEventListener("pointerup", (event) => {
+  const element = event.target.closest?.("#overlay-logo-auto, #overlay-wm-auto");
+  if (element) setTimeout(() => recordDraggedAutoOverlayPosition(element), 0);
+});
+
+// Abandon stale ideas/scripts when a category, duration, or generation mode changes.
+const uncancelledClearAutoStudioIdeaWorkflow = clearAutoStudioIdeaWorkflow;
+clearAutoStudioIdeaWorkflow = function() {
+  autoIdeaRequestController?.abort();
+  autoScriptRequestController?.abort();
+  uncancelledClearAutoStudioIdeaWorkflow();
+};
+
+const previousResetAutoOverlayPosition = resetAutoOverlayPosition;
+resetAutoOverlayPosition = function(kind) {
+  if (kind === "photo") {
+    autoStudioLogoPosition = autoPhotoLogo.position = "top-right";
+  } else if (kind === "text") {
+    autoStudioWatermarkPosition = autoTextWatermark.position = "bottom-right";
+  }
+  const element = document.getElementById(kind === "photo" ? "overlay-logo-auto" : "overlay-wm-auto");
+  if (element) element.dataset.manualPosition = "false";
+  previousResetAutoOverlayPosition(kind);
+};

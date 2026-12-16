@@ -197,6 +197,7 @@
               <div class="card-title media-uploads-heading">
                 <span class="media-uploads-heading-label"><i class="fa-solid fa-cloud-arrow-up"></i> <span data-en="Media Uploads" data-mm="မီဒီယာဖိုင်များ တင်ခြင်း">Media Uploads</span></span>
                 <span class="draft-saved-status" id="dashboard-draft-status" role="status" aria-live="polite" hidden><i class="fa-solid fa-check" aria-hidden="true"></i> <span data-en="Draft Saved" data-mm="မူကြမ်း သိမ်းပြီး">Draft Saved</span></span>
+                <span class="draft-restored-badge" id="draft-restored-badge" role="status" aria-live="polite" hidden data-en="Draft restored" data-mm="မူကြမ်း ပြန်လည်ရယူပြီး">Draft restored</span>
                 <button class="btn-clear-media" type="button" onclick="clearDashboardMedia()">
                   <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                   <span data-en="Clear All" data-mm="အကုန်ရှင်းမည်">Clear All</span>
@@ -219,30 +220,19 @@
                     "
                   />
                 </div>
-                <div
-                  class="upload-box"
-                  onclick="document.getElementById('file-dash-visual').click()"
-                >
-                  <i class="fa-regular fa-images"></i>
-                  <p>
-                    <span data-en="Upload Images/GIFs" data-mm="ပုံများ/GIFs တင်ရန်">Upload Images/GIFs</span><br /><small
-                      ><span data-en="(Preview will show here)" data-mm="(အစမ်းကြည့်ရှုမှုကို ဤနေရာတွင် ပြသပါမည်)">(Preview will show here)</span></small
-                    >
-                  </p>
-                  <input
-                    type="file"
-                    id="file-dash-visual"
-                    accept="image/*,video/*"
-                    style="display: none"
-                    onchange="
-                      previewMedia(
-                        this,
-                        'preview-dashboard',
-                        'delete-dash-visual',
-                      )
-                    "
-                  />
+                <div class="upload-box dashboard-image-picker" onclick="document.getElementById('file-dash-visual').click()">
+                  <i class="fa-regular fa-images" aria-hidden="true"></i>
+                  <p><span data-en="Add images" data-mm="ပုံများ ထည့်ရန်">Add images</span><br /><small><span data-en="PNG / JPG / WebP · up to 10" data-mm="PNG / JPG / WebP · အများဆုံး ၁၀ ပုံ">PNG / JPG / WebP · up to 10</span></small></p>
+                  <input type="file" id="file-dash-visual" accept="image/png,image/jpeg,image/webp" multiple style="display:none" onchange="addDashboardVisualFiles(this.files); this.value=''" />
                 </div>
+              </div>
+              <p id="dashboard-visual-error" class="dashboard-visual-error" role="alert" aria-live="polite" hidden></p>
+              <div id="dashboard-audio-first-hint" class="dashboard-audio-hint" role="note" hidden data-en="Upload audio first — images will be paced to its duration." data-mm="အသံကို အရင်တင်ပါ — ပုံများကို အသံအရှည်အတိုင်း စီပေးပါမည်။">Upload audio first — images will be paced to its duration.</div>
+              <div class="dashboard-visual-timeline">
+                <div class="dashboard-visual-timeline-heading"><strong data-en="Visual timeline" data-mm="ပုံအစီအစဉ်">Visual timeline</strong><span id="dashboard-audio-duration" class="dashboard-audio-duration" data-en="Audio duration: —" data-mm="အသံကြာချိန်: —">Audio duration: —</span></div>
+                <p class="dashboard-audio-hint-copy" data-en="Selected images are evenly distributed across the audio length." data-mm="ရွေးထားသော ပုံများကို အသံအရှည်အတိုင်း ညီမျှစွာ ဖြန့်ဝေပါမည်။">Selected images are evenly distributed across the audio length.</p>
+                <div id="dashboard-visual-grid" class="dashboard-visual-grid" aria-live="polite"></div>
+                <div class="dashboard-order-actions"><button id="dashboard-ai-order" class="btn-outline dashboard-ai-order" type="button" onclick="orderDashboardVisuals()" disabled><span data-en="✨ AI arrange images" data-mm="✨ AI က ပုံများကို အစီအစဉ်ချပေးမည်">✨ AI arrange images</span></button><button id="dashboard-order-undo" class="btn-sm" type="button" onclick="undoDashboardVisualOrder()" hidden data-en="Undo order" data-mm="အစီအစဉ် ပြန်လုပ်ရန်">Undo order</button></div>
               </div>
               <div class="upload-progress" id="dashboard-progress" role="progressbar" aria-label="Upload and video processing progress" aria-valuetext="Processing" hidden><span class="upload-progress-bar"></span></div>
 
@@ -626,6 +616,8 @@
                         <button type="button" class="color-dot" aria-label="Pink" title="Pink" style="background:#FF69B4" onclick="updateCaptionStyle('dash', 'bgColor', '#FF69B4', this)"></button>
                         <input type="color" id="cap-bg-wheel-dash" value="#000000" class="color-wheel-input" aria-label="Custom caption background box color" onchange="updateCaptionStyle('dash', 'bgColor', this.value)" />
                       </div>
+                      <span class="section-label"><span data-en="Box Opacity" data-mm="အကွက် အလင်းပိတ်မှု">Box Opacity</span></span>
+                      <div class="slider-group"><input id="caption-bg-opacity-dash" type="range" min="0" max="100" step="1" value="70" oninput="updateCaptionBackgroundOpacity('dash', this.value)" /><output id="caption-bg-opacity-value-dash">70%</output></div>
                       <span class="section-label"><span data-en="Box Width / Padding X" data-mm="အကွက် အလျား">Box Width / Padding X</span></span>
                       <div class="slider-group caption-box-padding-control">
                         <input id="caption-box-pad-x-dash" type="range" min="0" max="60" step="1" value="12" oninput="updateCaptionBoxPadding('dash', 'x', this.value)" /><span id="caption-box-pad-x-value-dash">12px</span>
@@ -1073,6 +1065,8 @@
                         <button type="button" class="color-dot" aria-label="Pink" title="Pink" style="background:#FF69B4" onclick="updateCaptionStyle('auto', 'bgColor', '#FF69B4', this)"></button>
                         <input type="color" id="cap-bg-wheel-auto" value="#000000" class="color-wheel-input" aria-label="Custom caption background box color" onchange="updateCaptionStyle('auto', 'bgColor', this.value)" />
                       </div>
+                      <span class="section-label"><span data-en="Box Opacity" data-mm="အကွက် အလင်းပိတ်မှု">Box Opacity</span></span>
+                      <div class="slider-group"><input id="caption-bg-opacity-auto" type="range" min="0" max="100" step="1" value="70" oninput="updateCaptionBackgroundOpacity('auto', this.value)" /><output id="caption-bg-opacity-value-auto">70%</output></div>
                       <span class="section-label"><span data-en="Box Width / Padding X" data-mm="အကွက် အလျား">Box Width / Padding X</span></span>
                       <div class="slider-group caption-box-padding-control">
                         <input id="caption-box-pad-x-auto" type="range" min="0" max="60" step="1" value="12" oninput="updateCaptionBoxPadding('auto', 'x', this.value)" /><span id="caption-box-pad-x-value-auto">12px</span>
@@ -1121,7 +1115,7 @@
                         <button class="logo-position-button" type="button" data-position="bottom-right" onclick="selectAutoStudioLogoPosition('bottom-right')" data-i18n="autoStudio.positionBottomRight">Bottom right</button>
                         <button class="logo-position-button" type="button" data-position="center" onclick="selectAutoStudioLogoPosition('center')" data-i18n="autoStudio.positionCenter">Center</button>
                       </div><button class="btn-sm overlay-reset-button" type="button" onclick="resetAutoOverlayPosition('photo')" aria-label="Reset photo logo position" title="Reset position"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button></div>
-                      <div class="logo-setting-group"><label class="section-label" for="logo-width"><span data-i18n="autoStudio.logoWidthLabel">Logo width</span><output id="logo-width-value">100px</output></label><div class="slider-group logo-width-slider-row"><button class="btn-sm" type="button" onclick="adjustAutoStudioLogoWidth(-10)" aria-label="Decrease logo width">−</button><input id="logo-width" type="range" min="20" max="500" step="10" value="100" oninput="updateAutoStudioLogoSetting('width', this.value)" /><button class="btn-sm" type="button" onclick="adjustAutoStudioLogoWidth(10)" aria-label="Increase logo width">+</button></div></div>
+                      <div class="logo-setting-group"><label class="section-label" for="logo-width"><span data-i18n="autoStudio.logoWidthLabel">Logo width</span><output id="logo-width-value">100px</output></label><div class="slider-group logo-width-slider-row"><button class="btn-sm" type="button" onclick="adjustAutoStudioLogoWidth(-10)" aria-label="Decrease logo width" data-en-aria-label="Decrease logo width" data-mm-aria-label="လိုဂိုအကျယ် လျှော့ရန်">−</button><input id="logo-width" type="range" min="20" max="500" step="10" value="100" oninput="updateAutoStudioLogoSetting('width', this.value)" /><button class="btn-sm" type="button" onclick="adjustAutoStudioLogoWidth(10)" aria-label="Increase logo width" data-en-aria-label="Increase logo width" data-mm-aria-label="လိုဂိုအကျယ် တိုးရန်">+</button></div></div>
                       <div class="logo-setting-group"><label class="section-label" for="logo-opacity"><span data-i18n="autoStudio.logoOpacityLabel">Logo opacity</span><output id="logo-opacity-value">100%</output></label><div class="slider-group"><input id="logo-opacity" type="range" min="0" max="100" step="1" value="100" oninput="updateAutoStudioLogoSetting('opacity', this.value)" /></div></div>
                       <button class="btn-outline btn-save-logo" type="button" onclick="saveAutoPhotoLogo()"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> <span data-i18n="autoStudio.savePhotoLogo">Save</span></button>
                     </section>
@@ -1131,7 +1125,7 @@
                       <label class="section-label" for="auto-watermark-text" data-i18n="autoStudio.watermarkTextLabel">Watermark text</label>
                       <input id="auto-watermark-text" class="input-field" type="text" placeholder="e.g. @RedCatPro" data-i18n="autoStudio.watermarkTextPlaceholder" data-i18n-attr="placeholder" oninput="updateAutoStudioWatermarkText(this.value)" />
                       <label class="section-label" for="auto-watermark-font" data-i18n="autoStudio.watermarkFontLabel">Font style</label>
-                      <select id="auto-watermark-font" class="input-field font-style-select" onchange="updateAutoStudioWatermarkStyle('font', this.value)"><option value="Noto Sans Myanmar">Noto Sans Myanmar</option><option value="Noto Sans Myanmar Bold">Noto Sans Myanmar Bold</option><option value="Inter">Inter</option><option value="serif">Serif</option><option value="monospace">Monospace</option></select>
+                      <select id="auto-watermark-font" class="input-field font-style-select" onchange="updateAutoStudioWatermarkStyle('font', this.value)"><option value="Noto Sans Myanmar" data-en="Noto Sans Myanmar" data-mm="Noto Sans Myanmar">Noto Sans Myanmar</option><option value="Noto Sans Myanmar Bold" data-en="Noto Sans Myanmar Bold" data-mm="Noto Sans Myanmar Bold">Noto Sans Myanmar Bold</option><option value="Inter" data-en="Inter" data-mm="Inter">Inter</option><option value="serif" data-en="Serif" data-mm="Serif">Serif</option><option value="monospace" data-en="Monospace" data-mm="Monospace">Monospace</option></select>
                       <div class="logo-setting-group"><label class="section-label" for="auto-watermark-size"><span data-i18n="autoStudio.watermarkSizeLabel">Text size</span><output id="auto-watermark-size-value">20px</output></label><div class="slider-group"><input id="auto-watermark-size" type="range" min="12" max="120" step="1" value="20" oninput="updateAutoStudioWatermarkStyle('size', this.value)" /></div></div>
                       <div class="logo-setting-group"><span class="section-label" data-i18n="autoStudio.logoPositionLabel">Logo position</span><div class="logo-position-row" role="group" data-overlay-position="text">
                         <button class="logo-position-button" type="button" data-position="top-left" onclick="selectAutoStudioWatermarkPosition('top-left')" data-i18n="autoStudio.positionTopLeft">Top left</button><button class="logo-position-button" type="button" data-position="top-right" onclick="selectAutoStudioWatermarkPosition('top-right')" data-i18n="autoStudio.positionTopRight">Top right</button><button class="logo-position-button" type="button" data-position="bottom-left" onclick="selectAutoStudioWatermarkPosition('bottom-left')" data-i18n="autoStudio.positionBottomLeft">Bottom left</button><button class="logo-position-button selected" type="button" data-position="bottom-right" onclick="selectAutoStudioWatermarkPosition('bottom-right')" data-i18n="autoStudio.positionBottomRight">Bottom right</button><button class="logo-position-button" type="button" data-position="center" onclick="selectAutoStudioWatermarkPosition('center')" data-i18n="autoStudio.positionCenter">Center</button>
@@ -1140,7 +1134,7 @@
                       <div class="logo-setting-group"><label class="section-label" for="auto-watermark-color" data-i18n="autoStudio.watermarkColorLabel">Text color</label><input id="auto-watermark-color" type="color" value="#FFFFFF" onchange="updateAutoStudioWatermarkStyle('color', this.value)" /></div>
                       <button class="btn-outline btn-save-logo" type="button" onclick="saveAutoTextWatermark()"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> <span data-i18n="autoStudio.saveTextWatermark">Save</span></button>
                     </section>
-                    <p id="auto-logo-save-toast" class="auto-studio-prompt-copy-status is-hidden" role="status" aria-live="polite"></p>
+                    <p id="auto-logo-save-toast" class="auto-studio-prompt-copy-status is-hidden" role="status" aria-live="polite" data-en="Saved ✓" data-mm="သိမ်းဆည်းပြီးပါပြီ ✓"></p>
                   </div>
                 </div>                </div>
               </div>

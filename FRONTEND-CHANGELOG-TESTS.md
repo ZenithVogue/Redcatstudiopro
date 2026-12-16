@@ -1,0 +1,50 @@
+# Frontend changelog and manual test checklist
+
+## Frontend changelog (15 bullets; judgment calls included)
+
+- Added a Dashboard-only 10-image queue with skip toggles, drag ordering, touch-friendly up/down controls, removal, sequence badges, and clear cap/type errors; Auto Studio remains without this uploader.
+- The ordering request sends audio duration, optional script context, and only included images as repeated `visuals`; if AI ordering fails, upload order remains unchanged and a localized notice explains the fallback.
+- Skipped files remain in the queue but are excluded from ordering/export; successful ordering leaves skipped files at the end in their prior relative order so creator work is retained and skip status stays clear.
+- Dashboard image drafts persist order/use state and compact data URLs; large images are reduced to at most 1200 px / JPEG quality 0.72 to reduce localStorage pressure, while original bytes are used during the current session.
+- Added audio-duration feedback and an audio-first hint; AI ordering is offered only when usable audio duration and at least one included image exist because ordering without a timeline is ambiguous.
+- Generate Ideas and Generate Script call the backend first; deterministic local suggestions/scripts remain an offline/network-failure fallback with a friendly notice.
+- Auto Studio category mode sends the effective category as `content`, plus the reviewed generated script in an optional `script` field so narration matches what the creator reviewed; the title is sent only to `/generate-script` and remains UI-only for exports.
+- Auto Studio speed, ratio, duration, captions, photo-logo and text-watermark values are sent through the existing `/generate-auto` form contract; no idea title is included.
+- Caption payloads are serialized as an array of fully styled items (or an empty array when captions are disabled), matching the documented backend shape while keeping existing preview controls and defaults.
+- Added caption background-opacity controls to both studios because export opacity was required but no existing control exposed it; 70% preserves the prior preview appearance.
+- Dashboard overlay controls use existing values and stable defaults where position/font/color selectors are absent (`top-right` photo logo; `bottom-right`, auto-size, 50%, white text watermark).
+- Auto Studio photo and text overlays remain independent; size sliders do not rewrite anchors, explicit dragging maps to the nearest supported export anchor, Reset returns each overlay to its own default anchor, and SVG logos rasterize to PNG in-browser before export for Pillow compatibility.
+- The idea title can remain visible in the Auto Studio preview and read-only title field for creator context but is never added to captions, watermark text, or export form data.
+- A brief Draft restored badge appears when persisted settings are found; uploaded audio is not persisted because file inputs cannot be restored safely, so the creator reselects it to resume timeline suggestions.
+- Existing language, theme, preview, and responsive patterns are preserved; new visible copy uses the app's bilingual English/Burmese UI conventions and no frontend AI calls or runtime dependencies were added.
+
+## Manual test checklist
+
+### Auto Studio
+- [ ] Script mode shows the script editor/title; category mode shows category/custom-category controls, ideas list, read-only title, and Generate Script. Switching clears generated video/download, ideas, and script preview while retaining voice, ratio, and duration.
+- [ ] Duration options are ordered 60s, 3m, 5m, 8m, 10m, 15m; first visit defaults to 60s and changes survive reload.
+- [ ] Entering a custom category deselects fixed categories; selecting a fixed category clears custom text. Verify category and duration reach `/generate-ideas`.
+- [ ] Generate Ideas calls `/generate-ideas`, renders returned titles as selectable items, and selection fills the read-only title. Simulate failure and confirm localized offline fallback.
+- [ ] Generate Script calls `/generate-script` with selected title/category/duration and fills the script preview. Simulate failure and confirm offline fallback.
+- [ ] Confirm no Auto Studio Save Draft button and no Dashboard 10-image uploader appear in Auto Studio.
+- [ ] Select 9:16 and 1:1; each preview remains centered at desktop and mobile widths.
+- [ ] Change caption padding X/Y and background opacity; preview updates live and export serializes all caption style fields. Disable captions and verify no overlay is exported.
+- [ ] Save each logo subsection; see the Saved toast, reload, and confirm photo/text, font, size, color, opacity, and positions restore independently.
+- [ ] Choose center anchor and resize: overlay stays centered. Drag an overlay, export, verify its nearest matching anchor is sent; Reset returns to its default.
+- [ ] Generate Auto Studio video and verify form includes mode/content/voice/ratio/duration/speed/reviewed script/caption/logo/watermark settings but no title; show AI-image loading state.
+- [ ] Confirm generated preview plays at selected speed; title remains UI-only and absent from export fields and captions.
+
+### Dashboard
+- [ ] Add up to 10 PNG/JPG/WebP images; verify sequence badges, drag/up/down reorder, skip/use toggle, remove, and Clear All. An 11th image or unsupported type shows a clear error.
+- [ ] Add images before audio and confirm audio-first hint. Add audio and verify duration appears and AI ordering becomes available.
+- [ ] Click AI order; inspect `/order-visuals`, confirm thumbnails follow returned indices, then Undo restores prior order. Skipped images are not posted.
+- [ ] Generate with selected images; inspect multipart form for one repeated `visuals` part per selected image in displayed order, no legacy `visual` part, and matching `speed`/`captions_data`.
+- [ ] Reload with image drafts and verify order/use restore and Draft restored badge appears briefly. Reselect audio and verify duration/order controls refresh.
+- [ ] Change speed to 1.5x and 0.75x; audio/video preview playbackRate follows the slider and matching `speed` reaches `/generate`.
+
+### Shared regression
+- [ ] Confirm caption JSON is an array and includes enabled/text/font size/text+outline colors/outline width/background toggle+color+opacity/radius/both paddings/position.
+- [ ] Confirm title appears only in `/generate-script` input or UI preview; it is absent from `/generate` and `/generate-auto` export fields, captions, and watermark.
+- [ ] Test Burmese and English UI, dark mode, and the ≤768px sidebar drawer; inspect browser console for errors.
+- [ ] With the backend available, verify duration/pitch, captions, logo, watermark, and visuals in the actual MP4 against preview. These export checks require backend integration and are not certified by frontend-only static checks.
+- [ ] Export PNG, JPG, and SVG photo logos from both Dashboard and Auto Studio; verify SVG conversion to PNG keeps transparency and no server-side ImageMagick dependency is needed.
