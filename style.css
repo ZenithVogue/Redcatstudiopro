@@ -5629,3 +5629,42 @@ body.dark-mode .draft-restored-badge { background: #143323; color: #86efac; }
   .api-provider-actions .api-key-save, .api-provider-actions .api-key-test { flex: 1 1 40%; }
   .api-provider-actions .api-key-clear { flex: 0 0 44px; }
 }
+
+/* Auto Studio script-style picker */
+#auto-studio .auto-studio-style-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+#auto-studio .auto-studio-style-button {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color, rgba(255,255,255,.16));
+  border-radius: 10px;
+  background: var(--surface-color, rgba(255,255,255,.04));
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+#auto-studio .auto-studio-style-button:hover,
+#auto-studio .auto-studio-style-button.selected {
+  border-color: var(--primary-color, #a855f7);
+  background: color-mix(in srgb, var(--primary-color, #a855f7) 16%, transparent);
+}
+#auto-studio .auto-studio-style-button.selected { font-weight: 700; }
+#auto-studio .auto-studio-style-button small { display: block; margin-top: 2px; opacity: .75; font-size: .78em; }
+#auto-studio .auto-studio-style-badge {
+  display: inline-flex;
+  align-items: center;
+  margin: 4px 0 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: var(--primary-color, #a855f7);
+  background: color-mix(in srgb, var(--primary-color, #a855f7) 14%, transparent);
+  font-size: 12px;
+}
+@media (max-width: 520px) {
+  #auto-studio .auto-studio-style-options { grid-template-columns: 1fr; }
+}

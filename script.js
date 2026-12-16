@@ -38,6 +38,7 @@ function changeLanguage(lang) {
 
   localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
   if (typeof applyAutoStudioTranslations === "function") applyAutoStudioTranslations();
+  if (typeof renderAutoStudioScriptStyles === "function") renderAutoStudioScriptStyles();
   const selector = document.getElementById("voice-lang-select");
   if (selector && selector.value !== language) selector.value = language;
   if (typeof refreshVoicePanels === "function") refreshVoicePanels();
@@ -2876,6 +2877,7 @@ async function generateAutoStudioVideo() {
       formData.append("voice", getEdgeTtsVoiceId(selectedVoice));
       formData.append("ratio", ratio);
       formData.append("duration", duration);
+      formData.append("script_style", getAutoStudioScriptStyle());
       const autoSpeed = Number(document.getElementById("voice-speed-slider-auto")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
       formData.append("speed", String(Math.min(2, Math.max(0.5, autoSpeed))));
       const autoCaption = getCaptionExportData("auto");
@@ -4487,4 +4489,141 @@ resetAutoOverlayPosition = function(kind) {
   const element = document.getElementById(kind === "photo" ? "overlay-logo-auto" : "overlay-wm-auto");
   if (element) element.dataset.manualPosition = "false";
   previousResetAutoOverlayPosition(kind);
+};
+
+// Script delivery style is independent of category and is available in category mode.
+const SCRIPT_STYLES = [
+  { id: "auto", label: "AI ရွေးချယ်ပေးရန်", en: "AI chooses", subtitle: "" },
+  { id: "humorous", label: "ဟာသနှော", en: "Humorous", subtitle: "" },
+  { id: "examples", label: "ဥပမာများ ပိုထည့်", en: "More examples", subtitle: "" },
+  { id: "professional", label: "Professional", en: "Professional", subtitle: "" },
+  { id: "formal", label: "Formal", en: "Formal", subtitle: "သူငယ်ချင်းအချင်းချင်း" },
+];
+const AUTO_STUDIO_SCRIPT_STYLE_KEY = "redcat.scriptStyle";
+let autoStudioScriptStyle = "auto";
+let autoStudioResolvedStyle = "";
+function getAutoStudioScriptStyle() { return SCRIPT_STYLES.some((style) => style.id === autoStudioScriptStyle) ? autoStudioScriptStyle : "auto"; }
+function getAutoStudioStyleLabel(id) {
+  const style = SCRIPT_STYLES.find((item) => item.id === id);
+  if (!style) return "";
+  return getUiLanguage() === "en" ? style.en : style.label;
+}
+function setAutoStudioResolvedStyle(id, target) {
+  autoStudioResolvedStyle = SCRIPT_STYLES.some((style) => style.id === id && id !== "auto") ? id : "";
+  document.querySelectorAll("#auto-studio .auto-studio-style-badge").forEach((badge) => badge.remove());
+  if (!autoStudioResolvedStyle) return;
+  const host = target === "ideas" ? document.querySelector("#auto-idea-list .auto-studio-title-picker-heading") : document.querySelector("#auto-category-script-preview label");
+  if (!host) return;
+  const badge = document.createElement("span");
+  badge.className = "auto-studio-style-badge";
+  badge.textContent = `${getUiLanguage() === "en" ? "Selected style" : "ရွေးထားသော ဟန်"} — ${getAutoStudioStyleLabel(autoStudioResolvedStyle)}`;
+  host.appendChild(badge);
+}
+function renderAutoStudioScriptStyles() {
+  const container = document.getElementById("auto-studio-style-options");
+  if (!container) return;
+  const english = getUiLanguage() === "en";
+  container.replaceChildren(...SCRIPT_STYLES.map((style) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `auto-studio-style-button${style.id === getAutoStudioScriptStyle() ? " selected" : ""}`;
+    button.dataset.scriptStyle = style.id;
+    button.setAttribute("aria-pressed", String(style.id === getAutoStudioScriptStyle()));
+    button.textContent = english ? style.en : style.label;
+    if (style.subtitle) { const small = document.createElement("small"); small.textContent = style.subtitle; button.appendChild(small); }
+    return button;
+  }));
+  const label = document.getElementById("auto-studio-style-label");
+  if (label) label.textContent = english ? "Script style" : "ဇာတ်ညွှန်း ရေးဟန်";
+}
+function selectAutoStudioScriptStyle(id) {
+  if (!SCRIPT_STYLES.some((style) => style.id === id)) return;
+  autoIdeaRequestController?.abort();
+  autoScriptRequestController?.abort();
+  autoStudioScriptStyle = id;
+  try { localStorage.setItem(AUTO_STUDIO_SCRIPT_STYLE_KEY, id); } catch (error) { console.warn("Could not save script style:", error); }
+  renderAutoStudioScriptStyles();
+  setAutoStudioResolvedStyle("", "");
+  clearAutoStudioIdeaWorkflow();
+}
+function initializeAutoStudioScriptStyle() {
+  try {
+    const saved = localStorage.getItem(AUTO_STUDIO_SCRIPT_STYLE_KEY);
+    autoStudioScriptStyle = SCRIPT_STYLES.some((style) => style.id === saved) ? saved : "auto";
+  } catch (_) { autoStudioScriptStyle = "auto"; }
+  renderAutoStudioScriptStyles();
+  const root = document.getElementById("auto-studio");
+  root?.addEventListener("click", (event) => {
+    const button = event.target.closest(".auto-studio-style-button");
+    if (button) selectAutoStudioScriptStyle(button.dataset.scriptStyle);
+  });
+}
+document.addEventListener("DOMContentLoaded", initializeAutoStudioScriptStyle);
+
+// Override the network-backed handlers so both ideas and scripts carry the chosen style.
+generateAutoStudioIdeas = async function() {
+  const category = getAutoStudioEffectiveCategory();
+  const duration = getAutoStudioDuration();
+  if (!category || !DURATION_OPTIONS.some((option) => option.value === duration)) return;
+  const list = document.getElementById("auto-idea-items");
+  const wrapper = document.getElementById("auto-idea-list");
+  const button = document.getElementById("btn-generate-ideas");
+  if (!list || !wrapper || !button) return;
+  clearAutoStudioIdeaWorkflow();
+  const original = button.innerHTML;
+  button.disabled = true;
+  button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Generating ideas…", "အကြံဉာဏ်များ ဖန်တီးနေသည်…")}`;
+  autoIdeaRequestController?.abort();
+  autoIdeaRequestController = new AbortController();
+  const requestedStyle = getAutoStudioScriptStyle();
+  let ideas; let resolved = "";
+  try {
+    const response = await fetch(IDEAS_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(geminiKeyPayload({ category, custom_category: document.getElementById("custom-category")?.value.trim() || "", duration, language: getUiLanguage(), script_style: requestedStyle })), signal: autoIdeaRequestController.signal });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (!Array.isArray(data.ideas) || data.ideas.length < 1) throw new Error("No ideas returned");
+    ideas = data.ideas.slice(0, 10).map((idea, index) => typeof idea === "string" ? { id: index + 1, title: idea } : idea);
+    resolved = data.style || "";
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    console.warn("Ideas API unavailable; using offline fallback:", error.message);
+    const categoryLabel = getAutoStudioCategoryLabelForIdeas() || category;
+    ideas = Array.from({ length: 10 }, (_, index) => ({ id: index + 1, title: AUTO_STUDIO_I18N.my[`autoStudio.ideaTemplate${index + 1}`].replace(/\{\{category\}\}/g, categoryLabel) }));
+    showAutoStudioInlineNotice(uiText("Could not reach the idea service. Showing offline suggestions.", "အကြံဉာဏ်ဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။ အော့ဖ်လိုင်း အကြံပြုချက်များကို ပြသထားပါသည်။"));
+  } finally { button.disabled = false; button.innerHTML = original; applyAutoStudioTranslations(); updateAutoStudioGenerateState(); }
+  if (!ideas) return;
+  const cards = ideas.map((idea, index) => {
+    const title = String(idea.title || idea.headline || "").trim();
+    const card = document.createElement("button");
+    card.type = "button"; card.className = "auto-studio-title-option idea-item"; card.dataset.ideaId = String(idea.id ?? index + 1); card.setAttribute("role", "listitem"); card.setAttribute("aria-pressed", "false"); card.title = title; card.textContent = title;
+    card.addEventListener("click", () => selectAutoStudioIdea(title, card));
+    return card;
+  }).filter((card) => card.textContent);
+  list.replaceChildren(...cards); wrapper.classList.remove("is-hidden"); setAutoStudioResolvedStyle(requestedStyle === "auto" ? resolved : "", "ideas"); updateAutoStudioGenerateState();
+};
+generateAutoStudioScriptMock = async function() {
+  if (!autoStudioSelectedIdea) return;
+  const button = document.getElementById("btn-generate-script");
+  const output = document.getElementById("auto-category-script-preview-text");
+  if (!button || !output) return;
+  const original = button.innerHTML;
+  button.disabled = true;
+  button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Writing script…", "ဇာတ်ညွှန်း ရေးနေသည်…")}`;
+  autoScriptRequestController?.abort(); autoScriptRequestController = new AbortController();
+  let script = ""; let resolved = "";
+  const request = { title: autoStudioSelectedIdea, category: getAutoStudioEffectiveCategory(), duration: getAutoStudioDuration(), script_style: getAutoStudioScriptStyle() };
+  try {
+    const response = await fetch(SCRIPT_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(geminiKeyPayload(request)), signal: autoScriptRequestController.signal });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json(); script = String(data.script || "").trim(); resolved = data.style || "";
+    if (!script) throw new Error("Empty script response");
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    console.warn("Script API unavailable; using offline fallback:", error.message);
+    const count = DURATION_OPTIONS.find((option) => option.value === request.duration)?.mockLines || 3;
+    script = Array.from({ length: count }, (_, index) => autoStudioText(`autoStudio.mockScript${index + 1}`)).join("\n\n");
+    showAutoStudioInlineNotice(uiText("Could not reach the script service. Showing an offline draft.", "ဇာတ်ညွှန်းဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။ အော့ဖ်လိုင်း မူကြမ်းကို ပြသထားပါသည်။"));
+  } finally { button.disabled = false; button.innerHTML = original; applyAutoStudioTranslations(); }
+  if (!script) return;
+  output.value = script; document.getElementById("auto-category-script-preview")?.classList.remove("is-hidden"); setAutoStudioResolvedStyle(request.script_style === "auto" ? resolved : "", "script"); updateAutoStudioGenerateState();
 };
