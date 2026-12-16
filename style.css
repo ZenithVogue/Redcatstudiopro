@@ -5439,3 +5439,18 @@ body.dark-mode #auto-studio .auto-studio-prompt-copy-status { color: #6ee7a5; }
   width: 100%;
 }
 .caption-box-padding-control { margin-bottom: 6px; }
+
+/* Auto Studio independent logo controls and anchored overlays. */
+.is-hidden { display: none !important; }
+.logo-subsection { margin-top: 16px; padding: 16px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--input-bg); }
+.logo-subsection-title { margin-bottom: 12px; font-size: 1rem; }
+.btn-save-logo { margin-top: 14px; }
+.font-style-select { margin-bottom: 6px; }
+.overlay-center { top: 50% !important; left: 50% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%) !important; }
+#overlay-logo-auto, #overlay-wm-auto { position: absolute; }
+@media (max-width: 768px) {
+  .logo-subsection { padding: 12px; }
+  .logo-position-row { flex-wrap: wrap; }
+  .logo-position-button { flex: 1 1 30%; }
+}
+.overlay-reset-button { margin-top: 8px; }

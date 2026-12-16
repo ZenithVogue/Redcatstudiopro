@@ -1102,11 +1102,10 @@
                 </div>
                 <div id="auto-extra" class="tab-pane">
                   <div class="auto-studio-logo-card">
-                    <div class="card-title">
-                      <i class="fa-solid fa-image" aria-hidden="true"></i>
-                      <span data-i18n="autoStudio.logoCardTitle">Logo and Watermark</span>
-                    </div>
-                    <div id="auto-logo-upload-group" class="auto-studio-logo-conditional" data-logo-mode="logo">
+                    <div class="card-title"><i class="fa-solid fa-image" aria-hidden="true"></i><span data-i18n="autoStudio.logoCardTitle">Logo and Watermark</span></div>
+
+                    <section class="logo-subsection" data-logo-subsection="photo">
+                      <h3 class="logo-subsection-title" data-i18n="autoStudio.photoLogoTitle">Photo Logo</h3>
                       <div id="auto-logo-upload-box" class="upload-box logo-upload-box" role="button" tabindex="0" onclick="document.getElementById('file-auto-logo').click()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); document.getElementById('file-auto-logo').click(); }">
                         <i id="auto-logo-icon" class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
                         <p id="auto-logo-text" data-i18n="autoStudio.logoUploadText">Upload logo image</p>
@@ -1114,80 +1113,36 @@
                         <img id="auto-logo-preview" class="logo-thumb" alt="Logo thumbnail" data-i18n="autoStudio.logoThumbnailAlt" data-i18n-attr="alt" />
                         <input id="file-auto-logo" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden onclick="event.stopPropagation()" onchange="loadAutoStudioLogo(this)" />
                       </div>
-                      <div id="auto-logo-file-summary" class="logo-file-summary is-hidden">
-                        <span id="auto-logo-file-name" class="logo-file-name"></span>
-                        <button class="logo-remove-button" type="button" onclick="removeAutoStudioLogo()" data-i18n="autoStudio.removeLogo" data-i18n-attr="aria-label,title" aria-label="Remove logo" title="Remove logo">
-                          <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                        </button>
-                      </div>
-                    </div>
-                    <div class="toggle-feature auto-studio-watermark-toggle">
-                      <span data-i18n="autoStudio.useTextWatermark">Use text watermark</span>
-                      <label class="switch" aria-label="Use text watermark" data-i18n="autoStudio.useTextWatermark" data-i18n-attr="aria-label">
-                        <input id="auto-watermark-text-toggle" type="checkbox" onchange="toggleAutoStudioWatermarkMode(this.checked)" />
-                        <span class="slider"></span>
-                      </label>
-                    </div>
-                    <div id="auto-watermark-controls" class="watermark-controls is-hidden" data-logo-mode="watermark">
-                      <div class="auto-studio-editor-field">
-                        <label class="section-label" for="watermark-text" data-i18n="autoStudio.watermarkTextLabel">Watermark text</label>
-                        <input id="watermark-text" class="input-field" type="text" placeholder="e.g. @RedCatPro" data-i18n="autoStudio.watermarkTextPlaceholder" data-i18n-attr="placeholder" oninput="updateAutoStudioWatermarkText(this.value)" />
-                      </div>
-                      <div class="logo-setting-group">
-                        <label class="section-label" for="auto-watermark-size"><span data-i18n="autoStudio.watermarkSizeLabel">Text size</span><output id="auto-watermark-size-value">20px</output></label>
-                        <div class="slider-group">
-                          <input id="auto-watermark-size" type="range" min="12" max="48" step="1" value="20" oninput="updateAutoStudioWatermarkStyle('size', this.value)" />
-                        </div>
-                      </div>
-                      <div class="logo-setting-group">
-                        <label class="section-label" for="auto-watermark-opacity"><span data-i18n="autoStudio.watermarkOpacityLabel">Text opacity</span><output id="auto-watermark-opacity-value">100%</output></label>
-                        <div class="slider-group">
-                          <input id="auto-watermark-opacity" type="range" min="0" max="100" step="1" value="100" oninput="updateAutoStudioWatermarkStyle('opacity', this.value)" />
-                        </div>
-                      </div>
-                    </div>
-                    <div id="auto-logo-controls" class="auto-studio-logo-controls">
-                      <div class="logo-setting-group">
-                        <span class="section-label" data-i18n="autoStudio.logoPositionLabel">Logo position</span>
-                        <div class="logo-position-row" role="group" aria-label="Logo position" data-i18n="autoStudio.logoPositionLabel" data-i18n-attr="aria-label">
-                          <button class="logo-position-button" type="button" data-position="top-left" onclick="selectAutoStudioLogoPosition('top-left')" data-i18n="autoStudio.positionTopLeft" aria-pressed="false">Top left</button>
-                          <button class="logo-position-button selected" type="button" data-position="top-right" onclick="selectAutoStudioLogoPosition('top-right')" data-i18n="autoStudio.positionTopRight" aria-pressed="true">Top right</button>
-                          <button class="logo-position-button" type="button" data-position="bottom-left" onclick="selectAutoStudioLogoPosition('bottom-left')" data-i18n="autoStudio.positionBottomLeft" aria-pressed="false">Bottom left</button>
-                          <button class="logo-position-button" type="button" data-position="bottom-right" onclick="selectAutoStudioLogoPosition('bottom-right')" data-i18n="autoStudio.positionBottomRight" aria-pressed="false">Bottom right</button>
-                          <button class="logo-position-button" type="button" data-position="center" onclick="selectAutoStudioLogoPosition('center')" data-i18n="autoStudio.positionCenter" aria-pressed="false">Center</button>
-                        </div>
-                      </div>
-                      <div class="logo-setting-group">
-                        <label class="section-label" for="logo-width"><span data-i18n="autoStudio.logoWidthLabel">Logo width</span><output id="logo-width-value">100px</output></label>
-                        <div class="slider-group logo-width-slider-row">
-                          <button class="btn-sm" type="button" aria-label="Decrease logo width" data-i18n="autoStudio.decreaseLogoWidth" data-i18n-attr="aria-label" onclick="adjustAutoStudioLogoWidth(-10)">−</button>
-                          <input id="logo-width" type="range" min="20" max="500" step="10" value="100" oninput="updateAutoStudioLogoSetting('width', this.value)" />
-                          <button class="btn-sm" type="button" aria-label="Increase logo width" data-i18n="autoStudio.increaseLogoWidth" data-i18n-attr="aria-label" onclick="adjustAutoStudioLogoWidth(10)">+</button>
-                        </div>
-                      </div>
-                      <div class="logo-setting-group">
-                        <label class="section-label" for="logo-opacity"><span data-i18n="autoStudio.logoOpacityLabel">Logo opacity</span><output id="logo-opacity-value">100%</output></label>
-                        <div class="slider-group">
-                          <input id="logo-opacity" type="range" min="0" max="100" step="1" value="100" oninput="updateAutoStudioLogoSetting('opacity', this.value)" />
-                        </div>
-                      </div>
-                    </div>
-                    <details class="auto-studio-prompt-details copy-prompt-block">
-                      <summary data-i18n="autoStudio.promptDetailsTitle">Copy AI prompt</summary>
-                      <div class="auto-studio-prompt-template-group">
-                        <strong data-i18n="autoStudio.logoPromptLabel">Logo prompt</strong>
-                        <pre id="auto-logo-prompt-template" class="auto-studio-prompt-template" data-i18n="autoStudio.logoPrompt">Design a minimalist channel logo for {{brand_name}}, style {{style}}, primary color {{primary_color}}, background {{background}}, flat vector, centered, no text artifacts, 1024x1024, transparent PNG.</pre>
-                        <button class="btn-outline auto-studio-secondary-button copy-prompt-button" type="button" onclick="copyAutoStudioPrompt('logo')"><i class="fa-regular fa-copy" aria-hidden="true"></i><span data-i18n="autoStudio.copyButton">Copy</span></button>
-                      </div>
-                      <div class="auto-studio-prompt-template-group">
-                        <strong data-i18n="autoStudio.watermarkPromptLabel">Watermark prompt</strong>
-                        <pre id="auto-watermark-prompt-template" class="auto-studio-prompt-template" data-i18n="autoStudio.watermarkPrompt">Create a subtle {{font_style}} text watermark reading '{{text}}', opacity {{opacity}}%, positioned {{position}}, transparent background, PNG, 1024x256.</pre>
-                        <button class="btn-outline auto-studio-secondary-button copy-prompt-button" type="button" onclick="copyAutoStudioPrompt('watermark')"><i class="fa-regular fa-copy" aria-hidden="true"></i><span data-i18n="autoStudio.copyButton">Copy</span></button>
-                      </div>
-                      <p id="auto-logo-prompt-copy-toast" class="auto-studio-prompt-copy-status is-hidden" role="status" aria-live="polite"></p>
-                    </details>
+                      <div id="auto-logo-file-summary" class="logo-file-summary is-hidden"><span id="auto-logo-file-name" class="logo-file-name"></span><button class="logo-remove-button" type="button" onclick="removeAutoStudioLogo()" data-i18n="autoStudio.removeLogo" data-i18n-attr="aria-label,title" aria-label="Remove logo" title="Remove logo"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></div>
+                      <div class="logo-setting-group"><span class="section-label" data-i18n="autoStudio.logoPositionLabel">Logo position</span><div class="logo-position-row" role="group" data-overlay-position="photo">
+                        <button class="logo-position-button" type="button" data-position="top-left" onclick="selectAutoStudioLogoPosition('top-left')" data-i18n="autoStudio.positionTopLeft">Top left</button>
+                        <button class="logo-position-button selected" type="button" data-position="top-right" onclick="selectAutoStudioLogoPosition('top-right')" data-i18n="autoStudio.positionTopRight">Top right</button>
+                        <button class="logo-position-button" type="button" data-position="bottom-left" onclick="selectAutoStudioLogoPosition('bottom-left')" data-i18n="autoStudio.positionBottomLeft">Bottom left</button>
+                        <button class="logo-position-button" type="button" data-position="bottom-right" onclick="selectAutoStudioLogoPosition('bottom-right')" data-i18n="autoStudio.positionBottomRight">Bottom right</button>
+                        <button class="logo-position-button" type="button" data-position="center" onclick="selectAutoStudioLogoPosition('center')" data-i18n="autoStudio.positionCenter">Center</button>
+                      </div><button class="btn-sm overlay-reset-button" type="button" onclick="resetAutoOverlayPosition('photo')" aria-label="Reset photo logo position" title="Reset position"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button></div>
+                      <div class="logo-setting-group"><label class="section-label" for="logo-width"><span data-i18n="autoStudio.logoWidthLabel">Logo width</span><output id="logo-width-value">100px</output></label><div class="slider-group logo-width-slider-row"><button class="btn-sm" type="button" onclick="adjustAutoStudioLogoWidth(-10)" aria-label="Decrease logo width">−</button><input id="logo-width" type="range" min="20" max="500" step="10" value="100" oninput="updateAutoStudioLogoSetting('width', this.value)" /><button class="btn-sm" type="button" onclick="adjustAutoStudioLogoWidth(10)" aria-label="Increase logo width">+</button></div></div>
+                      <div class="logo-setting-group"><label class="section-label" for="logo-opacity"><span data-i18n="autoStudio.logoOpacityLabel">Logo opacity</span><output id="logo-opacity-value">100%</output></label><div class="slider-group"><input id="logo-opacity" type="range" min="0" max="100" step="1" value="100" oninput="updateAutoStudioLogoSetting('opacity', this.value)" /></div></div>
+                      <button class="btn-outline btn-save-logo" type="button" onclick="saveAutoPhotoLogo()"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> <span data-i18n="autoStudio.savePhotoLogo">Save</span></button>
+                    </section>
+
+                    <section class="logo-subsection" data-logo-subsection="text">
+                      <h3 class="logo-subsection-title" data-i18n="autoStudio.textWatermarkTitle">Text Watermark</h3>
+                      <label class="section-label" for="auto-watermark-text" data-i18n="autoStudio.watermarkTextLabel">Watermark text</label>
+                      <input id="auto-watermark-text" class="input-field" type="text" placeholder="e.g. @RedCatPro" data-i18n="autoStudio.watermarkTextPlaceholder" data-i18n-attr="placeholder" oninput="updateAutoStudioWatermarkText(this.value)" />
+                      <label class="section-label" for="auto-watermark-font" data-i18n="autoStudio.watermarkFontLabel">Font style</label>
+                      <select id="auto-watermark-font" class="input-field font-style-select" onchange="updateAutoStudioWatermarkStyle('font', this.value)"><option value="Noto Sans Myanmar">Noto Sans Myanmar</option><option value="Noto Sans Myanmar Bold">Noto Sans Myanmar Bold</option><option value="Inter">Inter</option><option value="serif">Serif</option><option value="monospace">Monospace</option></select>
+                      <div class="logo-setting-group"><label class="section-label" for="auto-watermark-size"><span data-i18n="autoStudio.watermarkSizeLabel">Text size</span><output id="auto-watermark-size-value">20px</output></label><div class="slider-group"><input id="auto-watermark-size" type="range" min="12" max="120" step="1" value="20" oninput="updateAutoStudioWatermarkStyle('size', this.value)" /></div></div>
+                      <div class="logo-setting-group"><span class="section-label" data-i18n="autoStudio.logoPositionLabel">Logo position</span><div class="logo-position-row" role="group" data-overlay-position="text">
+                        <button class="logo-position-button" type="button" data-position="top-left" onclick="selectAutoStudioWatermarkPosition('top-left')" data-i18n="autoStudio.positionTopLeft">Top left</button><button class="logo-position-button" type="button" data-position="top-right" onclick="selectAutoStudioWatermarkPosition('top-right')" data-i18n="autoStudio.positionTopRight">Top right</button><button class="logo-position-button" type="button" data-position="bottom-left" onclick="selectAutoStudioWatermarkPosition('bottom-left')" data-i18n="autoStudio.positionBottomLeft">Bottom left</button><button class="logo-position-button selected" type="button" data-position="bottom-right" onclick="selectAutoStudioWatermarkPosition('bottom-right')" data-i18n="autoStudio.positionBottomRight">Bottom right</button><button class="logo-position-button" type="button" data-position="center" onclick="selectAutoStudioWatermarkPosition('center')" data-i18n="autoStudio.positionCenter">Center</button>
+                      </div><button class="btn-sm overlay-reset-button" type="button" onclick="resetAutoOverlayPosition('text')" aria-label="Reset text watermark position" title="Reset position"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button></div>
+                      <div class="logo-setting-group"><label class="section-label" for="auto-watermark-opacity"><span data-i18n="autoStudio.watermarkOpacityLabel">Text opacity</span><output id="auto-watermark-opacity-value">50%</output></label><div class="slider-group"><input id="auto-watermark-opacity" type="range" min="0" max="100" step="1" value="50" oninput="updateAutoStudioWatermarkStyle('opacity', this.value)" /></div></div>
+                      <div class="logo-setting-group"><label class="section-label" for="auto-watermark-color" data-i18n="autoStudio.watermarkColorLabel">Text color</label><input id="auto-watermark-color" type="color" value="#FFFFFF" onchange="updateAutoStudioWatermarkStyle('color', this.value)" /></div>
+                      <button class="btn-outline btn-save-logo" type="button" onclick="saveAutoTextWatermark()"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> <span data-i18n="autoStudio.saveTextWatermark">Save</span></button>
+                    </section>
+                    <p id="auto-logo-save-toast" class="auto-studio-prompt-copy-status is-hidden" role="status" aria-live="polite"></p>
                   </div>
-                </div>
+                </div>                </div>
               </div>
             </div>
           </div>
