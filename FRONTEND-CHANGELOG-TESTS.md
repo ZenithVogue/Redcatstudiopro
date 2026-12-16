@@ -81,3 +81,16 @@
 - [ ] Other pages do not show an API-key add prompt; only the sidebar `API Keys` item exposes the settings page.
 - [ ] API Keys page saves a key, shows Saved status, and subsequent AI/export requests include the saved key.
 - [ ] API Keys page clear/test controls still work.
+
+## Gemini and AssemblyAI provider cards
+
+- Rebuilt the API Keys page from one `API_PROVIDERS` configuration array with always-visible, full-width Gemini and AssemblyAI key inputs.
+- Each provider has independent masked state, eye toggle, status, purpose badge, official link, Save/Test/Clear controls, and bilingual help content.
+- Both provider keys persist together in `redcat.apiKeys`; saving or clearing one preserves the other, and saved keys activate matching requests without reload.
+
+### Provider-key regression checklist
+
+- [ ] API Keys page shows Google Gemini and AssemblyAI cards with visible bordered inputs in light and dark modes.
+- [ ] Eye buttons toggle password/text; saved values display only the last four characters while full values remain in `redcat.apiKeys`.
+- [ ] Saving or clearing one provider leaves the other provider key intact and shows the 1.5-second Saved/Cleared confirmation.
+- [ ] Gemini requests attach `gemini_api_key`; AssemblyAI verification uses `assemblyai_api_key`.

@@ -5611,3 +5611,21 @@ body.dark-mode .draft-restored-badge { background: #143323; color: #86efac; }
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .sidebar-backdrop { transition: none; }
 }
+
+/* Provider API key cards: each key input remains visible and non-collapsible. */
+.api-provider-list { display: grid; gap: 18px; }
+.api-provider-card { min-width: 0; }
+.api-purpose-badge { display: inline-block; margin: 0 0 14px; padding: 4px 9px; border-radius: 999px; background: rgba(79,117,255,.12); color: var(--text-muted); font-size: .75rem; font-weight: 600; }
+.api-key-input-row { display: flex; align-items: stretch; width: 100%; min-width: 0; gap: 8px; }
+.api-key-input { display: block; flex: 1 1 auto; width: auto; min-width: 0; min-height: 44px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-color); }
+.api-key-input-row .api-key-toggle { flex: 0 0 44px; width: 44px; min-height: 44px; }
+.api-provider-actions { display: flex; align-items: stretch; gap: 8px; margin-top: 10px; }
+.api-provider-actions .api-key-save, .api-provider-actions .api-key-test { width: auto; min-width: 110px; min-height: 44px; }
+.api-provider-actions .api-key-clear { width: 44px; min-height: 44px; }
+@media (max-width: 650px) {
+  .api-provider-header { align-items: flex-start; flex-direction: column; }
+  .api-key-input-row { width: 100%; }
+  .api-provider-actions { flex-wrap: wrap; }
+  .api-provider-actions .api-key-save, .api-provider-actions .api-key-test { flex: 1 1 40%; }
+  .api-provider-actions .api-key-clear { flex: 0 0 44px; }
+}

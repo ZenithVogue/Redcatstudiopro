@@ -1827,34 +1827,65 @@ function showCommentaryIdeas() {
 // Voice List ကို စတင် သတ်မှတ်မယ်
 // Voice List ကို စတင် သတ်မှတ်မယ်
 // GitHub main API endpoint ကို ထိန်းသိမ်းထားပြီး export success သာ usage တိုးစေမည်။
-const PROVIDER_LINKS = { gemini: "https://aistudio.google.com/app/apikey" };
+const API_KEYS_STORAGE_KEY = "redcat.apiKeys";
+const API_PROVIDERS = [
+  {
+    id: "gemini", name: "Google Gemini", nameMm: "Google Gemini", optional: true,
+    placeholder: "Gemini API key ကို ဒီမှာ paste လုပ်ပါ", placeholderEn: "Paste your Gemini API key here",
+    getKeyUrl: "https://aistudio.google.com/app/apikey", getKeyLabel: "Google AI Studio API keys ရယူရန်", getKeyLabelEn: "Get Google AI Studio API keys",
+    helpSteps: ["Google AI Studio ကိုဖွင့်ပြီး sign in ဝင်ပါ။", "Create API key ကိုနှိပ်ပြီး project တစ်ခုရွေးပါ။", "Key ကိုကူးပြီး အပေါ်တွင် paste လုပ်ပါ."],
+    helpStepsEn: ["Open Google AI Studio and sign in.", "Choose Create API key, then select a project.", "Copy the key and paste it above."],
+    helpNote: "စမ်းသပ်ရန်အတွက် Free tier ဖြင့် လုံလောက်ပါသည်။", helpNoteEn: "The free tier is enough for testing.",
+    purpose: "ခေါင်းစဉ်/ဇာတ်ညွှန်း/ပုံ ဖန်တီးခြင်း", purposeEn: "Titles, scripts, and images"
+  },
+  {
+    id: "assemblyai", name: "AssemblyAI", nameMm: "AssemblyAI", optional: true,
+    placeholder: "AssemblyAI API key ကို ဒီမှာ paste လုပ်ပါ", placeholderEn: "Paste your AssemblyAI API key here",
+    getKeyUrl: "https://www.assemblyai.com/app/account", getKeyLabel: "AssemblyAI API keys ရယူရန်", getKeyLabelEn: "Get AssemblyAI API keys",
+    helpSteps: ["assemblyai.com သို့ဝင်ပြီး sign up / sign in လုပ်ပါ။", "Account → API keys သို့သွားပါ။", "Key ကိုကူးပြီး အပေါ်တွင် paste လုပ်ပါ."],
+    helpStepsEn: ["Open assemblyai.com and sign up or sign in.", "Go to Account → API keys.", "Copy the key and paste it above."],
+    helpNote: "အသံမှ စာသားသို့ (Transcription) အတွက် အသုံးပြုသည်။", helpNoteEn: "Used for audio transcription.",
+    purpose: "အသံမှ စာသားထုတ်ယူခြင်း (Transcription)", purposeEn: "Audio transcription"
+  }
+];
 const GEMINI_API_URL = "https://redcatpro-backend.onrender.com/verify-api-key";
-const GEMINI_KEYS_STORAGE_KEY = "redcat.apiKeys";
-window.getGeminiKey = function getGeminiKey() {
-  try { return String(JSON.parse(localStorage.getItem(GEMINI_KEYS_STORAGE_KEY) || "{}").gemini || "").trim(); }
-  catch (_) { return ""; }
+function readApiKeys() { try { const value = JSON.parse(localStorage.getItem(API_KEYS_STORAGE_KEY) || "{}"); return value && typeof value === "object" ? value : {}; } catch (_) { return {}; } }
+window.getApiKey = function getApiKey(providerId) { return String(readApiKeys()[providerId] || "").trim(); };
+window.getGeminiKey = function getGeminiKey() { return window.getApiKey("gemini"); };
+function appendProviderKeys(formData, providers = ["gemini"]) { providers.forEach((id) => { const key = window.getApiKey(id); if (key) formData.append(`${id}_api_key`, key); }); return formData; }
+function appendGeminiKey(formData) { return appendProviderKeys(formData, ["gemini"]); }
+function geminiKeyPayload(payload = {}) { const key = window.getApiKey("gemini"); return key ? { ...payload, gemini_api_key: key } : payload; }
+function maskedApiKey(key) { return key ? `••••••••${key.slice(-4)}` : ""; }
+function showApiKeyToast(message) { const toast = document.getElementById("api-key-toast"); if (!toast) return; toast.textContent = message; toast.classList.add("visible"); clearTimeout(showApiKeyToast.timer); showApiKeyToast.timer = setTimeout(() => toast.classList.remove("visible"), 1500); }
+function apiI18n(en, mm) { return `<span data-en="${en}" data-mm="${mm}">${mm}</span>`; }
+function renderApiProviderCards() {
+  const list = document.getElementById("api-provider-list"); if (!list) return;
+  list.innerHTML = API_PROVIDERS.map((provider) => {
+    const steps = provider.helpSteps.map((step, i) => `<li><span data-en="${provider.helpStepsEn[i]}" data-mm="${step}">${step}</span></li>`).join("");
+    return `<article class="api-provider-card" data-provider="${provider.id}">
+      <div class="api-provider-header"><div><h4>${apiI18n(provider.name, provider.nameMm)} <span class="api-optional-badge">${apiI18n("Optional", "ရွေးချယ်နိုင်သည်")}</span></h4><span id="${provider.id}-key-status" class="api-status-pill not-set">${apiI18n("Not set", "မသတ်မှတ်ရသေး")}</span></div><a href="${provider.getKeyUrl}" target="_blank" rel="noopener" class="api-link">${apiI18n(provider.getKeyLabelEn, provider.getKeyLabel)} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+      <span class="api-purpose-badge">${apiI18n(provider.purposeEn, provider.purpose)}</span>
+      <div class="api-key-input-row"><input id="${provider.id}-key-input" type="password" class="input-field api-key-input" autocomplete="off" spellcheck="false" placeholder="${provider.placeholderEn}" data-en-placeholder="${provider.placeholderEn}" data-mm-placeholder="${provider.placeholder}" aria-describedby="${provider.id}-key-helper"><button class="btn-icon api-key-toggle" data-provider="${provider.id}" type="button" aria-label="Show or hide key" data-en-aria-label="Show or hide key" data-mm-aria-label="Key ပြ/ဖျောက်ရန်"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div>
+      <div class="api-provider-actions"><button id="${provider.id}-key-save" class="btn-generate api-key-save" data-provider="${provider.id}" type="button">${apiI18n("Save", "သိမ်းရန်")}</button><button id="${provider.id}-key-test" class="btn-outline api-key-test" data-provider="${provider.id}" type="button">${apiI18n("Test", "စမ်းသပ်ရန်")}</button><button id="${provider.id}-key-clear" class="api-icon-button api-key-clear" data-provider="${provider.id}" type="button" aria-label="Clear saved API key" data-en-aria-label="Clear saved API key" data-mm-aria-label="သိမ်းထားသော API key ဖျက်ရန်"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div>
+      <p id="${provider.id}-key-helper" class="api-helper">${apiI18n("Stored in this browser and sent with matching requests. Optional.", "ဒီ browser ထဲမှာသာ သိမ်းပြီး သက်ဆိုင်ရာ request များနှင့်အတူ ပို့ပါမည်။ ရွေးချယ်နိုင်ပါသည်။")}</p><p id="${provider.id}-key-result" class="api-key-result" role="status" aria-live="polite"></p>
+      <details class="api-how-to"><summary>${apiI18n(`How to get a ${provider.name} key`, `${provider.nameMm} key ရယူနည်း`)}</summary><ol>${steps}</ol><a href="${provider.getKeyUrl}" target="_blank" rel="noopener">${apiI18n(provider.getKeyLabelEn, provider.getKeyLabel)}</a><p>${apiI18n(provider.helpNoteEn, provider.helpNote)}</p></details>
+    </article>`;
+  }).join("");
 }
-function appendGeminiKey(formData) { const key = window.getGeminiKey(); if (key) formData.append("gemini_api_key", key); return formData; }
-function geminiKeyPayload(payload = {}) { const key = window.getGeminiKey(); return key ? { ...payload, gemini_api_key: key } : payload; }
-function maskedGeminiKey(key) { return key ? `••••••••${key.slice(-4)}` : ""; }
-function showApiKeyToast(message) {
-  const toast = document.getElementById("api-key-toast"); if (!toast) return;
-  toast.textContent = message; toast.classList.add("visible"); clearTimeout(showApiKeyToast.timer);
-  showApiKeyToast.timer = setTimeout(() => toast.classList.remove("visible"), 1500);
-}
-
 function setupGeminiApiKeySettings() {
-  const input = document.getElementById("gemini-api-key"); if (!input) return;
-  document.querySelectorAll("[data-provider=gemini] a.api-link").forEach((link) => { link.href = PROVIDER_LINKS.gemini; });
-  const status = document.getElementById("gemini-key-status"); const result = document.getElementById("gemini-key-result");
-  const save = document.getElementById("gemini-key-save"); const test = document.getElementById("gemini-key-test");
-  const clear = document.getElementById("gemini-key-clear"); const toggle = document.getElementById("gemini-key-toggle");
-  const render = () => { const key = window.getGeminiKey(); status.textContent = key ? uiText("Saved ✓", "သိမ်းပြီး ✓") : uiText("Not set", "မသတ်မှတ်ရသေး"); status.className = `api-status-pill ${key ? "saved" : "not-set"}`; input.value = ""; input.placeholder = key ? maskedGeminiKey(key) : uiText("Paste your Gemini API key", "Gemini API key ကို ကူးထည့်ပါ"); };
-  toggle.addEventListener("click", () => { input.type = input.type === "password" ? "text" : "password"; toggle.innerHTML = `<i class="fa-solid fa-eye${input.type === "password" ? "" : "-slash"}" aria-hidden="true"></i>`; });
-  save.addEventListener("click", () => { const key = input.value.trim() || window.getGeminiKey(); if (!key) { localStorage.removeItem(GEMINI_KEYS_STORAGE_KEY); render(); return; } localStorage.setItem(GEMINI_KEYS_STORAGE_KEY, JSON.stringify({ gemini: key, updatedAt: new Date().toISOString() })); render(); window.dispatchEvent(new Event("redcat:gemini-key-changed")); result.textContent = ""; showApiKeyToast(uiText("Saved ✓", "သိမ်းဆည်းပြီးပါပြီ ✓")); });
-  clear.addEventListener("click", () => { localStorage.removeItem(GEMINI_KEYS_STORAGE_KEY); window.dispatchEvent(new Event("redcat:gemini-key-changed")); result.textContent = ""; render(); showApiKeyToast(uiText("Cleared", "ဖျက်ပြီးပါပြီ")); });
-  test.addEventListener("click", async () => { const key = input.value.trim() || window.getGeminiKey(); if (!key) { result.textContent = uiText("Enter or save a key first.", "Key ကို အရင်ထည့်ပါ သို့မဟုတ် သိမ်းပါ။"); return; } test.disabled = true; result.textContent = uiText("Testing…", "စမ်းသပ်နေသည်…"); try { const form = new FormData(); form.append("gemini_api_key", key); const response = await fetch(GEMINI_API_URL, { method: "POST", body: form }); const data = await response.json(); if (data.ok) { status.textContent = uiText("Saved ✓", "သိမ်းပြီး ✓"); status.className = "api-status-pill saved"; result.textContent = uiText("Valid", "မှန်ကန်ပါသည်"); } else { status.textContent = uiText("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid"; result.textContent = `${uiText("Invalid", "မမှန်ကန်ပါ")}: ${data.reason || uiText("Could not verify the key.", "Key ကို စစ်ဆေးမရပါ။")}`; } } catch (_) { status.textContent = uiText("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid"; result.textContent = uiText("Could not reach the verification service.", "စစ်ဆေးရေးဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။"); } finally { test.disabled = false; } });
-  render();
+  renderApiProviderCards();
+  API_PROVIDERS.forEach((provider) => {
+    const id = provider.id, input = document.getElementById(`${id}-key-input`), status = document.getElementById(`${id}-key-status`), result = document.getElementById(`${id}-key-result`);
+    const save = document.getElementById(`${id}-key-save`), test = document.getElementById(`${id}-key-test`), clear = document.getElementById(`${id}-key-clear`);
+    const render = () => { const key = window.getApiKey(id); status.innerHTML = apiI18n(key ? "Saved ✓" : "Not set", key ? "သိမ်းပြီး ✓" : "မသတ်မှတ်ရသေး"); status.className = `api-status-pill ${key ? "saved" : "not-set"}`; input.value = key ? maskedApiKey(key) : ""; input.dataset.masked = key ? "true" : "false"; input.placeholder = key ? "" : (getUiLanguage() === "en" ? provider.placeholderEn : provider.placeholder); };
+    input.addEventListener("focus", () => { if (input.dataset.masked === "true") { input.value = ""; input.dataset.masked = "false"; } });
+    input.addEventListener("input", () => { input.dataset.masked = "false"; });
+    document.querySelector(`.api-key-toggle[data-provider="${id}"]`).addEventListener("click", (event) => { input.type = input.type === "password" ? "text" : "password"; event.currentTarget.innerHTML = `<i class="fa-solid fa-eye${input.type === "password" ? "" : "-slash"}" aria-hidden="true"></i>`; });
+    save.addEventListener("click", () => { const value = input.dataset.masked === "true" ? window.getApiKey(id) : input.value.trim(); const keys = readApiKeys(); if (value) keys[id] = value; else delete keys[id]; keys.updatedAt = new Date().toISOString(); localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys)); render(); result.textContent = ""; window.dispatchEvent(new Event("redcat:gemini-key-changed")); showApiKeyToast(uiText("Saved ✓", "သိမ်းဆည်းပြီးပါပြီ ✓")); });
+    clear.addEventListener("click", () => { const keys = readApiKeys(); delete keys[id]; keys.updatedAt = new Date().toISOString(); localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys)); render(); result.textContent = ""; window.dispatchEvent(new Event("redcat:gemini-key-changed")); showApiKeyToast(uiText("Cleared", "ဖျက်ပြီးပါပြီ")); });
+    test.addEventListener("click", async () => { const key = input.dataset.masked === "true" ? window.getApiKey(id) : input.value.trim() || window.getApiKey(id); if (!key) { result.textContent = uiText("Enter or save a key first.", "Key ကို အရင်ထည့်ပါ သို့မဟုတ် သိမ်းပါ။"); return; } test.disabled = true; result.textContent = uiText("Testing…", "စမ်းသပ်နေသည်…"); try { const form = new FormData(); form.append("provider", id); form.append(`${id}_api_key`, key); const response = await fetch(GEMINI_API_URL, { method: "POST", body: form }); const data = await response.json(); status.innerHTML = apiI18n(data.ok ? "Saved ✓" : "Invalid", data.ok ? "သိမ်းပြီး ✓" : "မမှန်ကန်ပါ"); status.className = `api-status-pill ${data.ok ? "saved" : "invalid"}`; result.textContent = data.ok ? uiText("Valid", "မှန်ကန်ပါသည်") : `${uiText("Invalid", "မမှန်ကန်ပါ")}: ${data.reason || uiText("Could not verify the key.", "Key ကို စစ်ဆေးမရပါ။")}`; } catch (_) { status.textContent = uiText("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid"; result.textContent = uiText("Could not reach the verification service.", "စစ်ဆေးရေးဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။"); } finally { test.disabled = false; } });
+    render();
+  });
 }
 document.addEventListener("DOMContentLoaded", setupGeminiApiKeySettings);
 const API_URL = "https://redcatpro-backend.onrender.com/generate";
