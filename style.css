@@ -6032,3 +6032,75 @@ button:disabled, button[disabled] {
 #commentary-studio .voice-filter-button.active { border-color: var(--color-primary); color: var(--color-text); }
 #commentary-studio #commentary-logo-preview:not([src]), #commentary-studio #commentary-logo-preview[src=""] { display: none; }
 @media (max-width: 768px) { #commentary-studio .commentary-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Crop-to-fill uses the same bilingual font system and contained premium switch row. */
+:root {
+  --switch-track: #d8dee8;
+  --switch-thumb: #ffffff;
+  --switch-glow: rgba(240, 68, 82, 0.22);
+}
+body.dark-mode {
+  --switch-track: #36404d;
+  --switch-thumb: #edf1f7;
+  --switch-glow: rgba(255, 98, 107, 0.28);
+}
+html[lang="en"] body,
+html[lang="en"] body label,
+html[lang="en"] body .toggle-feature > span { font-family: "Inter", "Noto Sans Myanmar", "Padauk", system-ui, -apple-system, "Segoe UI", sans-serif; }
+html[lang="my"] body,
+html[lang="my"] body label,
+html[lang="my"] body .toggle-feature > span { font-family: "Noto Sans Myanmar", "Inter", "Padauk", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.crop-fill-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin: 12px 0 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--input-bg);
+}
+.crop-fill-toggle > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-color);
+  font-size: .86rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crop-fill-toggle > .switch {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 22px;
+  margin: 0;
+}
+.crop-fill-toggle > .switch .slider {
+  inset: 0;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--switch-track);
+}
+.crop-fill-toggle > .switch .slider::before {
+  width: 18px;
+  height: 18px;
+  left: 2px;
+  bottom: 2px;
+  background: var(--switch-thumb);
+}
+.crop-fill-toggle > .switch input:checked + .slider {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+  box-shadow: 0 0 0 3px var(--switch-glow);
+}
+.crop-fill-toggle > .switch input:checked + .slider::before { transform: translateX(18px); }
+.crop-fill-toggle > .switch input:focus-visible + .slider { box-shadow: var(--focus-ring); }
+@media (max-width: 600px) {
+  .crop-fill-toggle { gap: 10px; padding: 12px 14px; }
+  .crop-fill-toggle > span { white-space: nowrap; }
+  .crop-fill-toggle > .switch { flex-basis: 40px; }
+}

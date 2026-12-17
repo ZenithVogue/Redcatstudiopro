@@ -94,3 +94,18 @@
 - [ ] Eye buttons toggle password/text; saved values display only the last four characters while full values remain in `redcat.apiKeys`.
 - [ ] Saving or clearing one provider leaves the other provider key intact and shows the 1.5-second Saved/Cleared confirmation.
 - [ ] Gemini requests attach `gemini_api_key`; AssemblyAI verification uses `assemblyai_api_key`.
+
+## Crop-to-fill label and switch polish
+
+- Localized the Crop to Fill label so English shows only `Crop to Fill` and Burmese shows only `ဖြတ်တောက်မည်`.
+- Added an explicit Myanmar-capable font stack for Burmese labels and a contained flex row with a consistent 40×22 switch.
+- Preserved existing crop behavior, dark mode, language switching, responsive layout, and request payloads.
+
+### Crop-to-fill regression checklist
+
+- [ ] English shows only `Crop to Fill`; Burmese shows only `ဖြတ်တောက်မည်`.
+- [ ] Burmese glyphs use Noto Sans Myanmar and match surrounding UI text.
+- [ ] The switch is vertically centered and right-aligned inside the row.
+- [ ] Checked, focus-visible, dark-mode, and reduced-width states remain readable.
+- [ ] Below 600px the row remains one line with label ellipsis and no horizontal scroll.
+- [ ] No console errors and crop behavior remains unchanged.
