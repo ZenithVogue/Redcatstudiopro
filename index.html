@@ -71,10 +71,7 @@
       </ul>
 
       <div class="sidebar-bottom">
-        <a class="sidebar-create-account" id="sidebar-create-account" href="signup.html">
-          <i class="fa-solid fa-user-plus" aria-hidden="true"></i><span data-en="Create Account" data-mm="အကောင့်ဖွင့်ရန်">အကောင့်ဖွင့်ရန်</span>
-        </a>
-        <div class="sidebar-setting-row">
+<div class="sidebar-setting-row">
           <span data-en="Language" data-mm="ဘာသာစကား">ဘာသာစကား</span>
           <div class="language-toggle" role="group" aria-label="Language">
             <button type="button" data-language="my" data-en="MY" data-mm="မြန်မာ" aria-label="မြန်မာ" data-en-aria-label="Burmese">မြန်မာ</button>
@@ -1166,180 +1163,249 @@
 
       <!-- ================= PAGE: COMMENTARY STUDIO ================= -->
       <section id="commentary-studio" class="page-section">
-        <div class="dashboard-grid" style="grid-template-columns: 1.4fr 1fr">
+        <div class="dashboard-grid commentary-grid">
           <div class="left-column">
-            <div class="card">
-              <div class="card-title">
-                <i class="fa-solid fa-video"></i> <span data-en="Video Source" data-mm="ဗီဒီယိုရင်းမြစ်">Video Source</span>
+            <div class="card commentary-source-card">
+              <div class="card-title"><i class="fa-solid fa-video" aria-hidden="true"></i><span data-en="Video Source" data-mm="ဗီဒီယိုရင်းမြစ်">Video Source</span></div>
+              <div class="commentary-source-tabs" role="tablist" aria-label="Video source">
+                <button type="button" class="commentary-source-tab active" id="comm-source-upload-tab" role="tab" aria-selected="true" aria-controls="comm-upload-area" data-en="Upload Video" data-mm="ဗီဒီယိုတင်ရန်">Upload Video</button>
+                <button type="button" class="commentary-source-tab" id="comm-source-link-tab" role="tab" aria-selected="false" aria-controls="comm-link-panel" data-en="Paste Link" data-mm="လင့်ခ်ကူးထည့်ရန်">Paste Link</button>
               </div>
-
-              <div id="comm-upload-area">
-                <div class="upload-row">
-                  <div
-                    class="upload-box"
-                    onclick="document.getElementById('file-comm-video').click()"
-                  >
-                    <i class="fa-solid fa-file-video"></i>
-                    <p><span data-en="Upload Video" data-mm="ဗီဒီယိုတင်ရန်">Upload Video</span></p>
-                    <input
-                      type="file"
-                      id="file-comm-video"
-                      accept="video/*"
-                      style="display: none"
-                      onchange="loadCommentaryVideo(this)"
-                    />
-                  </div>
-                  <div
-                    class="upload-box"
-                    style="
-                      display: flex;
-                      flex-direction: column;
-                      justify-content: center;
-                    "
-                    onclick="document.getElementById('comm-video-url').focus()"
-                  >
-                    <i class="fa-solid fa-link"></i>
-                    <p><span data-en="Or Paste Link" data-mm="သို့မဟုတ် လင့်ခ်ကူးထည့်ရန်">Or Paste Link</span></p>
-                  </div>
+              <div id="comm-upload-area" class="commentary-source-pane active" role="tabpanel" aria-labelledby="comm-source-upload-tab">
+                <label class="commentary-dropzone" for="file-comm-video" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('file-comm-video').click()}">
+                  <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+                  <strong data-en="Drop your video here or browse" data-mm="ဗီဒီယိုကို ဤနေရာသို့ ဆွဲချပါ သို့မဟုတ် ရွေးချယ်ပါ">Drop your video here or browse</strong>
+                  <span data-en="MP4 / MOV / WebM, up to 500 MB" data-mm="MP4 / MOV / WebM၊ 500 MB အထိ">MP4 / MOV / WebM, up to 500 MB</span>
+                  <input type="file" id="file-comm-video" accept="video/mp4,video/quicktime,video/webm,video/*" hidden onchange="loadCommentaryVideo(this)">
+                </label>
+              </div>
+              <div id="comm-link-panel" class="commentary-source-pane" role="tabpanel" aria-labelledby="comm-source-link-tab" hidden>
+                <div class="commentary-link-row">
+                  <label class="sr-only" for="comm-video-url" data-en="Video URL" data-mm="ဗီဒီယိုလင့်ခ်">Video URL</label>
+                  <div class="commentary-url-wrap"><i class="fa-solid fa-link" aria-hidden="true"></i><input type="url" id="comm-video-url" class="input-field" placeholder="Paste an http:// or https:// video URL" data-en="Paste an http:// or https:// video URL" data-mm="http:// သို့မဟုတ် https:// ဗီဒီယိုလင့်ခ်ကို ကူးထည့်ပါ" data-en-placeholder="Paste an http:// or https:// video URL" data-mm-placeholder="http:// သို့မဟုတ် https:// ဗီဒီယိုလင့်ခ်ကို ကူးထည့်ပါ" autocomplete="url" oninput="validateCommentaryUrl()"></div>
+                  <button type="button" class="btn-outline commentary-paste-button" onclick="pasteCommentaryUrl()" aria-label="Paste from clipboard" data-en-aria-label="Paste from clipboard" data-mm-aria-label="Clipboard မှ ကူးထည့်ရန်"><i class="fa-regular fa-clipboard" aria-hidden="true"></i></button>
+                  <button type="button" class="btn-gold commentary-load-button" onclick="loadCommentaryUrl()"><span data-en="Load" data-mm="ဖွင့်ရန်">Load</span></button>
                 </div>
-                <input
-                  type="text"
-                  id="comm-video-url"
-                  class="input-field"
-                  style="margin-top: 15px"
-                  placeholder="Paste YouTube/FB link..."
-                  oninput="
-                    if (this.value.length > 5)
-                      loadCommentaryVideo(null, this.value);
-                  "
-                 data-en="Paste YouTube/FB link..." data-mm="YouTube/FB လင့်ခ်ကို ကူးထည့်ပါ..." data-en-placeholder="Paste YouTube/FB link..." data-mm-placeholder="YouTube/FB လင့်ခ်ကို ကူးထည့်ပါ..."/>
-
-                <br /><br />
-                <button
-                  class="btn-gold"
-                  onclick="showCommentaryIdeas()"
-                  style="
-                    width: 100%;
-                    padding: 15px;
-                    font-size: 1.1rem;
-                    border-radius: 8px;
-                    border: none;
-                    cursor: pointer;
-                  "
-                >
-                  <i class="fa-solid fa-lightbulb"></i> <span data-en="Generate Ideas" data-mm="အကြံဉာဏ်များ ဖန်တီးရန်">Generate Ideas</span>
-                </button>
+                <p id="comm-url-validation" class="commentary-validation" role="status" aria-live="polite"></p>
               </div>
-
-              <div id="comm-preview-area" style="display: none">
-                <div
-                  class="video-preview ratio-16-9"
-                  id="preview-commentary"
-                  style="margin-bottom: 15px"
-                ></div>
-                <button class="btn-outline" onclick="resetCommentary()">
-                  <i class="fa-solid fa-arrow-left"></i> <span data-en="Change Video" data-mm="ဗီဒီယိုပြောင်းရန်">Change Video</span>
-                </button>
+              <div id="comm-preview-area" class="commentary-preview-area" hidden>
+                <div class="video-preview ratio-16-9" id="preview-commentary" aria-label="Video preview"><div id="caption-overlay-commentary" class="caption-overlay" style="display:none"><div id="caption-wrapper-commentary"><span id="caption-text-commentary"></span></div></div><div id="overlay-wm-commentary" class="overlay-element"></div><img id="overlay-logo-commentary" class="overlay-element" alt="Commentary logo" style="display:none"></div>
+                <div class="commentary-preview-actions">
+                  <button class="btn-outline" type="button" onclick="resetCommentary()"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span data-en="Change Video" data-mm="ဗီဒီယိုပြောင်းရန်">Change Video</span></button>
+                  <button class="btn-generate" type="button" onclick="generateVideoProcess('commentary')"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> <span data-en="Generate" data-mm="ဖန်တီးရန်">Generate</span></button>
+                </div>
               </div>
             </div>
           </div>
-
           <div class="right-column">
-            <div
-              class="card"
-              id="commentary-chat-area"
-              style="display: none; height: 100%; min-height: 400px"
-            >
-              <div class="card-title">
-                <i class="fa-solid fa-robot"></i> <span data-en="AI Idea Chat" data-mm="AI အကြံဉာဏ် ချတ်">AI Idea Chat</span>
-              </div>
-              <div
-                id="chat-messages"
-                style="
-                  background: var(--input-bg);
-                  height: 280px;
-                  border-radius: 8px;
-                  padding: 10px;
-                  overflow-y: auto;
-                  font-size: 0.9rem;
-                  margin-bottom: 10px;
-                "
-              >
-                <div
-                  style="
-                    background: #e8edff;
-                    padding: 8px;
-                    border-radius: 8px;
-                    margin-bottom: 8px;
-                    color: #000;
-                  "
-                >
-                  <span data-en="မင်္ဂလာပါ! ဒီဗီဒီယိုအတွက် ဘယ်လို Idea မျိုး ထုတ်ပေးရမလဲ?" data-mm="မင်္ဂလာပါ။ ဤဗီဒီယိုအတွက် မည်သည့်အကြံဉာဏ်မျိုး လိုအပ်ပါသနည်း။">မင်္ဂလာပါ! ဒီဗီဒီယိုအတွက် ဘယ်လို Idea မျိုး ထုတ်ပေးရမလဲ?</span>
-                </div>
-              </div>
-              <div style="display: flex; gap: 10px">
-                <input
-                  type="text"
-                  id="chat-input"
-                  class="input-field"
-                  placeholder="Ask AI..."
-                 data-en="Ask AI..." data-mm="AI ကိုမေးရန်..." data-en-placeholder="Ask AI..." data-mm-placeholder="AI ကိုမေးရန်..."/>
-                <button
-                  class="btn-generate"
-                  style="width: auto; padding: 0 20px"
-                  onclick="sendChatMessage()" aria-label="Send message"
-                 data-en="Send message" data-mm="စာပို့ရန်" data-en-aria-label="Send message" data-mm-aria-label="စာပို့ရန်">
-                  <i class="fa-solid fa-paper-plane"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="card" id="comm-settings-area" style="display: none">
-              <div class="tabs-nav right-align-tabs">
-                <button class="tab-btn active" data-tab="comm-video-tab">
-                  <span data-en="Video" data-mm="ဗီဒီယို">Video</span>
-                </button>
-                <button class="tab-btn" data-tab="comm-voice-tab"><span data-en="Voice" data-mm="အသံ">Voice</span></button>
-                <button class="tab-btn" data-tab="comm-captions-tab">
-                  <span data-en="Captions" data-mm="စာတန်းထိုး">Captions</span>
-                </button>
-                <button class="tab-btn" data-tab="comm-extra-tab"><span data-en="Logo" data-mm="လိုဂို">Logo</span></button>
+            <div class="card commentary-settings-card" id="comm-settings-area">
+              <div class="tabs-nav right-align-tabs commentary-tabs" role="tablist" aria-label="Commentary settings">
+                <button class="tab-btn active" type="button" data-tab="comm-video-tab"><span data-en="Video" data-mm="ဗီဒီယို">Video</span></button>
+                <button class="tab-btn" type="button" data-tab="comm-voice-tab"><span data-en="Voice" data-mm="အသံ">Voice</span></button>
+                <button class="tab-btn" type="button" data-tab="comm-captions-tab"><span data-en="Captions" data-mm="စာတန်းထိုး">Captions</span></button>
+                <button class="tab-btn" type="button" data-tab="comm-extra-tab"><span data-en="Logo" data-mm="လိုဂို">Logo</span></button>
               </div>
               <div class="tabs-content">
                 <div id="comm-video-tab" class="tab-pane active">
-                  <span class="section-label"><span data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span></span>
-                  <div
-                    class="btn-group ratio-group"
-                    data-target-preview="preview-commentary"
-                  >
-                    <div class="btn-option active" data-ratio="16-9">16:9</div>
-                    <div class="btn-option" data-ratio="9-16">9:16</div>
-                    <div class="btn-option" data-ratio="1-1">1:1</div>
+                  <fieldset class="commentary-mode-options">
+                    <legend data-en="Commentary mode" data-mm="မှတ်ချက်ပေးမှု မုဒ်">Commentary mode</legend>
+                    <button type="button" class="commentary-mode-button selected" data-mode="auto" aria-pressed="true" onclick="setCommentaryMode('auto')"><span data-en="AI Auto" data-mm="AI ဖြင့် အလိုအလျောက်">AI Auto</span></button>
+                    <button type="button" class="commentary-mode-button" data-mode="original" aria-pressed="false" onclick="setCommentaryMode('original')"><span data-en="Original Video" data-mm="ဗီဒီယိုထဲကအတိုင်း">Original Video</span></button>
+                  </fieldset>
+                  <div class="auto-studio-ratio-control commentary-ratio-control">
+                    <span class="section-label" data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span>
+                    <div class="btn-group ratio-group commentary-ratio-group" data-target-preview="preview-commentary" role="group" aria-label="Video ratio">
+                      <button type="button" class="btn-option active" data-ratio="16-9" aria-pressed="true">16:9</button><button type="button" class="btn-option" data-ratio="9-16" aria-pressed="false">9:16</button><button type="button" class="btn-option" data-ratio="1-1" aria-pressed="false">1:1</button>
+                    </div>
                   </div>
                 </div>
-                <div id="comm-voice-tab" class="tab-pane">
-                  <span class="section-label"><span data-en="Voice Type" data-mm="အသံအမျိုးအစား">Voice Type</span></span>
-                  <select class="input-field">
-                    <option data-en="Thiha (Male)" data-mm="Thiha (အမျိုးသား)">Thiha (Male)</option>
-                    <option data-en="Nilar (Female)" data-mm="Nilar (အမျိုးသမီး)">Nilar (Female)</option>
-                  </select>
-                </div>
-                <div id="comm-captions-tab" class="tab-pane">
-                  <div class="toggle-feature">
-                    <span><span data-en="Enable Captions" data-mm="စာတန်းထိုး ဖွင့်ရန်">Enable Captions</span></span
-                    ><label class="switch"
-                      ><input type="checkbox" /><span class="slider"></span
-                    ></label>
-                  </div>
-                </div>
-                <div id="comm-extra-tab" class="tab-pane">
-                  <div class="toggle-feature">
-                    <span><span data-en="Logo" data-mm="လိုဂို">Logo</span></span
-                    ><label class="switch"
-                      ><input type="checkbox" /><span class="slider"></span
-                    ></label>
-                  </div>
-                </div>
+                <div class="tab-pane" id="comm-voice-tab">
+<div class="voice-panel" data-voice-panel="commentary">
+<div class="voice-panel-header">
+<div class="voice-panel-heading">
+<span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span>
+<h3 class="voice-panel-title" data-en="Choose Voice" data-mm="အသံ ရွေးချယ်ရန်">Choose Voice</h3>
+</div>
+</div>
+<div class="voice-picker">
+<div class="commentary-voice-tools"><label class="sr-only" for="voice-language-commentary" data-en="Voice language" data-mm="အသံဘာသာစကား">Voice language</label><select id="voice-language-commentary" class="input-field" onchange="selectVoiceLanguage('commentary', this.value)"><option value="my" selected>မြန်မာ</option><option value="en">English</option><option value="th">ไทย</option></select><input id="voice-search-commentary" class="input-field" type="search" placeholder="Search voices" data-en="Search voices" data-mm="အသံများရှာရန်" data-en-placeholder="Search voices" data-mm-placeholder="အသံများရှာရန်" oninput="searchVoices('commentary', this.value)"></div>
+<div class="voice-filter-row" role="group" aria-label="Filter voices"><button type="button" class="voice-filter-button active" data-voice-filter="all" onclick="setVoiceFilter('commentary','all',this)" data-en="All" data-mm="အားလုံး">All</button><button type="button" class="voice-filter-button" data-voice-filter="male" onclick="setVoiceFilter('commentary','male',this)" data-en="Male" data-mm="အမျိုးသား">Male</button><button type="button" class="voice-filter-button" data-voice-filter="female" onclick="setVoiceFilter('commentary','female',this)" data-en="Female" data-mm="အမျိုးသမီး">Female</button></div>
+<div aria-label="Available voices" class="voice-list voice-card-list" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ" id="voice-list-commentary" role="list"></div>
+</div>
+<div aria-label="Voice adjustments" class="voice-controls">
+<div class="voice-control-row">
+<label class="voice-control-label" data-en="Speed" data-mm="အမြန်နှုန်း" for="voice-speed-slider-commentary">Speed</label>
+<div class="voice-control-inputs">
+<button aria-label="Decrease speed" class="voice-step-button" data-en-aria-label="Decrease speed" data-mm-aria-label="အမြန်နှုန်း လျှော့ရန်" onclick="adjustVoice('speed', -0.1, 'commentary')" type="button">−</button>
+<input class="voice-range" id="voice-speed-slider-commentary" max="2" min="0.5" oninput="updateVoiceValue('speed', this.value, 'commentary')" step="0.1" type="range" value="1"/>
+<button aria-label="Increase speed" class="voice-step-button" data-en-aria-label="Increase speed" data-mm-aria-label="အမြန်နှုန်း တိုးရန်" onclick="adjustVoice('speed', 0.1, 'commentary')" type="button">+</button>
+<output class="voice-control-value" id="voice-speed-val-commentary">1.0x</output>
+</div>
+</div>
+<div class="voice-control-row">
+<label class="voice-control-label" data-en="Pitch" data-mm="အသံအနိမ့်အမြင့်" for="voice-pitch-slider-commentary">Pitch</label>
+<div class="voice-control-inputs">
+<button aria-label="Decrease pitch" class="voice-step-button" data-en-aria-label="Decrease pitch" data-mm-aria-label="အသံအနိမ့်အမြင့် လျှော့ရန်" onclick="adjustVoice('pitch', -1, 'commentary')" type="button">−</button>
+<input class="voice-range" id="voice-pitch-slider-commentary" max="10" min="-10" oninput="updateVoiceValue('pitch', this.value, 'commentary')" step="1" type="range" value="0"/>
+<button aria-label="Increase pitch" class="voice-step-button" data-en-aria-label="Increase pitch" data-mm-aria-label="အသံအနိမ့်အမြင့် တိုးရန်" onclick="adjustVoice('pitch', 1, 'commentary')" type="button">+</button>
+<output class="voice-control-value" id="voice-pitch-val-commentary">+0Hz</output>
+</div>
+</div>
+<div class="voice-control-row commentary-volume-control"><label class="voice-control-label" for="voice-volume-slider-commentary" data-en="Volume" data-mm="အသံအတိုးအကျယ်">Volume</label><div class="voice-control-inputs"><input class="voice-range" id="voice-volume-slider-commentary" type="range" min="0" max="100" step="1" value="100" oninput="updateVoiceValue('volume', this.value, 'commentary')"><output class="voice-control-value" id="voice-volume-val-commentary">100%</output></div></div>
+</div>
+<div class="tts-generator voice-script-section">
+<label class="voice-script-label" data-en="Script" data-mm="ဇာတ်ညွှန်း" for="tts-script-commentary">Script</label>
+<textarea class="input-field voice-script-input" data-en="Script for text-to-speech" data-en-placeholder="Enter script for TTS" data-mm="အသံအတွက် ဇာတ်ညွှန်း" data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..." id="tts-script-commentary" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..." rows="4"></textarea>
+<button class="btn-generate voice-generate-button" id="tts-generate-commentary" onclick="generateVoice('commentary')" type="button">
+<i aria-hidden="true" class="fa-solid fa-microphone"></i>
+<span data-en="Generate Voice (အသံထုတ်မယ်)" data-mm="အသံထုတ်မယ်">Generate Voice (အသံထုတ်မယ်)</span>
+</button>
+<audio controls="" hidden="" id="tts-audio-commentary" preload="none"></audio>
+</div>
+</div>
+</div>
+                <div class="tab-pane" id="comm-captions-tab">
+<div class="caption-language-field">
+<label class="section-label" data-en="Caption Language" data-mm="စာတန်းထိုး ဘာသာစကား" for="caption-language-commentary">Caption Language</label>
+<select class="input-field caption-language-select" id="caption-language-commentary" onchange="updateCaptionLanguage('commentary', this.value)">
+<option selected="" value="my">မြန်မာ (Myanmar)</option>
+<option value="en">English</option>
+<option value="th">ไทย (Thai)</option>
+</select>
+</div>
+<div class="toggle-feature" style="margin-bottom: 15px">
+<span><i class="fa-solid fa-closed-captioning"></i> <span data-en="Enable Captions" data-mm="စာတန်းထိုး ဖွင့်ရန်">Enable
+                      Captions</span></span>
+<label class="switch"><input id="toggle-commentary-caption" onchange="toggleCaption('commentary', this.checked)" type="checkbox"/><span class="slider"></span></label>
+</div>
+<div id="commentary-caption-settings" style="display: none">
+<div class="caption-preview-box" id="cap-preview-commentary">
+<span data-caption-preview-text="">မြန်မာစာတန်းထိုး နမူနာစာသား</span>
+</div>
+<span class="section-label"><span data-en="Font Size" data-mm="ဖောင့်အရွယ်အစား">Font Size</span></span>
+<div class="slider-group">
+<input max="40" min="1" oninput="
+                          updateCaptionStyle('commentary', 'size', this.value + 'px')
+                        " type="range" value="18"/><span id="cap-size-val-commentary">18px</span>
+</div>
+<span class="section-label"><span data-en="Text Color" data-mm="စာသားအရောင်">Text Color</span></span>
+<div aria-label="Caption text color" class="color-picker caption-color-swatches" role="group">
+<button aria-label="White" class="color-dot" onclick="updateCaptionStyle('commentary', 'color', '#FFFFFF', this)" style="background:#FFFFFF" title="White" type="button"></button>
+<button aria-label="Black" class="color-dot" onclick="updateCaptionStyle('commentary', 'color', '#000000', this)" style="background:#000000" title="Black" type="button"></button>
+<button aria-label="Yellow" class="color-dot active" onclick="updateCaptionStyle('commentary', 'color', '#FFD700', this)" style="background:#FFD700" title="Yellow" type="button"></button>
+<button aria-label="Red" class="color-dot" onclick="updateCaptionStyle('commentary', 'color', '#FF3B30', this)" style="background:#FF3B30" title="Red" type="button"></button>
+<button aria-label="Blue" class="color-dot" onclick="updateCaptionStyle('commentary', 'color', '#168BFF', this)" style="background:#168BFF" title="Blue" type="button"></button>
+<button aria-label="Green" class="color-dot" onclick="updateCaptionStyle('commentary', 'color', '#20B26B', this)" style="background:#20B26B" title="Green" type="button"></button>
+<button aria-label="Pink" class="color-dot" onclick="updateCaptionStyle('commentary', 'color', '#FF69B4', this)" style="background:#FF69B4" title="Pink" type="button"></button>
+<input aria-label="Custom caption text color" class="color-wheel-input" id="cap-color-wheel-commentary" onchange="updateCaptionStyle('commentary', 'color', this.value)" type="color" value="#FFD700"/>
+</div>
+<span class="section-label"><span data-en="Outline Color" data-mm="အနားသတ်အရောင်">Outline Color</span></span>
+<div aria-label="Caption outline color" class="color-picker caption-color-swatches" role="group">
+<button aria-label="White" class="color-dot" onclick="updateCaptionStyle('commentary', 'outline', '#FFFFFF', this)" style="background:#FFFFFF" title="White" type="button"></button>
+<button aria-label="Black" class="color-dot active" onclick="updateCaptionStyle('commentary', 'outline', '#000000', this)" style="background:#000000" title="Black" type="button"></button>
+<button aria-label="Yellow" class="color-dot" onclick="updateCaptionStyle('commentary', 'outline', '#FFD700', this)" style="background:#FFD700" title="Yellow" type="button"></button>
+<button aria-label="Red" class="color-dot" onclick="updateCaptionStyle('commentary', 'outline', '#FF3B30', this)" style="background:#FF3B30" title="Red" type="button"></button>
+<button aria-label="Blue" class="color-dot" onclick="updateCaptionStyle('commentary', 'outline', '#168BFF', this)" style="background:#168BFF" title="Blue" type="button"></button>
+<button aria-label="Green" class="color-dot" onclick="updateCaptionStyle('commentary', 'outline', '#20B26B', this)" style="background:#20B26B" title="Green" type="button"></button>
+<button aria-label="Pink" class="color-dot" onclick="updateCaptionStyle('commentary', 'outline', '#FF69B4', this)" style="background:#FF69B4" title="Pink" type="button"></button>
+<input aria-label="Custom caption outline color" class="color-wheel-input" id="cap-outline-wheel-commentary" onchange="updateCaptionStyle('commentary', 'outline', this.value)" type="color" value="#000000"/>
+</div>
+<span class="section-label"><span data-en="Outline Width" data-mm="အနားသတ်အထူ">Outline Width</span></span>
+<div class="slider-group">
+<input max="8" min="0" oninput="
+                          updateCaptionStyle(
+                            'commentary',
+                            'outlineWidth',
+                            this.value + 'px',
+                          )
+                        " type="range" value="2"/><span id="cap-outline-val-commentary">2px</span>
+</div>
+<div class="toggle-feature" style="margin-top: 15px">
+<span><span data-en="Background Box" data-mm="နောက်ခံအကွက်">Background Box</span></span>
+<label class="switch"><input id="toggle-bg-commentary" onchange="toggleBgBox('commentary', this.checked)" type="checkbox"/><span class="slider"></span></label>
+</div>
+<div id="commentary-bg-settings" style="
+                        display: none;
+                        margin-top: 10px;
+                        padding: 10px;
+                        background: var(--input-bg);
+                        border-radius: 8px;
+                      ">
+<span class="section-label"><span data-en="Box Color" data-mm="အကွက်အရောင်">Box Color</span></span>
+<div aria-label="Caption background box color" class="color-picker caption-color-swatches" role="group">
+<button aria-label="White" class="color-dot" onclick="updateCaptionStyle('commentary', 'bgColor', '#FFFFFF', this)" style="background:#FFFFFF" title="White" type="button"></button>
+<button aria-label="Black" class="color-dot active" onclick="updateCaptionStyle('commentary', 'bgColor', '#000000', this)" style="background:#000000" title="Black" type="button"></button>
+<button aria-label="Yellow" class="color-dot" onclick="updateCaptionStyle('commentary', 'bgColor', '#FFD700', this)" style="background:#FFD700" title="Yellow" type="button"></button>
+<button aria-label="Red" class="color-dot" onclick="updateCaptionStyle('commentary', 'bgColor', '#FF3B30', this)" style="background:#FF3B30" title="Red" type="button"></button>
+<button aria-label="Blue" class="color-dot" onclick="updateCaptionStyle('commentary', 'bgColor', '#168BFF', this)" style="background:#168BFF" title="Blue" type="button"></button>
+<button aria-label="Green" class="color-dot" onclick="updateCaptionStyle('commentary', 'bgColor', '#20B26B', this)" style="background:#20B26B" title="Green" type="button"></button>
+<button aria-label="Pink" class="color-dot" onclick="updateCaptionStyle('commentary', 'bgColor', '#FF69B4', this)" style="background:#FF69B4" title="Pink" type="button"></button>
+<input aria-label="Custom caption background box color" class="color-wheel-input" id="cap-bg-wheel-commentary" onchange="updateCaptionStyle('commentary', 'bgColor', this.value)" type="color" value="#000000"/>
+</div>
+<span class="section-label"><span data-en="Box Opacity" data-mm="အကွက် အလင်းပိတ်မှု">Box Opacity</span></span>
+<div class="slider-group"><input id="caption-bg-opacity-commentary" max="100" min="0" oninput="updateCaptionBackgroundOpacity('commentary', this.value)" step="1" type="range" value="70"/><output id="caption-bg-opacity-value-commentary">70%</output></div>
+<span class="section-label"><span data-en="Box Width / Padding X" data-mm="အကွက် အလျား">Box Width / Padding X</span></span>
+<div class="slider-group caption-box-padding-control">
+<input id="caption-box-pad-x-commentary" max="60" min="0" oninput="updateCaptionBoxPadding('commentary', 'x', this.value)" step="1" type="range" value="12"/><span id="caption-box-pad-x-value-commentary">12px</span>
+</div>
+<span class="section-label"><span data-en="Box Height / Padding Y" data-mm="အကွက် အနံ">Box Height / Padding Y</span></span>
+<div class="slider-group caption-box-padding-control">
+<input id="caption-box-pad-y-commentary" max="60" min="0" oninput="updateCaptionBoxPadding('commentary', 'y', this.value)" step="1" type="range" value="6"/><span id="caption-box-pad-y-value-commentary">6px</span>
+</div>
+<span class="section-label"><span data-en="Round Corner" data-mm="ထောင့်ဝိုင်းမှု">Round Corner</span></span>
+<div class="slider-group">
+<input max="30" min="0" oninput="
+                            updateCaptionStyle(
+                              'commentary',
+                              'bgRadius',
+                              this.value + 'px',
+                            )
+                          " type="range" value="5"/><span id="cap-radius-val-commentary">5px</span>
+</div>
+</div>
+</div>
+</div>
+                <div class="tab-pane" id="comm-extra-tab">
+<div class="commentary-studio-logo-card">
+<div class="card-title"><i aria-hidden="true" class="fa-solid fa-image"></i><span data-i18n="autoStudio.logoCardTitle">Logo and Watermark</span></div>
+<section class="logo-subsection" data-logo-subsection="photo">
+<h3 class="logo-subsection-title" data-i18n="autoStudio.photoLogoTitle">Photo Logo</h3>
+<div class="upload-box logo-upload-box" id="commentary-logo-upload-box" onclick="document.getElementById('file-commentary-logo').click()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); document.getElementById('file-commentary-logo').click(); }" role="button" tabindex="0">
+<i aria-hidden="true" class="fa-solid fa-cloud-arrow-up" id="commentary-logo-icon"></i>
+<p data-i18n="autoStudio.logoUploadText" id="commentary-logo-text">Upload logo image</p>
+<span class="logo-upload-formats" data-i18n="autoStudio.logoUploadFormats">(PNG / JPG / SVG)</span>
+<img alt="Logo thumbnail" class="logo-thumb" data-i18n="autoStudio.logoThumbnailAlt" data-i18n-attr="alt" id="commentary-logo-preview"/>
+<input accept="image/png,image/jpeg,image/svg+xml" hidden="" id="file-commentary-logo" onchange="loadCommentaryLogo(this)" onclick="event.stopPropagation()" type="file"/>
+</div>
+<div class="logo-file-summary is-hidden" id="commentary-logo-file-summary"><span class="logo-file-name" id="commentary-logo-file-name"></span><button aria-label="Remove logo" class="logo-remove-button" data-i18n="autoStudio.removeLogo" data-i18n-attr="aria-label,title" onclick="removeCommentaryLogo()" title="Remove logo" type="button"><i aria-hidden="true" class="fa-solid fa-trash-can"></i></button></div>
+<div class="logo-setting-group"><span class="section-label" data-i18n="autoStudio.logoPositionLabel">Logo position</span><div class="logo-position-row" data-overlay-position="photo" role="group">
+<button class="logo-position-button" data-i18n="autoStudio.positionTopLeft" data-position="top-left" onclick="selectCommentaryLogoPosition('top-left')" type="button">Top left</button>
+<button class="logo-position-button selected" data-i18n="autoStudio.positionTopRight" data-position="top-right" onclick="selectCommentaryLogoPosition('top-right')" type="button">Top right</button>
+<button class="logo-position-button" data-i18n="autoStudio.positionBottomLeft" data-position="bottom-left" onclick="selectCommentaryLogoPosition('bottom-left')" type="button">Bottom left</button>
+<button class="logo-position-button" data-i18n="autoStudio.positionBottomRight" data-position="bottom-right" onclick="selectCommentaryLogoPosition('bottom-right')" type="button">Bottom right</button>
+<button class="logo-position-button" data-i18n="autoStudio.positionCenter" data-position="center" onclick="selectCommentaryLogoPosition('center')" type="button">Center</button>
+</div><button aria-label="Reset photo logo position" class="btn-sm overlay-reset-button" onclick="resetCommentaryOverlayPosition('photo')" title="Reset position" type="button"><i aria-hidden="true" class="fa-solid fa-crosshairs"></i></button></div>
+<div class="logo-setting-group"><label class="section-label" for="commentary-logo-width"><span data-i18n="autoStudio.logoWidthLabel">Logo width</span><output id="commentary-logo-width-value">100px</output></label><div class="slider-group logo-width-slider-row"><button aria-label="Decrease logo width" class="btn-sm" data-en-aria-label="Decrease logo width" data-mm-aria-label="လိုဂိုအကျယ် လျှော့ရန်" onclick="adjustCommentaryLogoWidth(-10)" type="button">−</button><input id="commentary-logo-width" max="500" min="20" oninput="updateCommentaryLogoSetting('width', this.value)" step="10" type="range" value="100"/><button aria-label="Increase logo width" class="btn-sm" data-en-aria-label="Increase logo width" data-mm-aria-label="လိုဂိုအကျယ် တိုးရန်" onclick="adjustCommentaryLogoWidth(10)" type="button">+</button></div></div>
+<div class="logo-setting-group"><label class="section-label" for="commentary-logo-opacity"><span data-i18n="autoStudio.logoOpacityLabel">Logo opacity</span><output id="commentary-logo-opacity-value">100%</output></label><div class="slider-group"><input id="commentary-logo-opacity" max="100" min="0" oninput="updateCommentaryLogoSetting('opacity', this.value)" step="1" type="range" value="100"/></div></div>
+<button class="btn-outline btn-save-logo" onclick="saveCommentaryPhotoLogo()" type="button"><i aria-hidden="true" class="fa-solid fa-floppy-disk"></i> <span data-i18n="autoStudio.savePhotoLogo">Save</span></button>
+</section>
+<section class="logo-subsection" data-logo-subsection="text">
+<h3 class="logo-subsection-title" data-i18n="autoStudio.textWatermarkTitle">Text Watermark</h3>
+<label class="section-label" data-i18n="autoStudio.watermarkTextLabel" for="commentary-watermark-text">Watermark text</label>
+<input class="input-field" data-i18n="autoStudio.watermarkTextPlaceholder" data-i18n-attr="placeholder" id="commentary-watermark-text" oninput="updateCommentaryWatermarkText(this.value)" placeholder="e.g. @RedCatPro" type="text"/>
+<label class="section-label" data-i18n="autoStudio.watermarkFontLabel" for="commentary-watermark-font">Font style</label>
+<select class="input-field font-style-select" id="commentary-watermark-font" onchange="updateCommentaryWatermarkStyle('font', this.value)"><option data-en="Noto Sans Myanmar" data-mm="Noto Sans Myanmar" value="Noto Sans Myanmar">Noto Sans Myanmar</option><option data-en="Noto Sans Myanmar Bold" data-mm="Noto Sans Myanmar Bold" value="Noto Sans Myanmar Bold">Noto Sans Myanmar Bold</option><option data-en="Inter" data-mm="Inter" value="Inter">Inter</option><option data-en="Serif" data-mm="Serif" value="serif">Serif</option><option data-en="Monospace" data-mm="Monospace" value="monospace">Monospace</option></select>
+<div class="logo-setting-group"><label class="section-label" for="commentary-watermark-size"><span data-i18n="autoStudio.watermarkSizeLabel">Text size</span><output id="commentary-watermark-size-value">20px</output></label><div class="slider-group"><input id="commentary-watermark-size" max="120" min="12" oninput="updateCommentaryWatermarkStyle('size', this.value)" step="1" type="range" value="20"/></div></div>
+<div class="logo-setting-group"><span class="section-label" data-i18n="autoStudio.logoPositionLabel">Logo position</span><div class="logo-position-row" data-overlay-position="text" role="group">
+<button class="logo-position-button" data-i18n="autoStudio.positionTopLeft" data-position="top-left" onclick="selectCommentaryWatermarkPosition('top-left')" type="button">Top left</button><button class="logo-position-button" data-i18n="autoStudio.positionTopRight" data-position="top-right" onclick="selectCommentaryWatermarkPosition('top-right')" type="button">Top right</button><button class="logo-position-button" data-i18n="autoStudio.positionBottomLeft" data-position="bottom-left" onclick="selectCommentaryWatermarkPosition('bottom-left')" type="button">Bottom left</button><button class="logo-position-button selected" data-i18n="autoStudio.positionBottomRight" data-position="bottom-right" onclick="selectCommentaryWatermarkPosition('bottom-right')" type="button">Bottom right</button><button class="logo-position-button" data-i18n="autoStudio.positionCenter" data-position="center" onclick="selectCommentaryWatermarkPosition('center')" type="button">Center</button>
+</div><button aria-label="Reset text watermark position" class="btn-sm overlay-reset-button" onclick="resetCommentaryOverlayPosition('text')" title="Reset position" type="button"><i aria-hidden="true" class="fa-solid fa-crosshairs"></i></button></div>
+<div class="logo-setting-group"><label class="section-label" for="commentary-watermark-opacity"><span data-i18n="autoStudio.watermarkOpacityLabel">Text opacity</span><output id="commentary-watermark-opacity-value">50%</output></label><div class="slider-group"><input id="commentary-watermark-opacity" max="100" min="0" oninput="updateCommentaryWatermarkStyle('opacity', this.value)" step="1" type="range" value="50"/></div></div>
+<div class="logo-setting-group"><label class="section-label" data-i18n="autoStudio.watermarkColorLabel" for="commentary-watermark-color">Text color</label><input id="commentary-watermark-color" onchange="updateCommentaryWatermarkStyle('color', this.value)" type="color" value="#FFFFFF"/></div>
+<button class="btn-outline btn-save-logo" onclick="saveCommentaryTextWatermark()" type="button"><i aria-hidden="true" class="fa-solid fa-floppy-disk"></i> <span data-i18n="autoStudio.saveTextWatermark">Save</span></button>
+</section>
+<p aria-live="polite" class="commentary-studio-prompt-copy-status is-hidden" data-en="Saved ✓" data-mm="သိမ်းဆည်းပြီးပါပြီ ✓" id="commentary-logo-save-toast" role="status"></p>
+</div>
+</div>
               </div>
             </div>
           </div>

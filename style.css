@@ -5967,3 +5967,68 @@ button:disabled, button[disabled] {
 .auth-switch a {
   color: var(--color-primary-text);
 }
+
+/* Commentary Studio redesign: isolated source, settings and preview layout. */
+#commentary-studio { min-width: 0; }
+#commentary-studio .commentary-grid { grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); align-items: start; gap: 22px; }
+#commentary-studio .left-column, #commentary-studio .right-column { min-width: 0; }
+#commentary-studio .commentary-source-card, #commentary-studio .commentary-settings-card { border-radius: 16px; border: 1px solid var(--color-border); box-shadow: var(--shadow); }
+#commentary-studio .commentary-source-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 5px; margin: 0 0 16px; border-radius: 11px; background: var(--color-surface-2); }
+#commentary-studio .commentary-source-tab { min-width: 0; padding: 11px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--color-text-muted); font: inherit; font-weight: 650; cursor: pointer; }
+#commentary-studio .commentary-source-tab.active { color: var(--color-text); border-color: var(--color-border); background: var(--color-surface-1); box-shadow: var(--shadow); }
+#commentary-studio .commentary-source-pane[hidden], #commentary-studio .commentary-preview-area[hidden] { display: none !important; }
+#commentary-studio .commentary-dropzone { min-height: 190px; padding: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; border: 2px dashed var(--color-border-strong); border-radius: 13px; background: var(--color-surface-2); color: var(--color-text); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+#commentary-studio .commentary-dropzone:hover, #commentary-studio .commentary-dropzone.is-dragging { border-color: var(--color-primary); background: var(--color-surface-3); }
+#commentary-studio .commentary-dropzone i { color: var(--color-primary-text); font-size: 2rem; }
+#commentary-studio .commentary-dropzone strong { font-size: 1rem; }
+#commentary-studio .commentary-dropzone span { color: var(--color-text-muted); font-size: .86rem; }
+#commentary-studio .commentary-link-row { display: grid; grid-template-columns: minmax(0, 1fr) 46px auto; gap: 8px; align-items: center; }
+#commentary-studio .commentary-url-wrap { position: relative; min-width: 0; }
+#commentary-studio .commentary-url-wrap > i { position: absolute; z-index: 1; left: 13px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); }
+#commentary-studio .commentary-url-wrap input { min-width: 0; width: 100%; padding-left: 38px; color: var(--color-input-text); background: var(--color-input-bg); }
+#commentary-studio .commentary-paste-button, #commentary-studio .commentary-load-button { min-height: 42px; }
+#commentary-studio .commentary-validation { min-height: 1.3em; margin-top: 9px; color: var(--color-text-muted); font-size: .85rem; }
+#commentary-studio .commentary-validation.is-valid { color: var(--color-success); }
+#commentary-studio .commentary-validation.is-invalid { color: var(--color-danger); }
+#commentary-studio .commentary-preview-area { margin-top: 18px; }
+#commentary-studio .commentary-preview-actions { display: flex; justify-content: space-between; gap: 10px; }
+#commentary-studio .commentary-preview-actions > * { min-width: 0; }
+#commentary-studio .commentary-settings-card { height: min(76vh, 900px); min-height: 440px; overflow: auto; overscroll-behavior: contain; }
+#commentary-studio .commentary-tabs { position: sticky; top: -20px; z-index: 4; margin: -20px -20px 18px; padding: 9px 15px; border-radius: 16px 16px 0 0; border-bottom: 1px solid var(--color-border); background: var(--color-surface-1); }
+#commentary-studio .commentary-tabs .tab-btn { white-space: nowrap; }
+#commentary-studio .commentary-mode-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border: 0; }
+#commentary-studio .commentary-mode-options legend { width: 100%; margin-bottom: 9px; color: var(--color-label); font-weight: 650; }
+#commentary-studio .commentary-mode-button { min-width: 0; min-height: 45px; padding: 9px 10px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface-2); color: var(--color-text); font: inherit; cursor: pointer; }
+#commentary-studio .commentary-mode-button.selected { border-color: var(--color-primary); background: var(--color-surface-3); box-shadow: inset 0 0 0 1px var(--color-primary); }
+#commentary-studio .commentary-ratio-control { margin-top: 22px; }
+#commentary-studio .commentary-ratio-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#commentary-studio .commentary-ratio-group .btn-option { border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-2); color: var(--color-text); cursor: pointer; }
+#commentary-studio .commentary-ratio-group .btn-option.active { border-color: var(--color-primary); background: var(--color-primary-button); color: var(--color-primary-text); }
+#commentary-studio .commentary-url-preview { width: 100%; height: 100%; min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; text-align: center; color: var(--color-text); overflow-wrap: anywhere; }
+#commentary-studio .commentary-url-preview i { font-size: 2rem; color: var(--color-primary-text); }
+#commentary-studio #overlay-wm-commentary { position: absolute; z-index: 7; display: none; }
+#commentary-studio .caption-overlay { position: absolute; inset: auto 0 8%; z-index: 4; pointer-events: none; text-align: center; }
+#commentary-studio #caption-wrapper-commentary { display: inline-block; padding: var(--box-pad-y, 6px) var(--box-pad-x, 12px); }
+@media (max-width: 767px) {
+  #commentary-studio .commentary-grid { grid-template-columns: minmax(0, 1fr); }
+  #commentary-studio .commentary-settings-card { height: auto; min-height: 0; max-height: none; overflow: visible; }
+  #commentary-studio .commentary-tabs { position: static; margin: -20px -20px 18px; overflow-x: auto; }
+  #commentary-studio .commentary-tabs .tab-btn { flex: 0 0 auto; min-width: 74px; }
+  #commentary-studio .commentary-link-row { grid-template-columns: minmax(0, 1fr) 42px; }
+  #commentary-studio .commentary-load-button { grid-column: 1 / -1; width: 100%; }
+}
+@media (max-width: 430px) {
+  #commentary-studio .commentary-source-card, #commentary-studio .commentary-settings-card { padding: 14px; }
+  #commentary-studio .commentary-tabs { margin: -14px -14px 16px; padding: 7px; gap: 3px; }
+  #commentary-studio .commentary-tabs .tab-btn { min-width: 68px; padding: 9px 7px; font-size: .82rem; }
+  #commentary-studio .commentary-dropzone { min-height: 175px; padding: 18px 12px; }
+  #commentary-studio .commentary-mode-options { grid-template-columns: minmax(0, 1fr); }
+  #commentary-studio .commentary-preview-actions { flex-direction: column; }
+  #commentary-studio .commentary-preview-actions button { width: 100%; }
+}
+#commentary-studio .commentary-voice-tools { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 8px; margin-bottom: 9px; }
+#commentary-studio .voice-filter-row { display: flex; gap: 7px; margin-bottom: 10px; }
+#commentary-studio .voice-filter-button { padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 7px; background: var(--color-surface-2); color: var(--color-text-muted); cursor: pointer; }
+#commentary-studio .voice-filter-button.active { border-color: var(--color-primary); color: var(--color-text); }
+#commentary-studio #commentary-logo-preview:not([src]), #commentary-studio #commentary-logo-preview[src=""] { display: none; }
+@media (max-width: 768px) { #commentary-studio .commentary-grid { grid-template-columns: minmax(0, 1fr); } }

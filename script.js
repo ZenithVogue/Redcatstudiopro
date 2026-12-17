@@ -136,6 +136,10 @@ document.addEventListener("DOMContentLoaded", function () {
           .querySelectorAll(".btn-option")
           .forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
+        if (group.classList.contains("commentary-ratio-group")) {
+          try { localStorage.setItem("redcat.commentaryRatio", btn.dataset.ratio); } catch (_) {}
+          group.querySelectorAll(".btn-option").forEach((item) => item.setAttribute("aria-pressed", String(item === btn)));
+        }
       });
     });
   });
@@ -298,10 +302,8 @@ function loadAudio(input, playerBoxId) {
 
 // 4. Captions အမှန်ခြစ်လိုက်ရင် Preview မှာ စာသားပေါ်လာမယ်
 function toggleCaption(type, isChecked) {
-  const overlayId =
-    type === "dash" ? "caption-overlay-dash" : "caption-overlay-auto";
-  const settingsId =
-    type === "dash" ? "dash-caption-settings" : "auto-caption-settings";
+  const overlayId = `caption-overlay-${type}`;
+  const settingsId = `${type}-caption-settings`;
 
   const overlay = document.getElementById(overlayId);
   const settings = document.getElementById(settingsId);
@@ -659,20 +661,21 @@ function clearDashboardMedia() {
 // ================== Captions Logic ==================
 
 function toggleCaption(type, isChecked) {
-  const wrapperId =
-    type === "dash" ? "caption-wrapper-dash" : "caption-wrapper-auto";
-  const settingsId =
-    type === "dash" ? "dash-caption-settings" : "auto-caption-settings";
+  const wrapperId = `caption-wrapper-${type}`;
+  const settingsId = `${type}-caption-settings`;
 
   const wrapper = document.getElementById(wrapperId);
   const settings = document.getElementById(settingsId);
+  const commentaryOverlay = type === "commentary" ? document.getElementById("caption-overlay-commentary") : null;
 
   if (isChecked) {
     wrapper.style.display = "block";
     settings.style.display = "block";
+    if (commentaryOverlay) commentaryOverlay.style.display = "block";
   } else {
     wrapper.style.display = "none";
     settings.style.display = "none";
+    if (commentaryOverlay) commentaryOverlay.style.display = "none";
   }
 }
 
@@ -711,9 +714,8 @@ function makeDraggable(element) {
 }
 
 function updateCaptionStyle(type, property, value, element) {
-  const textId = type === "dash" ? "caption-text-dash" : "caption-text-auto";
-  const wrapperId =
-    type === "dash" ? "caption-wrapper-dash" : "caption-wrapper-auto";
+  const textId = `caption-text-${type}`;
+  const wrapperId = `caption-wrapper-${type}`;
   const textEl = document.getElementById(textId);
   const wrapperEl = document.getElementById(wrapperId);
 
@@ -837,6 +839,7 @@ let captionStates = {
     boxPadX: 12,
     boxPadY: 6,
   },
+  commentary: { bgColor: "#000000", bgRadius: "5px", outlineColor: "#000000", outlineWidth: "2px", boxPadX: 12, boxPadY: 6 },
 };
 
 const captionPreviewSamples = {
@@ -855,9 +858,8 @@ function updateCaptionLanguage(type, language) {
 }
 
 function updateCaptionStyle(type, property, value, element) {
-  const textId = type === "dash" ? "caption-text-dash" : "caption-text-auto";
-  const wrapperId =
-    type === "dash" ? "caption-wrapper-dash" : "caption-wrapper-auto";
+  const textId = `caption-text-${type}`;
+  const wrapperId = `caption-wrapper-${type}`;
   const textEl = document.getElementById(textId);
   const wrapperEl = document.getElementById(wrapperId);
 
@@ -946,14 +948,14 @@ function updateCaptionBoxPadding(type, axis, rawValue) {
 function initializeCaptionBoxPadding() {
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem(CAPTION_BOX_PADDING_KEY) || "{}") || {}; } catch (_) {}
-  ["dash", "auto"].forEach((type) => {
+  ["dash", "auto", "commentary"].forEach((type) => {
     updateCaptionBoxPadding(type, "x", stored[type]?.x ?? 12);
     updateCaptionBoxPadding(type, "y", stored[type]?.y ?? 6);
   });
 }
 
 function getCaptionExportData(prefix) {
-  const type = prefix === "dash" ? "dash" : "auto";
+  const type = prefix === "dash" ? "dash" : prefix === "commentary" ? "commentary" : "auto";
   const wrapper = document.getElementById(`caption-wrapper-${type}`);
   const text = document.getElementById(`caption-text-${type}`);
   const size = document.querySelector(`#${prefix}-caption-settings input[type="range"]`);
@@ -1332,10 +1334,11 @@ const voiceData = {
 const voicePanelState = {
   dash: { language: "my", selectedVoice: "thiha", filter: "all", search: "", expanded: false },
   auto: { language: "my", selectedVoice: "thiha", filter: "all", search: "", expanded: false },
+  commentary: { language: "my", selectedVoice: "thiha", filter: "all", search: "", expanded: false },
 };
 
 function getVoicePanelState(studio) {
-  return voicePanelState[studio === "dash" ? "dash" : "auto"];
+  return voicePanelState[studio === "dash" ? "dash" : studio === "commentary" ? "commentary" : "auto"];
 }
 
 function voiceDescription(voice) {
@@ -1390,6 +1393,7 @@ function selectVoiceLanguage(studio, language) {
   const menu = document.getElementById(`voice-language-menu-${studio}`);
   const toggle = document.getElementById(`voice-language-button-${studio}`);
   if (label) label.textContent = labels[language];
+  const commentaryLanguage = document.getElementById("voice-language-commentary"); if (commentaryLanguage) commentaryLanguage.value = language;
   if (search) search.value = "";
   document.querySelectorAll(`[data-voice-panel="${studio}"] [data-voice-filter]`).forEach((item) => {
     const active = item.dataset.voiceFilter === "all";
@@ -1407,11 +1411,11 @@ function selectVoiceLanguage(studio, language) {
 // Kept as the compatibility hook for the app-wide language selector.
 function updateVoiceList(language) {
   const voiceLanguage = voiceData[language] ? language : "my";
-  ["dash", "auto"].forEach((studio) => selectVoiceLanguage(studio, voiceLanguage));
+  ["dash", "auto", "commentary"].forEach((studio) => selectVoiceLanguage(studio, voiceLanguage));
 }
 
 function refreshVoicePanels() {
-  ["dash", "auto"].forEach((studio) => renderVoicePanel(studio));
+  ["dash", "auto", "commentary"].forEach((studio) => renderVoicePanel(studio));
 }
 
 document.addEventListener("DOMContentLoaded", refreshVoicePanels);
@@ -1488,7 +1492,9 @@ function renderVoiceList(studio) {
   const voices = Object.values(voiceData).flat().filter((voice) => {
     const matchesName = voice.name.toLocaleLowerCase().includes(state.search);
     const matchesGender = state.filter === "all" || voice.gender === state.filter;
-    return matchesName && matchesGender;
+    const languageCode = { Myanmar: "my", "US English": "en", Thai: "th" }[voice.language];
+    const matchesLanguage = studio !== "commentary" || languageCode === state.language;
+    return matchesName && matchesGender && matchesLanguage;
   });
   if (!voices.length) {
     const empty = document.createElement("p");
@@ -1550,6 +1556,14 @@ function updateVoiceValue(type, value, studio = "auto") {
     const slider = document.getElementById(`voice-pitch-slider-${studio}`);
     if (slider) slider.value = String(amount);
     if (output) output.textContent = `${amount > 0 ? "+" : ""}${Math.round(amount)}Hz`;
+  } else if (type === "volume") {
+    const slider = document.getElementById(`voice-volume-slider-${studio}`);
+    if (slider) slider.value = String(amount);
+    const volumeOutput = document.getElementById(`voice-volume-val-${studio}`);
+    if (volumeOutput) volumeOutput.textContent = `${Math.round(amount)}%`;
+    if (previewAudioObj) previewAudioObj.volume = Math.min(1, Math.max(0, amount / 100));
+    const generatedPlayer = document.getElementById(`tts-audio-${studio}`);
+    if (generatedPlayer) generatedPlayer.volume = Math.min(1, Math.max(0, amount / 100));
   }
 }
 
@@ -1572,8 +1586,8 @@ let activeVoicePreviewObjectUrl = null;
 let activeVoicePreviewRequestId = 0;
 
 async function generateVoice(studio = "dash") {
-  const suffix = studio === "auto" ? "auto" : "dash";
-  const scriptId = suffix === "auto" ? "tts-script-auto" : "tts-script";
+  const suffix = studio === "auto" || studio === "commentary" ? studio : "dash";
+  const scriptId = suffix === "auto" ? "tts-script-auto" : suffix === "commentary" ? "tts-script-commentary" : "tts-script";
   const scriptInput = document.getElementById(scriptId);
   const button = document.getElementById(`tts-generate-${suffix}`);
   const player = document.getElementById(`tts-audio-${suffix}`);
@@ -1616,6 +1630,7 @@ async function generateVoice(studio = "dash") {
     player.dataset.objectUrl = audioUrl;
     player.dataset.audioFilename = "generated-voice.mp3";
     player.src = audioUrl;
+    if (studio === "commentary") player.volume = Math.min(1, Math.max(0, Number(document.getElementById("voice-volume-slider-commentary")?.value ?? 100) / 100));
     player.hidden = false;
     player.load();
     const voiceNote = suffix === "dash" ? document.getElementById("tts-audio-dash-note") : null;
@@ -1729,6 +1744,7 @@ async function playVoicePreview(voiceId, sampleText, button, studio = "dash", vo
     previewAudioObj = new Audio(activeVoicePreviewObjectUrl);
     previewAudioObj.preload = "auto";
     previewAudioObj.playbackRate = Number(document.getElementById(`voice-speed-slider-${studio}`)?.value || 1);
+    previewAudioObj.volume = Math.min(1, Math.max(0, Number(document.getElementById(`voice-volume-slider-${studio}`)?.value ?? 100) / 100));
     previewAudioObj.onended = () => {
       if (requestId === activeVoicePreviewRequestId) stopVoicePreview();
     };
@@ -1782,50 +1798,65 @@ document.addEventListener("click", (event) => {
   );
 });
 // ================== Commentary Studio Logic ==================
-function loadCommentaryVideo(input, url = null) {
-  // Upload အကွက်ကို ဖျောက်မယ်၊ Preview အကွက်ကို ပြမယ်
-  document.getElementById("comm-upload-area").style.display = "none";
-  document.getElementById("comm-preview-area").style.display = "block";
-  document.getElementById("comm-settings-area").style.display = "block"; // Auto-studio Settings ပြမယ်
+const COMMENTARY_RATIO_KEY = "redcat.commentaryRatio";
+const COMMENTARY_MODE_KEY = "redcat.commentaryMode";
+const COMMENTARY_PHOTO_LOGO_KEY = "redcat.commentary.photoLogo";
+const COMMENTARY_TEXT_WATERMARK_KEY = "redcat.commentary.textWatermark";
+let commentaryMode = "auto";
+let commentaryLogoPosition = "top-right";
+let commentaryWatermarkPosition = "bottom-right";
+let commentaryPhotoLogo = { fileName: "", dataUrl: "", position: "top-right", width: 100, opacity: 100 };
+let commentaryTextWatermark = { text: "", font: "Noto Sans Myanmar", fontSize: 20, position: "bottom-right", opacity: 50, color: "#FFFFFF" };
 
-  const previewBox = document.getElementById("preview-commentary");
-  previewBox.innerHTML = ""; // အဟောင်းရှင်းမယ်
-
-  if (input && input.files && input.files[0]) {
-    // ဖိုင်တင်တာ
-    const video = document.createElement("video");
-    video.src = URL.createObjectURL(input.files[0]);
-    video.controls = true;
-    video.autoplay = false;
-    video.preload = "metadata";
-    video.style.width = "100%";
-    video.style.height = "100%";
-    video.style.objectFit = "contain";
-    previewBox.appendChild(video);
-  } else if (url) {
-    // Link ထည့်တာ (Mockup အနေနဲ့ စာသားပဲပြမယ်)
-    previewBox.innerHTML = `<div style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:100%; color:white;">
-            <i class="fa-solid fa-link" style="font-size:3rem; margin-bottom:10px;"></i>
-            <p>Video Loaded from URL</p>
-            <small>${url}</small>
-        </div>`;
-  }
+function clearCommentaryPreview() {
+  const preview = document.getElementById("preview-commentary");
+  if (!preview) return;
+  preview.querySelectorAll("video, .commentary-url-preview").forEach((el) => { if (el.src?.startsWith("blob:")) URL.revokeObjectURL(el.src); el.remove(); });
+  const photo = document.getElementById("overlay-logo-commentary"); if (photo) photo.style.display = commentaryPhotoLogo.dataUrl ? "block" : "none";
+  const watermark = document.getElementById("overlay-wm-commentary"); if (watermark) watermark.style.display = commentaryTextWatermark.text ? "block" : "none";
+  document.getElementById("comm-preview-area")?.setAttribute("hidden", "");
+  document.getElementById("comm-upload-area")?.removeAttribute("hidden");
+  document.getElementById("comm-settings-area")?.classList.remove("has-source");
 }
-
-function resetCommentary() {
-  document.getElementById("comm-upload-area").style.display = "block";
-  document.getElementById("comm-preview-area").style.display = "none";
-  document.getElementById("comm-settings-area").style.display = "none";
-  document.getElementById("commentary-chat-area").style.display = "none"; // Chat ကိုပါ ပြန်ဖျောက်မယ်
-  document.getElementById("file-comm-video").value = "";
+function loadCommentaryVideo(input) {
+  const file = input?.files?.[0]; if (!file) return;
   document.getElementById("comm-video-url").value = "";
+  document.getElementById("comm-url-validation").textContent = "";
+  const preview = document.getElementById("preview-commentary"); clearCommentaryPreview();
+  const video = document.createElement("video"); video.src = URL.createObjectURL(file); video.controls = true; video.preload = "metadata"; video.playsInline = true; video.setAttribute("aria-label", file.name);
+  preview.appendChild(video); document.getElementById("comm-preview-area").removeAttribute("hidden"); document.getElementById("comm-upload-area").setAttribute("hidden", ""); document.getElementById("comm-settings-area").classList.add("has-source");
 }
+function validateCommentaryUrl() {
+  const input = document.getElementById("comm-video-url"), status = document.getElementById("comm-url-validation"), value = input?.value.trim() || "";
+  if (!value) { status.textContent = ""; status.className = "commentary-validation"; return false; }
+  try { const parsed = new URL(value); const valid = (parsed.protocol === "http:" || parsed.protocol === "https:") && Boolean(parsed.hostname); status.textContent = valid ? uiText("URL looks valid. Load to preview.", "လင့်ခ် မှန်ကန်ပါသည်။ Preview ကြည့်ရန် ဖွင့်ပါ။") : uiText("Enter a valid http or https URL.", "မှန်ကန်သော http သို့မဟုတ် https လင့်ခ် ထည့်ပါ။"); status.className = `commentary-validation ${valid ? "is-valid" : "is-invalid"}`; return valid; } catch (_) { status.textContent = uiText("Enter a valid http or https URL.", "မှန်ကန်သော http သို့မဟုတ် https လင့်ခ် ထည့်ပါ။"); status.className = "commentary-validation is-invalid"; return false; }
+}
+async function pasteCommentaryUrl() { try { const text = await navigator.clipboard.readText(); const input = document.getElementById("comm-video-url"); input.value = text; validateCommentaryUrl(); input.focus(); } catch (_) { document.getElementById("comm-video-url").focus(); } }
+function loadCommentaryUrl() { const input = document.getElementById("comm-video-url"); if (!validateCommentaryUrl()) { input.focus(); return; } const url = new URL(input.value.trim()); clearCommentaryPreview(); const preview = document.getElementById("preview-commentary"); const card = document.createElement("div"); card.className = "commentary-url-preview"; const icon = document.createElement("i"); icon.className = "fa-solid fa-link"; icon.setAttribute("aria-hidden", "true"); const title = document.createElement("strong"); title.textContent = uiText("Video link ready", "ဗီဒီယိုလင့်ခ် အဆင်သင့်ဖြစ်ပါပြီ"); const text = document.createElement("span"); text.textContent = url.href; card.append(icon, title, text); preview.appendChild(card); document.getElementById("comm-preview-area").removeAttribute("hidden"); document.getElementById("comm-upload-area").setAttribute("hidden", ""); document.getElementById("comm-settings-area").classList.add("has-source"); }
+function setCommentarySourceTab(tab) { const upload = tab === "upload"; clearCommentaryPreview(); document.getElementById("file-comm-video").value = ""; document.getElementById("comm-video-url").value = ""; document.getElementById("comm-url-validation").textContent = ""; document.getElementById("comm-upload-area").hidden = !upload; document.getElementById("comm-link-panel").hidden = upload; document.getElementById("comm-upload-area").classList.toggle("active", upload); document.getElementById("comm-link-panel").classList.toggle("active", !upload); document.getElementById("comm-source-upload-tab").classList.toggle("active", upload); document.getElementById("comm-source-link-tab").classList.toggle("active", !upload); document.getElementById("comm-source-upload-tab").setAttribute("aria-selected", String(upload)); document.getElementById("comm-source-link-tab").setAttribute("aria-selected", String(!upload)); }
+function resetCommentary() { clearCommentaryPreview(); document.getElementById("file-comm-video").value = ""; document.getElementById("comm-video-url").value = ""; document.getElementById("comm-url-validation").textContent = ""; document.getElementById("comm-settings-area").classList.remove("has-source"); }
+function setCommentaryMode(mode) { commentaryMode = mode === "original" ? "original" : "auto"; try { localStorage.setItem(COMMENTARY_MODE_KEY, commentaryMode); } catch (_) {} document.querySelectorAll("#commentary-studio .commentary-mode-button").forEach((button) => { const active = button.dataset.mode === commentaryMode; button.classList.toggle("selected", active); button.setAttribute("aria-pressed", String(active)); }); }
+function initCommentaryStudio() {
+  try { commentaryMode = localStorage.getItem(COMMENTARY_MODE_KEY) === "original" ? "original" : "auto"; commentaryLogoPosition = localStorage.getItem(COMMENTARY_PHOTO_LOGO_KEY) ? JSON.parse(localStorage.getItem(COMMENTARY_PHOTO_LOGO_KEY)).position || "top-right" : "top-right"; commentaryPhotoLogo = { ...commentaryPhotoLogo, ...(JSON.parse(localStorage.getItem(COMMENTARY_PHOTO_LOGO_KEY) || "{}") || {}) }; commentaryTextWatermark = { ...commentaryTextWatermark, ...(JSON.parse(localStorage.getItem(COMMENTARY_TEXT_WATERMARK_KEY) || "{}") || {}) }; commentaryWatermarkPosition = commentaryTextWatermark.position || "bottom-right"; } catch (_) {}
+  const setCommentaryControl = (id, value) => { const element = document.getElementById(id); if (element && value !== undefined && value !== null) element.value = String(value); };
+  setCommentaryControl("commentary-logo-width", commentaryPhotoLogo.width); setCommentaryControl("commentary-logo-opacity", commentaryPhotoLogo.opacity); setCommentaryControl("commentary-watermark-text", commentaryTextWatermark.text); setCommentaryControl("commentary-watermark-font", commentaryTextWatermark.font); setCommentaryControl("commentary-watermark-size", commentaryTextWatermark.fontSize); setCommentaryControl("commentary-watermark-opacity", commentaryTextWatermark.opacity); setCommentaryControl("commentary-watermark-color", commentaryTextWatermark.color);
+  const logoThumb = document.getElementById("commentary-logo-preview"); if (logoThumb && commentaryPhotoLogo.dataUrl) { logoThumb.src = commentaryPhotoLogo.dataUrl; logoThumb.style.display = "block"; document.getElementById("commentary-logo-file-name").textContent = commentaryPhotoLogo.fileName || "Logo"; document.getElementById("commentary-logo-file-summary").classList.remove("is-hidden"); }
+  setCommentaryMode(commentaryMode); const ratios = document.querySelectorAll("#commentary-studio .commentary-ratio-group .btn-option"); let ratio="16-9"; try { const stored=localStorage.getItem(COMMENTARY_RATIO_KEY); if (["16-9","9-16","1-1"].includes(stored)) ratio=stored; else localStorage.setItem(COMMENTARY_RATIO_KEY, ratio); } catch (_) {} ratios.forEach((button) => { const active=button.dataset.ratio===ratio; button.classList.toggle("active",active); button.setAttribute("aria-pressed",String(active)); }); const preview=document.getElementById("preview-commentary"); if(preview) preview.className=`video-preview ratio-${ratio.replace("-","-")}`; commentaryApplyLogoSettings();
+}
+document.addEventListener("DOMContentLoaded", () => { const dropzone = document.querySelector("#commentary-studio .commentary-dropzone"); const videoInput = document.getElementById("file-comm-video"); if (dropzone && videoInput) { ["dragenter", "dragover"].forEach((name) => dropzone.addEventListener(name, (event) => { event.preventDefault(); dropzone.classList.add("is-dragging"); })); ["dragleave", "drop"].forEach((name) => dropzone.addEventListener(name, (event) => { event.preventDefault(); dropzone.classList.remove("is-dragging"); })); dropzone.addEventListener("drop", (event) => { const file = event.dataTransfer?.files?.[0]; if (file && file.type.startsWith("video/")) { const transfer = new DataTransfer(); transfer.items.add(file); videoInput.files = transfer.files; loadCommentaryVideo(videoInput); } else { window.alert(uiText("Choose a video file.", "ဗီဒီယိုဖိုင်ကို ရွေးပါ။")); } }); } document.getElementById("comm-source-upload-tab")?.addEventListener("click",()=>setCommentarySourceTab("upload")); document.getElementById("comm-source-link-tab")?.addEventListener("click",()=>setCommentarySourceTab("link")); document.querySelectorAll("#commentary-studio .commentary-ratio-group .btn-option").forEach((button)=>button.addEventListener("click",()=>{ try{localStorage.setItem(COMMENTARY_RATIO_KEY,button.dataset.ratio);}catch(_){} document.querySelectorAll("#commentary-studio .commentary-ratio-group .btn-option").forEach((item)=>item.setAttribute("aria-pressed",String(item===button))); })); initCommentaryStudio(); });
 
-function showCommentaryIdeas() {
-  // Settings ကို ဖျောက်ပြီး Chatbot ကို ပြမယ်
-  document.getElementById("comm-settings-area").style.display = "none";
-  document.getElementById("commentary-chat-area").style.display = "block";
-}
+function commentaryApplyLogoSettings() { const photo=document.getElementById("overlay-logo-commentary"), wm=document.getElementById("overlay-wm-commentary"); if(photo){ photo.style.width=`${document.getElementById("commentary-logo-width")?.value||commentaryPhotoLogo.width||100}px`; photo.style.opacity=String(Number(document.getElementById("commentary-logo-opacity")?.value??commentaryPhotoLogo.opacity??100)/100); if(commentaryPhotoLogo.dataUrl&&!photo.src)photo.src=commentaryPhotoLogo.dataUrl; photo.style.display=commentaryPhotoLogo.dataUrl?"block":"none"; overlayPositionStyles(photo,commentaryLogoPosition); enableAutoOverlayDrag(photo,"photo"); } if(wm){ wm.textContent=document.getElementById("commentary-watermark-text")?.value??commentaryTextWatermark.text; wm.style.fontFamily=document.getElementById("commentary-watermark-font")?.value??commentaryTextWatermark.font; wm.style.fontSize=`${document.getElementById("commentary-watermark-size")?.value||commentaryTextWatermark.fontSize}px`; wm.style.opacity=String(Number(document.getElementById("commentary-watermark-opacity")?.value??commentaryTextWatermark.opacity)/100); wm.style.color=document.getElementById("commentary-watermark-color")?.value||commentaryTextWatermark.color; wm.style.display=wm.textContent.trim()?"block":"none"; overlayPositionStyles(wm,commentaryWatermarkPosition); enableAutoOverlayDrag(wm,"text"); } document.getElementById("commentary-logo-width-value")?.replaceChildren(`${document.getElementById("commentary-logo-width")?.value||100}px`); document.getElementById("commentary-logo-opacity-value")?.replaceChildren(`${document.getElementById("commentary-logo-opacity")?.value||100}%`); document.getElementById("commentary-watermark-size-value")?.replaceChildren(`${document.getElementById("commentary-watermark-size")?.value||20}px`); document.getElementById("commentary-watermark-opacity-value")?.replaceChildren(`${document.getElementById("commentary-watermark-opacity")?.value||50}%`); }
+function loadCommentaryLogo(input) { const file=input?.files?.[0]; if(!file)return; const reader=new FileReader(); reader.onload=()=>{ commentaryPhotoLogo={...commentaryPhotoLogo,fileName:file.name,dataUrl:String(reader.result||"")}; const p=document.getElementById("commentary-logo-preview"); if(p){p.src=commentaryPhotoLogo.dataUrl;p.style.display="block";} document.getElementById("commentary-logo-file-name").textContent=file.name; document.getElementById("commentary-logo-file-summary").classList.remove("is-hidden"); const image=document.getElementById("overlay-logo-commentary"); if(image){image.src=commentaryPhotoLogo.dataUrl;image.style.display="block";} commentaryApplyLogoSettings(); }; reader.readAsDataURL(file); }
+function removeCommentaryLogo(){ commentaryPhotoLogo={...commentaryPhotoLogo,fileName:"",dataUrl:""}; document.getElementById("file-commentary-logo").value=""; document.getElementById("commentary-logo-file-summary").classList.add("is-hidden"); document.getElementById("commentary-logo-preview").removeAttribute("src"); const image=document.getElementById("overlay-logo-commentary"); if(image)image.style.display="none"; commentaryApplyLogoSettings(); }
+function updateCommentaryLogoSetting(control,value){ const input=document.getElementById(control==="width"?"commentary-logo-width":"commentary-logo-opacity"); if(input)input.value=value; if(control==="width")commentaryPhotoLogo.width=Number(value);else commentaryPhotoLogo.opacity=Number(value); commentaryApplyLogoSettings(); }
+function adjustCommentaryLogoWidth(step){const input=document.getElementById("commentary-logo-width");if(input)updateCommentaryLogoSetting("width",Math.min(500,Math.max(20,Number(input.value)+Number(step))));}
+function selectCommentaryLogoPosition(position){commentaryLogoPosition=position;commentaryPhotoLogo.position=position;commentaryApplyLogoSettings();}
+function selectCommentaryWatermarkPosition(position){commentaryWatermarkPosition=position;commentaryTextWatermark.position=position;commentaryApplyLogoSettings();}
+function resetCommentaryOverlayPosition(kind){if(kind==="photo")selectCommentaryLogoPosition(commentaryPhotoLogo.position||"top-right");else selectCommentaryWatermarkPosition(commentaryTextWatermark.position||"bottom-right");}
+function updateCommentaryWatermarkText(value){commentaryTextWatermark.text=value;commentaryApplyLogoSettings();}
+function updateCommentaryWatermarkStyle(control,value){if(control==="font")commentaryTextWatermark.font=value;if(control==="size")commentaryTextWatermark.fontSize=Number(value);if(control==="opacity")commentaryTextWatermark.opacity=Number(value);if(control==="color")commentaryTextWatermark.color=value;commentaryApplyLogoSettings();}
+function saveCommentaryPhotoLogo(){commentaryPhotoLogo={...commentaryPhotoLogo,fileName:document.getElementById("commentary-logo-file-name")?.textContent||commentaryPhotoLogo.fileName,position:commentaryLogoPosition,width:Number(document.getElementById("commentary-logo-width")?.value||100),opacity:Number(document.getElementById("commentary-logo-opacity")?.value||100)};localStorage.setItem(COMMENTARY_PHOTO_LOGO_KEY,JSON.stringify(commentaryPhotoLogo));document.getElementById("commentary-logo-save-toast").textContent=uiText("Saved","သိမ်းဆည်းပြီးပါပြီ");}
+function saveCommentaryTextWatermark(){commentaryTextWatermark={...commentaryTextWatermark,text:document.getElementById("commentary-watermark-text")?.value||"",font:document.getElementById("commentary-watermark-font")?.value||"Noto Sans Myanmar",fontSize:Number(document.getElementById("commentary-watermark-size")?.value||20),position:commentaryWatermarkPosition,opacity:Number(document.getElementById("commentary-watermark-opacity")?.value||50),color:document.getElementById("commentary-watermark-color")?.value||"#FFFFFF"};localStorage.setItem(COMMENTARY_TEXT_WATERMARK_KEY,JSON.stringify(commentaryTextWatermark));document.getElementById("commentary-logo-save-toast").textContent=uiText("Saved","သိမ်းဆည်းပြီးပါပြီ");}
 
 // Voice List ကို စတင် သတ်မှတ်မယ်
 // Voice List ကို စတင် သတ်မှတ်မယ်
@@ -1948,7 +1979,7 @@ function showRenderStatus(previewBox) {
 }
 
 function showGeneratedVideo(studio, blob) {
-  const sectionId = studio === "auto" ? "auto-studio" : "dashboard";
+  const sectionId = studio === "auto" ? "auto-studio" : studio === "commentary" ? "commentary-studio" : "dashboard";
   const previewId = studio === "auto" ? "preview-autostudio" : "preview-dashboard";
   const deleteButtonId = studio === "auto" ? "delete-auto-visual" : "delete-dash-visual";
   const previewBox = document.getElementById(previewId);
@@ -2229,9 +2260,9 @@ function autoStudioText(key) {
 }
 
 function applyAutoStudioTranslations() {
-  const root = document.getElementById("auto-studio");
-  if (!root) return;
-  root.querySelectorAll("[data-i18n]").forEach((element) => {
+  const roots = [document.getElementById("auto-studio"), document.getElementById("commentary-studio")].filter(Boolean);
+  if (!roots.length) return;
+  roots.forEach((root) => root.querySelectorAll("[data-i18n]").forEach((element) => {
     let value = autoStudioText(element.dataset.i18n);
     if (element.dataset.i18nCategory !== undefined) {
       value = value.replace(/\{\{category\}\}/g, element.dataset.i18nCategory);
@@ -2243,7 +2274,7 @@ function applyAutoStudioTranslations() {
     } else {
       element.textContent = value;
     }
-  });
+  }));
 }
 
 function renderAutoStudioDurationOptions() {
@@ -2939,7 +2970,7 @@ async function generateAutoStudioVideo() {
 
 async function generateVideoProcess(studio) {
   console.log("Generate clicked!", studio);
-  if (studio !== "dashboard" && studio !== "auto") return;
+  if (studio !== "dashboard" && studio !== "auto" && studio !== "commentary") return;
   if (studio === "dashboard") setWorkflowStep(3);
   const planUsage = window.RedCatPlanUsage;
   if (!planUsage || typeof planUsage.runIfAllowed !== "function") {
@@ -2948,7 +2979,7 @@ async function generateVideoProcess(studio) {
     return;
   }
 
-  const sectionId = studio === "auto" ? "auto-studio" : "dashboard";
+  const sectionId = studio === "auto" ? "auto-studio" : studio === "commentary" ? "commentary-studio" : "dashboard";
   const button = document.querySelector(
     `#${sectionId} button[onclick="generateVideoProcess('${studio}')"]`,
   );
@@ -2961,15 +2992,19 @@ async function generateVideoProcess(studio) {
 
   try {
     const result = await planUsage.runIfAllowed(async () => {
-      const prefix = studio === "dashboard" ? "dash" : "auto";
+      const prefix = studio === "dashboard" ? "dash" : studio === "commentary" ? "commentary" : "auto";
       const audioInput = document.getElementById(`file-${prefix}-audio`);
-      const visualInput = document.getElementById(`file-${prefix}-visual`);
+      const visualInput = document.getElementById(prefix === "commentary" ? "file-comm-video" : `file-${prefix}-visual`);
       const uploadedAudioFile = audioInput?.files?.[0];
       const generatedVoicePlayer = document.getElementById(`tts-audio-${prefix}`);
       const generatedVoiceUrl = generatedVoicePlayer?.dataset.objectUrl;
       const visualFile = visualInput?.files?.[0];
 
-      if ((!generatedVoiceUrl && !uploadedAudioFile) || !visualFile) {
+      if (prefix === "commentary" && !visualFile) {
+        window.alert(uiText("Upload a local video file to generate. Link previews are not sent to the server.", "ဖန်တီးရန် ဗီဒီယိုဖိုင်ကို စက်မှတင်ပါ။ လင့်ခ်အစမ်းကြည့်မှုကို ဆာဗာသို့ မပို့ပါ။"));
+        return { success: false, code: "missing-inputs" };
+      }
+      if (prefix !== "commentary" && ((!generatedVoiceUrl && !uploadedAudioFile) || !visualFile)) {
         console.warn("Generate aborted before fetch: provide audio (or generate a voice) and a visual.");
         return { success: false, code: "missing-inputs" };
       }
@@ -2985,26 +3020,20 @@ async function generateVideoProcess(studio) {
         audioFilename = generatedVoicePlayer.dataset.audioFilename || audioFilename;
       }
 
-      const previewId = studio === "dashboard" ? "preview-dashboard" : "preview-autostudio";
+      const previewId = studio === "dashboard" ? "preview-dashboard" : studio === "commentary" ? "preview-commentary" : "preview-autostudio";
       const previewBox = document.getElementById(previewId);
       const status = previewBox ? showRenderStatus(previewBox) : null;
 
       try {
         const formData = appendGeminiKey(new FormData());
-        formData.append(
-          "audio",
-          audioFile,
-          audioFilename,
-        );
+        if (audioFile) formData.append("audio", audioFile, audioFilename);
         formData.append("visual", visualFile, visualFile.name);
 
         // Preserve the existing backend ratio contract: 16-9, 9-16, or 1-1.
         const ratioGroup = document.querySelector(`#${sectionId} .ratio-group`);
         const activeRatio = ratioGroup?.querySelector(".btn-option.active");
-        formData.append(
-          "ratio",
-          activeRatio?.getAttribute("data-ratio") || "16-9",
-        );
+        formData.append("ratio", activeRatio?.getAttribute("data-ratio") || "16-9");
+        if (prefix === "commentary") formData.append("commentary_mode", commentaryMode);
 
         const bgmInput = document.getElementById(`file-${prefix}-bgm`);
         const bgmFile = bgmInput?.files?.[0];
@@ -3026,17 +3055,17 @@ async function generateVideoProcess(studio) {
         if (logoFile) logoFile = await prepareLogoForExport(logoFile, logoFile.name);
         if (logoFile) formData.append("logo", logoFile, logoFile.name || "logo.png");
 
-        const watermarkInput = document.getElementById(`${prefix}-wm-text`);
+        const watermarkInput = document.getElementById(prefix === "commentary" ? "commentary-watermark-text" : `${prefix}-wm-text`);
         const watermarkText = watermarkInput?.value?.trim() || "";
         formData.append("watermark_text", watermarkText);
 
         // Preserve the UI's logo size and opacity controls as optional settings.
-        const logoSize = document.getElementById(`${prefix}-logo-size`);
-        const logoOpacity = document.getElementById(`${prefix}-logo-opacity`);
+        const logoSize = document.getElementById(prefix === "commentary" ? "commentary-logo-width" : `${prefix}-logo-size`);
+        const logoOpacity = document.getElementById(prefix === "commentary" ? "commentary-logo-opacity" : `${prefix}-logo-opacity`);
         formData.append("logo_width", logoSize?.value || "100");
         formData.append("logo_opacity", logoOpacity?.value || "1");
-        formData.append("logo_position", prefix === "auto" ? autoStudioLogoPosition : "top-right");
-        const speedInput = document.getElementById(prefix === "auto" ? "voice-speed-slider-auto" : "dash-audio-speed");
+        formData.append("logo_position", prefix === "auto" ? autoStudioLogoPosition : prefix === "commentary" ? commentaryLogoPosition : "top-right");
+        const speedInput = document.getElementById(prefix === "auto" ? "voice-speed-slider-auto" : prefix === "commentary" ? "voice-speed-slider-commentary" : "dash-audio-speed");
         const exportSpeed = Number(speedInput?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
         formData.append("speed", String(Math.min(2, Math.max(0.5, exportSpeed))));
 
@@ -4215,10 +4244,10 @@ applyBgStyle = function(type) {
 const baseGetCaptionExportData = getCaptionExportData;
 getCaptionExportData = function(prefix) {
   const result = baseGetCaptionExportData(prefix);
-  result.bg_opacity = captionStates[prefix === "dash" ? "dash" : "auto"]?.bgOpacity ?? 0.7;
-  result.outline_width = Number.parseInt(captionStates[prefix === "dash" ? "dash" : "auto"]?.outlineWidth || "2", 10) || 0;
-  result.box_pad_x = captionStates[prefix === "dash" ? "dash" : "auto"]?.boxPadX ?? 12;
-  result.box_pad_y = captionStates[prefix === "dash" ? "dash" : "auto"]?.boxPadY ?? 6;
+  result.bg_opacity = captionStates[prefix === "dash" ? "dash" : prefix === "commentary" ? "commentary" : "auto"]?.bgOpacity ?? 0.7;
+  result.outline_width = Number.parseInt(captionStates[prefix === "dash" ? "dash" : prefix === "commentary" ? "commentary" : "auto"]?.outlineWidth || "2", 10) || 0;
+  result.box_pad_x = captionStates[prefix === "dash" ? "dash" : prefix === "commentary" ? "commentary" : "auto"]?.boxPadX ?? 12;
+  result.box_pad_y = captionStates[prefix === "dash" ? "dash" : prefix === "commentary" ? "commentary" : "auto"]?.boxPadY ?? 6;
   return result;
 };
 
@@ -4665,8 +4694,7 @@ function initializePremiumControls() {
   });
   const login = document.getElementById("btn-login");
   const create = document.getElementById("btn-create-account");
-  const sidebarCreate = document.getElementById("sidebar-create-account");
-  login?.addEventListener("click", () => { if (create) create.hidden = true; if (sidebarCreate) sidebarCreate.hidden = true; });
-  document.querySelector("#profile .btn-login")?.addEventListener("click", () => { if (create) create.hidden = false; if (sidebarCreate) sidebarCreate.hidden = false; });
+  login?.addEventListener("click", () => { if (create) create.hidden = true; });
+  document.querySelector("#profile .btn-login")?.addEventListener("click", () => { if (create) create.hidden = false; });
 }
 document.addEventListener("DOMContentLoaded", initializePremiumControls);
