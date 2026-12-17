@@ -24,6 +24,13 @@
   --color-label: #445164;
   --color-heading: #17202b;
   --color-helper: #5f6b7a;
+  --color-on-primary: #ffffff;
+  --color-primary-surface: #fff0f1;
+  --color-success-surface: #eaf8f0;
+  --color-danger-surface: #fff0f0;
+  --gradient-primary: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+  --shadow-md: 0 10px 30px rgba(16, 24, 40, 0.08);
+  --shadow-focus: 0 0 0 3px rgba(79, 117, 255, 0.2);
 
   /* Backward-compatible aliases for the existing stylesheet. */
   --bg-color: var(--color-bg);
@@ -69,6 +76,13 @@ body.dark-mode {
   --color-label: #c2ccd8;
   --color-heading: #f4f6fa;
   --color-helper: #b2bdca;
+  --color-on-primary: #ffffff;
+  --color-primary-surface: #3a2026;
+  --color-success-surface: #143323;
+  --color-danger-surface: #3a2022;
+  --gradient-primary: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.3);
+  --shadow-focus: 0 0 0 3px rgba(106, 146, 255, 0.28);
 
   /* Keep all legacy consumers synchronized with the dark token values. */
   --bg-color: var(--color-bg);

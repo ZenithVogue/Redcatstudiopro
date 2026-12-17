@@ -126,3 +126,10 @@
 - [ ] Receipt preview, remove, type/10 MB validation, drag/drop, and disabled-until-attached submit work.
 - [ ] Submit shows a pending success state and reference in `redcat.lastPaymentRef`.
 - [ ] Burmese mode, dark mode, 430/390/360px widths, and console behavior remain usable.
+
+
+## Design-system audit
+
+- Added shared tokenized control geometry and focus states for buttons, tabs, inputs, and surfaces.
+- Fixed Commentary Video Source tabs/link row, premium Load styling, voice-card alignment and metadata wrapping, logo position controls, ratio contrast, and API key input/action alignment.
+- Added [`FRONTEND-DESIGN-AUDIT.md`](FRONTEND-DESIGN-AUDIT.md) with the audit findings and manual checklist.

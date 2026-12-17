@@ -6159,3 +6159,210 @@ body.dark-mode .payment-status.error { color: #ff8b92; }
   .payment-plan-summary p { display: block; margin: 5px 0 0; }
   .payment-upload-box { padding: 24px 12px; }
 }
+
+/* ========================================================================
+   Final design-system audit layer
+   Shared control geometry, theme tokens, and accessible states. Keep this
+   layer last so it safely wins over the legacy cascade without renaming JS
+   hooks or changing behavior.
+   ======================================================================== */
+:root,
+body.dark-mode { color-scheme: light; }
+body.dark-mode { color-scheme: dark; }
+
+button,
+select,
+input,
+textarea { font-family: "Inter", "Noto Sans Myanmar", "Padauk", system-ui, sans-serif; }
+button { font-weight: 600; }
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Shared button variants and touch-target geometry. */
+.btn-generate,
+.btn-ai,
+.btn-upgrade,
+.auth-submit,
+.credits-action.primary,
+.payment-submit-button,
+.commentary-load-button {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--gradient-primary) !important;
+  color: var(--color-on-primary) !important;
+  box-shadow: var(--shadow-md);
+}
+.btn-outline,
+.btn-sm,
+.credits-action.secondary,
+.history-rerender,
+.commentary-paste-button,
+.payment-download-button {
+  min-height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-1);
+  color: var(--color-text);
+}
+.btn-login,
+.btn-ai,
+.btn-generate,
+.btn-upgrade,
+.btn-outline,
+.btn-sm,
+.btn-gold,
+.btn-option,
+.tab-btn,
+.credits-action,
+.payment-submit-button,
+.commentary-load-button,
+.commentary-paste-button {
+  padding-inline: 14px;
+}
+.btn-generate:hover,
+.btn-ai:hover,
+.btn-upgrade:hover,
+.auth-submit:hover,
+.credits-action.primary:hover,
+.payment-submit-button:hover,
+.commentary-load-button:hover,
+.btn-outline:hover,
+.btn-sm:hover,
+.credits-action.secondary:hover,
+.commentary-paste-button:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus);
+  transform: translateY(-1px);
+}
+
+/* Shared segmented controls. */
+.tabs-nav,
+.commentary-source-tabs {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-2);
+}
+.tabs-nav { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.tab-btn,
+.commentary-source-tab {
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.tab-btn:hover,
+.commentary-source-tab:hover { border-color: var(--color-primary); color: var(--color-text); }
+.tab-btn.active,
+.commentary-source-tab.active {
+  border-color: var(--color-primary);
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+}
+
+/* Commentary Video Source tabs, link row, and primary Load action. */
+#commentary-studio .commentary-source-tab { height: 44px; font-weight: 600; }
+#commentary-studio .commentary-link-row { display: flex; align-items: center; gap: 8px; }
+#commentary-studio .commentary-url-wrap { position: relative; min-width: 0; flex: 1 1 auto; }
+#commentary-studio .commentary-url-wrap > i { position: absolute; z-index: 1; top: 50%; left: 13px; color: var(--color-text-muted); transform: translateY(-50%); }
+#commentary-studio .commentary-url-wrap .input-field { width: 100%; min-height: 44px; padding-left: 38px; color: var(--color-input-text); }
+#commentary-studio .commentary-url-wrap .input-field::placeholder { color: var(--color-input-placeholder); opacity: 1; }
+#commentary-studio .commentary-paste-button,
+#commentary-studio .commentary-load-button { flex: 0 0 44px; width: 44px; height: 44px; min-height: 44px; padding: 0; display: inline-grid; place-items: center; }
+#commentary-studio .commentary-load-button { flex: 0 0 auto; width: auto; min-width: 82px; }
+
+/* Voice cards: roomy copy, aligned avatars, and premium circular preview controls. */
+.voice-selected-card,
+.voice-option { gap: 12px; border-color: var(--color-border); background: var(--color-surface-1); }
+.voice-selected-card:hover,
+.voice-option:hover,
+.voice-option.selected { border-color: var(--color-accent); background: var(--color-primary-surface); box-shadow: var(--shadow-focus); transform: translateY(-1px); }
+.voice-avatar,
+.voice-option-avatar { width: 40px; height: 40px; border-color: var(--color-accent); background: var(--color-primary-surface); color: var(--color-accent); }
+.voice-selected-name,
+.voice-option-name { color: var(--color-text); font-size: .9rem; font-weight: 650; }
+.voice-selected-description,
+.voice-option-description { display: -webkit-box; overflow: hidden; color: var(--color-text-muted); font-size: .75rem; line-height: 1.35; text-overflow: clip; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.voice-preview-button,
+.voice-preview-button-small { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--gradient-primary); color: var(--color-on-primary); box-shadow: var(--shadow-md); }
+.voice-preview-button:hover,
+.voice-preview-button-small:hover { background: var(--gradient-primary); box-shadow: var(--shadow-focus); transform: translateY(-1px); }
+.voice-option-select:focus-visible,
+.voice-main-toggle:focus-visible,
+.voice-preview-button:focus-visible,
+.voice-preview-button-small:focus-visible { box-shadow: var(--shadow-focus); }
+
+/* Logo positions: equal segmented grid and aligned reset action. */
+#auto-studio .logo-position-row,
+#commentary-studio .logo-position-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+#auto-studio .logo-position-button,
+#commentary-studio .logo-position-button { min-width: 0; min-height: 40px; padding: 7px 6px; overflow: hidden; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface-1); color: var(--color-text-muted); font-size: .75rem; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+#auto-studio .logo-position-button:hover,
+#auto-studio .logo-position-button.selected,
+#commentary-studio .logo-position-button:hover,
+#commentary-studio .logo-position-button.selected { border-color: var(--color-primary); background: var(--color-primary-surface); color: var(--color-primary); }
+.overlay-reset-button { width: 40px; height: 40px; min-height: 40px; margin-top: 8px; padding: 0; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface-1); color: var(--color-text-muted); }
+.overlay-reset-button:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+/* Ratio buttons: white text on the primary gradient in the active state. */
+.ratio-group .btn-option,
+.commentary-ratio-group .btn-option { min-height: 44px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface-1); color: var(--color-text-muted); text-align: center; }
+.ratio-group .btn-option:hover,
+.commentary-ratio-group .btn-option:hover { border-color: var(--color-primary); color: var(--color-text); }
+.ratio-group .btn-option.active,
+.commentary-ratio-group .btn-option.active { border-color: var(--color-primary); background: var(--gradient-primary); color: var(--color-on-primary); box-shadow: var(--shadow-md); }
+
+/* API keys: inline eye control and aligned action row. */
+.api-key-input-row { display: block; }
+.api-key-input-wrap { position: relative; width: 100%; }
+.api-key-input-wrap .api-key-input { width: 100%; min-height: 44px; padding-right: 48px; border-radius: 10px; background: var(--color-input-bg); color: var(--color-input-text); }
+.api-key-input-wrap .api-key-input::placeholder { color: var(--color-input-placeholder); opacity: 1; }
+.api-key-input-wrap .api-key-toggle { position: absolute; top: 2px; right: 2px; display: grid; width: 40px; height: 40px; min-height: 40px; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--color-text-muted); }
+.api-key-input-wrap .api-key-toggle:hover { background: var(--color-surface-2); color: var(--color-text); }
+.api-provider-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.api-provider-actions .api-key-save,
+.api-provider-actions .api-key-test,
+.api-provider-actions .api-key-clear { min-height: 44px; height: 44px; border-radius: 10px; }
+.api-provider-actions .api-key-save { flex: 1 1 auto; }
+.api-provider-actions .api-key-test { flex: 1 1 auto; }
+.api-provider-actions .api-key-clear { flex: 0 0 44px; padding: 0; }
+.api-helper,
+.api-key-result { color: var(--color-helper); font-size: .82rem; }
+.api-status-pill { border: 1px solid transparent; }
+.api-status-pill.not-set { color: var(--color-text-muted); background: var(--color-surface-3); }
+.api-status-pill.saved { color: var(--color-success); background: var(--color-success-surface); }
+.api-status-pill.invalid { color: var(--color-danger); background: var(--color-danger-surface); }
+
+/* Normalize form surfaces and placeholder contrast globally. */
+.input-field,
+input:not([type="checkbox"]):not([type="range"]):not([type="color"]):not([type="file"]),
+textarea,
+select { min-height: 44px; border-radius: 10px; background: var(--color-input-bg); color: var(--color-input-text); }
+input::placeholder,
+textarea::placeholder { color: var(--color-input-placeholder); opacity: 1; }
+
+@media (max-width: 767px) {
+  #auto-studio .logo-position-row,
+  #commentary-studio .logo-position-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #commentary-studio .commentary-link-row { gap: 6px; }
+  #commentary-studio .commentary-load-button { min-width: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-selected-card:hover,
+  .voice-option:hover,
+  .btn-generate:hover,
+  .btn-outline:hover { transform: none; }
+}
