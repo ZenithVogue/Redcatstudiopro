@@ -139,9 +139,11 @@
 - Moved Commentary Generate into a separate full-width primary action below the source card/video preview, while keeping Change Video as the secondary preview action.
 - Kept Generate visibility synchronized with uploaded and linked video previews without changing generation behavior or payloads.
 - Centered and equalized the three ratio buttons in Auto Studio and Commentary Studio with shared 44px controls, 10px gaps, and tokenized focus/active states.
+- Added a responsive preview-center wrapper so Commentary 16:9, 9:16, and 1:1 previews stay centered inside the left column without changing their ratio dimensions.
 
 ### Commentary layout regression checklist
 
 - [ ] Generate is full-width, 48px high, gradient-filled, and visually separated below the Commentary source card.
 - [ ] Change Video remains inside the preview controls and never shares a row with Generate.
 - [ ] Auto Studio and Commentary Studio ratio buttons are centered, equal width, readable in both themes, and do not cause horizontal scrolling at 430/390/360px.
+- [ ] Commentary 9:16 and 1:1 preview boxes have equal left/right space in light/dark mode and remain contained on mobile.

@@ -6381,6 +6381,20 @@ textarea::placeholder { color: var(--color-input-placeholder); opacity: 1; }
   color: var(--color-on-primary) !important;
 }
 
+/* Center narrow 9:16 and 1:1 previews inside the full left-column width. */
+#commentary-studio .preview-center-wrap {
+  display: flex;
+  width: 100%;
+  min-height: 280px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#commentary-studio .preview-center-wrap .video-preview {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
 /* Keep the shared three-option ratio control centered and equal-width. */
 #auto-studio .auto-studio-ratio-control,
 #commentary-studio .commentary-ratio-control { text-align: center; }
@@ -6406,6 +6420,7 @@ textarea::placeholder { color: var(--color-input-placeholder); opacity: 1; }
 
 @media (max-width: 767px) {
   #commentary-studio .commentary-generate-action { margin-top: 14px; }
+  #commentary-studio .preview-center-wrap { min-height: 280px; }
   #auto-studio .ratio-group .btn-option,
   #commentary-studio .commentary-ratio-group .btn-option { flex-basis: 80px; width: 80px; }
 }
