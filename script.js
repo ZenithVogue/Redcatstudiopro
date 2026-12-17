@@ -1180,14 +1180,14 @@ function sendChatMessage() {
   if (!input.value.trim()) return;
 
   // User စာသား ထည့်မယ်
-  messages.innerHTML += `<div style="background: #4F75FF; color: white; padding: 8px; border-radius: 8px; margin-bottom: 8px; margin-left: 20px;">${input.value}</div>`;
+  messages.innerHTML += `<div class="chat-message chat-message-user">${input.value}</div>`;
 
   const userMsg = input.value;
   input.value = "";
 
   // AI ဖြေမယ် (Mockup)
   setTimeout(() => {
-    messages.innerHTML += `<div style="background: #E8EDFF; padding: 8px; border-radius: 8px; margin-bottom: 8px; color: #000;">AI Idea: "${userMsg}" အတွက် ဒီဗီဒီယိုမှာ ဒီလိုမျိုး ပြောဖို့ အကြံပြုပါတယ်... (Mockup)</div>`;
+    messages.innerHTML += `<div class="chat-message chat-message-assistant">AI Idea: "${userMsg}" အတွက် ဒီဗီဒီယိုမှာ ဒီလိုမျိုး ပြောဖို့ အကြံပြုပါတယ်... (Mockup)</div>`;
     messages.scrollTop = messages.scrollHeight;
   }, 1000);
 }

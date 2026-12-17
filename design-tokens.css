@@ -1,0 +1,85 @@
+:root {
+  color-scheme: light dark;
+  --color-bg: #f6f8fb;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #f8fafc;
+  --color-surface-3: #eef2f7;
+  --color-text: #17202b;
+  --color-text-muted: #5f6b7a;
+  --color-text-subtle: #687587;
+  --color-border: #d6dce5;
+  --color-border-strong: #aeb8c6;
+  --color-primary: #f04452;
+  --color-primary-hover: #d93645;
+  --color-primary-text: #b42318;
+  --color-primary-button: #b42318;
+  --color-accent: #7657f5;
+  --color-danger: #b42318;
+  --color-success: #167347;
+  --color-warning: #8a5a00;
+  --color-info: #175cd3;
+  --color-input-bg: #f8fafc;
+  --color-input-text: #17202b;
+  --color-input-placeholder: #626f80;
+  --color-label: #445164;
+  --color-heading: #17202b;
+  --color-helper: #5f6b7a;
+
+  /* Backward-compatible aliases for the existing stylesheet. */
+  --bg-color: var(--color-bg);
+  --sidebar-bg: var(--color-surface-1);
+  --text-color: var(--color-text);
+  --text-muted: var(--color-text-muted);
+  --primary-color: var(--color-primary);
+  --primary-hover: var(--color-primary-hover);
+  --card-bg: var(--color-surface-1);
+  --border-color: var(--color-border);
+  --input-bg: var(--color-input-bg);
+  --surface-raised: var(--color-surface-1);
+  --surface-hover: var(--color-surface-2);
+}
+
+body {
+  color-scheme: light;
+}
+
+body.dark-mode {
+  color-scheme: dark;
+  --color-bg: #0b0f14;
+  --color-surface-1: #121922;
+  --color-surface-2: #18212c;
+  --color-surface-3: #202b38;
+  --color-text: #edf1f7;
+  --color-text-muted: #b2bdca;
+  --color-text-subtle: #a6b2c1;
+  --color-border: #354252;
+  --color-border-strong: #58677a;
+  --color-primary: #ff626b;
+  --color-primary-hover: #ff7a81;
+  --color-primary-text: #ff626b;
+  --color-primary-button: #b42318;
+  --color-accent: #a995ff;
+  --color-danger: #ff8585;
+  --color-success: #72d6a0;
+  --color-warning: #ffd166;
+  --color-info: #83b7ff;
+  --color-input-bg: #0e141c;
+  --color-input-text: #edf1f7;
+  --color-input-placeholder: #a6b2c1;
+  --color-label: #c2ccd8;
+  --color-heading: #f4f6fa;
+  --color-helper: #b2bdca;
+
+  /* Keep all legacy consumers synchronized with the dark token values. */
+  --bg-color: var(--color-bg);
+  --sidebar-bg: #0f141b;
+  --text-color: var(--color-text);
+  --text-muted: var(--color-text-muted);
+  --primary-color: var(--color-primary);
+  --primary-hover: var(--color-primary-hover);
+  --card-bg: var(--color-surface-1);
+  --border-color: var(--color-border);
+  --input-bg: var(--color-input-bg);
+  --surface-raised: var(--color-surface-2);
+  --surface-hover: #1a2430;
+}
