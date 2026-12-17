@@ -109,3 +109,20 @@
 - [ ] Checked, focus-visible, dark-mode, and reduced-width states remain readable.
 - [ ] Below 600px the row remains one line with label ellipsis and no horizontal scroll.
 - [ ] No console errors and crop behavior remains unchanged.
+
+
+## Buy Credits payment flow
+
+- Removed the THB currency option and made plan prices explicitly MMK.
+- Added plan selection to a Burmese-first Payment page with KPay/WavePay selection, QR fallback/download, receipt preview, and multipart submission.
+- Added `assets/payments/` placeholder documentation for merchant QR images.
+
+### Payment manual checklist
+
+- [ ] Each paid plan opens Payment with the correct plan, credits, and MMK amount.
+- [ ] THB is absent from Buy Credits and no Thai payment option is shown.
+- [ ] KPay and WavePay selection has a clear selected state.
+- [ ] Missing QR assets show `QR မရှိသေးပါ`; supplied QR files display and download.
+- [ ] Receipt preview, remove, type/10 MB validation, drag/drop, and disabled-until-attached submit work.
+- [ ] Submit shows a pending success state and reference in `redcat.lastPaymentRef`.
+- [ ] Burmese mode, dark mode, 430/390/360px widths, and console behavior remain usable.

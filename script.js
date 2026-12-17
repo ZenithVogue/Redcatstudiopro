@@ -4698,3 +4698,148 @@ function initializePremiumControls() {
   document.querySelector("#profile .btn-login")?.addEventListener("click", () => { if (create) create.hidden = false; });
 }
 document.addEventListener("DOMContentLoaded", initializePremiumControls);
+
+// ================== Buy Credits / Payment flow ==================
+const PAYMENT_API_URL = "https://redcatpro-backend.onrender.com/submit-payment-receipt";
+const PAYMENT_QR_ASSETS = {
+  kpay: "assets/payments/kpay-qr.png",
+  wavepay: "assets/payments/wavepay-qr.png",
+};
+const paymentState = { plan: null, method: "kpay", receipt: null };
+
+function paymentText(en, mm) { return getUiLanguage() === "en" ? en : mm; }
+
+function activatePaymentPage() {
+  document.querySelectorAll(".page-section").forEach((page) => page.classList.remove("active"));
+  document.getElementById("payment")?.classList.add("active");
+  document.querySelectorAll(".nav-menu li").forEach((item) => item.classList.toggle("active", item.dataset.target === "buy-credits"));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openPaymentForPlan(card) {
+  if (!card) return;
+  paymentState.plan = {
+    id: card.dataset.planId,
+    nameEn: card.dataset.planNameEn,
+    nameMm: card.dataset.planNameMm,
+    credits: card.dataset.planCredits,
+    amount: card.dataset.planAmount,
+  };
+  const name = document.getElementById("payment-plan-name");
+  const credits = document.getElementById("payment-plan-credits");
+  const amount = document.getElementById("payment-plan-amount");
+  if (name) name.textContent = paymentText(paymentState.plan.nameEn, paymentState.plan.nameMm);
+  if (credits) credits.textContent = paymentState.plan.credits;
+  if (amount) amount.textContent = Number(paymentState.plan.amount).toLocaleString("en-US");
+  clearPaymentReceipt();
+  setPaymentMethod(paymentState.method);
+  setPaymentStatus("");
+  activatePaymentPage();
+}
+
+function setPaymentStatus(message, type = "") {
+  const status = document.getElementById("payment-status");
+  if (status) { status.textContent = message; status.className = `payment-status${type ? ` ${type}` : ""}`; }
+}
+
+function setPaymentMethod(method) {
+  paymentState.method = method === "wavepay" ? "wavepay" : "kpay";
+  document.querySelectorAll(".payment-method-option").forEach((button) => {
+    const selected = button.dataset.paymentMethod === paymentState.method;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-checked", String(selected));
+  });
+  const image = document.getElementById("payment-qr-image");
+  const placeholder = document.getElementById("payment-qr-placeholder");
+  const download = document.getElementById("payment-qr-download");
+  if (!image || !placeholder || !download) return;
+  image.hidden = true;
+  placeholder.hidden = false;
+  image.alt = paymentState.method === "kpay" ? "KPay QR" : "WavePay QR";
+  image.src = PAYMENT_QR_ASSETS[paymentState.method];
+  image.onload = () => { image.hidden = false; placeholder.hidden = true; download.href = image.src; download.classList.remove("is-disabled"); };
+  image.onerror = () => { image.hidden = true; placeholder.hidden = false; download.removeAttribute("href"); download.classList.add("is-disabled"); };
+}
+
+function clearPaymentReceipt() {
+  paymentState.receipt = null;
+  const input = document.getElementById("payment-receipt-input");
+  const preview = document.getElementById("payment-receipt-preview");
+  const submit = document.getElementById("payment-submit-receipt");
+  if (input) input.value = "";
+  if (preview) preview.hidden = true;
+  if (submit) submit.disabled = true;
+}
+
+function formatReceiptSize(bytes) {
+  return bytes < 1024 * 1024 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function setPaymentReceipt(file) {
+  if (!file) return;
+  const allowed = ["image/png", "image/jpeg", "image/webp"];
+  if (!allowed.includes(file.type)) { setPaymentStatus(paymentText("Please choose a PNG, JPG, or WebP image.", "PNG၊ JPG သို့မဟုတ် WebP ပုံကို ရွေးချယ်ပါ။"), "error"); return; }
+  if (file.size > 10 * 1024 * 1024) { setPaymentStatus(paymentText("Receipt must be 10 MB or smaller.", "ပြေစာအရွယ်အစားသည် 10 MB ထက် မကျော်ရပါ။"), "error"); return; }
+  paymentState.receipt = file;
+  const preview = document.getElementById("payment-receipt-preview");
+  const thumbnail = document.getElementById("payment-receipt-thumbnail");
+  const name = document.getElementById("payment-receipt-name");
+  const size = document.getElementById("payment-receipt-size");
+  const submit = document.getElementById("payment-submit-receipt");
+  if (thumbnail) thumbnail.src = URL.createObjectURL(file);
+  if (name) name.textContent = file.name;
+  if (size) size.textContent = formatReceiptSize(file.size);
+  if (preview) preview.hidden = false;
+  if (submit) submit.disabled = false;
+  setPaymentStatus("");
+}
+
+async function submitPaymentReceipt() {
+  if (!paymentState.plan || !paymentState.receipt) return;
+  const submit = document.getElementById("payment-submit-receipt");
+  const reference = `RC-${Date.now()}`;
+  const form = new FormData();
+  form.append("plan_id", paymentState.plan.id);
+  form.append("amount_mmk", paymentState.plan.amount);
+  form.append("method", paymentState.method);
+  form.append("reference", reference);
+  form.append("receipt", paymentState.receipt);
+  if (submit) { submit.disabled = true; submit.classList.add("is-loading"); }
+  setPaymentStatus(paymentText("Submitting receipt…", "ပြေစာပို့နေသည်…"));
+  try {
+    const response = await fetch(PAYMENT_API_URL, { method: "POST", body: form });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error(data.detail || "receipt submission failed");
+    try { localStorage.setItem("redcat.lastPaymentRef", data.reference || reference); } catch (_) {}
+    setPaymentStatus(paymentText(`Receipt submitted — under review. Reference: ${data.reference || reference}`, `ပြေစာ ပို့ပြီးပါပြီ — စစ်ဆေးနေသည်။ ရည်ညွှန်းနံပါတ်: ${data.reference || reference}`), "success");
+    clearPaymentReceipt();
+  } catch (_) {
+    if (submit) submit.disabled = false;
+    setPaymentStatus(paymentText("We could not submit your receipt. Please try again.", "ပြေစာပို့၍ မရပါ။ ထပ်မံကြိုးစားပါ။"), "error");
+  } finally {
+    submit?.classList.remove("is-loading");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".credits-action[data-plan-id]").forEach((button) => {
+    button.addEventListener("click", () => openPaymentForPlan(button.closest(".credits-card")));
+  });
+  document.querySelectorAll(".payment-method-option").forEach((button) => button.addEventListener("click", () => setPaymentMethod(button.dataset.paymentMethod)));
+  document.getElementById("payment-back-to-plans")?.addEventListener("click", () => document.querySelector('.nav-menu li[data-target="buy-credits"]')?.click());
+  const input = document.getElementById("payment-receipt-input");
+  input?.addEventListener("change", () => setPaymentReceipt(input.files?.[0]));
+  document.getElementById("payment-receipt-remove")?.addEventListener("click", clearPaymentReceipt);
+  document.getElementById("payment-submit-receipt")?.addEventListener("click", submitPaymentReceipt);
+  setPaymentMethod("kpay");
+});
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const uploadBox = document.querySelector(".payment-upload-box");
+  const input = document.getElementById("payment-receipt-input");
+  if (!uploadBox || !input) return;
+  ["dragenter", "dragover"].forEach((eventName) => uploadBox.addEventListener(eventName, (event) => { event.preventDefault(); uploadBox.classList.add("is-dragging"); }));
+  ["dragleave", "drop"].forEach((eventName) => uploadBox.addEventListener(eventName, (event) => { event.preventDefault(); uploadBox.classList.remove("is-dragging"); }));
+  uploadBox.addEventListener("drop", (event) => setPaymentReceipt(event.dataTransfer.files?.[0]));
+});
