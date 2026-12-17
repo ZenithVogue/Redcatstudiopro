@@ -147,3 +147,20 @@
 - [ ] Change Video remains inside the preview controls and never shares a row with Generate.
 - [ ] Auto Studio and Commentary Studio ratio buttons are centered, equal width, readable in both themes, and do not cause horizontal scrolling at 430/390/360px.
 - [ ] Commentary 9:16 and 1:1 preview boxes have equal left/right space in light/dark mode and remain contained on mobile.
+
+
+## Gemini verification and Commentary/Dashboard layout follow-up
+
+- Kept optional provider keys local to this browser, prevented focusing an unchanged masked Gemini key from accidentally replacing the saved value, and handled browser storage failures visibly.
+- Localized verification outcomes without displaying raw backend error details; quota, invalid-key, and network failures receive concise bilingual guidance.
+- Kept Gemini-key forwarding limited to matching AI requests and verification; ordinary export, TTS, and visual-to-GIF requests do not receive the key.
+- Left-aligned Commentary mode and ratio controls, provided equal-width ratio buttons with readable active/focus states, and centered the Dashboard preview at every supported ratio with responsive containment.
+
+### Follow-up regression checklist
+
+- [ ] Saving without editing the masked saved Gemini key preserves the existing value; replacement requires typing a new value, and clear removes only that provider's key.
+- [ ] Valid, invalid, quota-limited, and network-failure verification responses show safe, localized messages and never echo a key or raw backend exception.
+- [ ] Only `/generate-ideas`, `/generate-script`, `/generate-auto`, `/order-visuals`, and `/verify-api-key` receive the optional Gemini key; `/generate`, `/tts`, and `/visual-to-gif` do not.
+- [ ] Commentary mode and ratio controls align to the left; active ratio text is white on the red active background and keyboard focus is visible.
+- [ ] Dashboard 16:9, 9:16, and 1:1 preview boxes are horizontally centered and contained on mobile without horizontal scrolling.
+- [ ] Existing Commentary mode, language, theme, and responsive behavior remain intact; GIF-conversion failure copy still recommends Loop in English and Burmese.

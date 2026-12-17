@@ -418,8 +418,9 @@ document.addEventListener("DOMContentLoaded", function () {
       btn.addEventListener("click", () => {
         group
           .querySelectorAll(".btn-option")
-          .forEach((b) => b.classList.remove("active"));
+          .forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
         btn.classList.add("active");
+        btn.setAttribute("aria-pressed", "true");
 
         // ရှိပြီးသား ratio class တွေ ဖျက်မယ်
         previewBox.classList.remove("ratio-16-9", "ratio-9-16", "ratio-1-1");
@@ -1891,6 +1892,14 @@ function appendProviderKeys(formData, providers = ["gemini"]) { providers.forEac
 function appendGeminiKey(formData) { return appendProviderKeys(formData, ["gemini"]); }
 function geminiKeyPayload(payload = {}) { const key = window.getApiKey("gemini"); return key ? { ...payload, gemini_api_key: key } : payload; }
 function maskedApiKey(key) { return key ? `••••••••${key.slice(-4)}` : ""; }
+function localizedApiVerificationReason(reason, networkFailure = false) {
+  if (networkFailure) return uiText("Could not reach the verification service. Check your connection and try again.", "စစ်ဆေးရေးဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။ အင်တာနက်ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။");
+  const text = String(reason || "").toLowerCase();
+  if (/quota|rate.?limit|429|resource.?exhausted/.test(text)) return uiText("The key quota or rate limit was reached. Try again later.", "Key quota သို့မဟုတ် တောင်းဆိုမှုကန့်သတ်ချက် ပြည့်နေပါသည်။ ခဏနေပြီး ထပ်ကြိုးစားပါ။");
+  if (/timeout|timed out|network|connection|unavailable|could not reach/.test(text)) return uiText("The verification service is temporarily unavailable. Try again shortly.", "စစ်ဆေးရေးဝန်ဆောင်မှုကို ယာယီအသုံးမပြုနိုင်ပါ။ ခဏနေပြီး ထပ်ကြိုးစားပါ။");
+  if (/invalid|unauthorized|unauthenticated|401|403|rejected|permission/.test(text)) return uiText("The key was rejected. Check that it was copied correctly.", "Key ကို လက်မခံပါ။ မှန်ကန်စွာ ကူးယူထားကြောင်း စစ်ဆေးပါ။");
+  return uiText("The key could not be verified. Check it and try again.", "Key ကို အတည်မပြုနိုင်ပါ။ စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။");
+}
 function showApiKeyToast(message) { const toast = document.getElementById("api-key-toast"); if (!toast) return; toast.textContent = message; toast.classList.add("visible"); clearTimeout(showApiKeyToast.timer); showApiKeyToast.timer = setTimeout(() => toast.classList.remove("visible"), 1500); }
 function apiI18n(en, mm) { return `<span data-en="${en}" data-mm="${mm}">${mm}</span>`; }
 function renderApiProviderCards() {
@@ -1912,13 +1921,33 @@ function setupGeminiApiKeySettings() {
   API_PROVIDERS.forEach((provider) => {
     const id = provider.id, input = document.getElementById(`${id}-key-input`), status = document.getElementById(`${id}-key-status`), result = document.getElementById(`${id}-key-result`);
     const save = document.getElementById(`${id}-key-save`), test = document.getElementById(`${id}-key-test`), clear = document.getElementById(`${id}-key-clear`);
-    const render = () => { const key = window.getApiKey(id); status.innerHTML = apiI18n(key ? "Saved ✓" : "Not set", key ? "သိမ်းပြီး ✓" : "မသတ်မှတ်ရသေး"); status.className = `api-status-pill ${key ? "saved" : "not-set"}`; input.value = key ? maskedApiKey(key) : ""; input.dataset.masked = key ? "true" : "false"; input.placeholder = key ? "" : (getUiLanguage() === "en" ? provider.placeholderEn : provider.placeholder); };
-    input.addEventListener("focus", () => { if (input.dataset.masked === "true") { input.value = ""; input.dataset.masked = "false"; } });
-    input.addEventListener("input", () => { input.dataset.masked = "false"; });
+    const render = () => { const key = window.getApiKey(id); status.innerHTML = apiI18n(key ? "Saved ✓" : "Not set", key ? "သိမ်းပြီး ✓" : "မသတ်မှတ်ရသေး"); status.className = `api-status-pill ${key ? "saved" : "not-set"}`; input.value = key ? maskedApiKey(key) : ""; input.dataset.masked = key ? "true" : "false"; input.dataset.editingSavedKey = "false"; input.placeholder = key ? "" : (getUiLanguage() === "en" ? provider.placeholderEn : provider.placeholder); };
+    input.addEventListener("focus", () => { if (input.dataset.masked === "true") { input.value = ""; input.dataset.masked = "false"; input.dataset.editingSavedKey = "true"; } });
+    input.addEventListener("input", () => { input.dataset.masked = "false"; if (input.value.trim()) input.dataset.editingSavedKey = "false"; });
     document.querySelector(`.api-key-toggle[data-provider="${id}"]`).addEventListener("click", (event) => { input.type = input.type === "password" ? "text" : "password"; event.currentTarget.innerHTML = `<i class="fa-solid fa-eye${input.type === "password" ? "" : "-slash"}" aria-hidden="true"></i>`; });
-    save.addEventListener("click", () => { const value = input.dataset.masked === "true" ? window.getApiKey(id) : input.value.trim(); const keys = readApiKeys(); if (value) keys[id] = value; else delete keys[id]; keys.updatedAt = new Date().toISOString(); localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys)); render(); result.textContent = ""; window.dispatchEvent(new Event("redcat:gemini-key-changed")); showApiKeyToast(uiText("Saved ✓", "သိမ်းဆည်းပြီးပါပြီ ✓")); });
-    clear.addEventListener("click", () => { const keys = readApiKeys(); delete keys[id]; keys.updatedAt = new Date().toISOString(); localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys)); render(); result.textContent = ""; window.dispatchEvent(new Event("redcat:gemini-key-changed")); showApiKeyToast(uiText("Cleared", "ဖျက်ပြီးပါပြီ")); });
-    test.addEventListener("click", async () => { const key = input.dataset.masked === "true" ? window.getApiKey(id) : input.value.trim() || window.getApiKey(id); if (!key) { result.textContent = uiText("Enter or save a key first.", "Key ကို အရင်ထည့်ပါ သို့မဟုတ် သိမ်းပါ။"); return; } test.disabled = true; result.textContent = uiText("Testing…", "စမ်းသပ်နေသည်…"); try { const form = new FormData(); form.append("provider", id); form.append(`${id}_api_key`, key); const response = await fetch(GEMINI_API_URL, { method: "POST", body: form }); const data = await response.json(); status.innerHTML = apiI18n(data.ok ? "Saved ✓" : "Invalid", data.ok ? "သိမ်းပြီး ✓" : "မမှန်ကန်ပါ"); status.className = `api-status-pill ${data.ok ? "saved" : "invalid"}`; result.textContent = data.ok ? uiText("Valid", "မှန်ကန်ပါသည်") : `${uiText("Invalid", "မမှန်ကန်ပါ")}: ${data.reason || uiText("Could not verify the key.", "Key ကို စစ်ဆေးမရပါ။")}`; } catch (_) { status.textContent = uiText("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid"; result.textContent = uiText("Could not reach the verification service.", "စစ်ဆေးရေးဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။"); } finally { test.disabled = false; } });
+    save.addEventListener("click", () => { const saved = window.getApiKey(id); const typed = input.value.trim(); const value = typed || ((input.dataset.masked === "true" || input.dataset.editingSavedKey === "true") ? saved : ""); if (!value) { result.textContent = uiText("Enter an API key before saving.", "သိမ်းဆည်းရန် API key ကို ထည့်ပါ။"); return; } const keys = readApiKeys(); keys[id] = value; keys.updatedAt = new Date().toISOString(); try { localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys)); } catch (_) { result.textContent = uiText("Could not save the key in this browser.", "ဤ browser ထဲတွင် key ကို သိမ်း၍မရပါ။"); return; } render(); result.textContent = ""; window.dispatchEvent(new Event("redcat:gemini-key-changed")); showApiKeyToast(uiText("Saved ✓", "သိမ်းဆည်းပြီးပါပြီ ✓")); });
+    clear.addEventListener("click", () => { const keys = readApiKeys(); delete keys[id]; keys.updatedAt = new Date().toISOString(); try { localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys)); } catch (_) { result.textContent = uiText("Could not clear the saved key in this browser.", "ဤ browser ထဲမှ သိမ်းထားသော key ကို ရှင်း၍မရပါ။"); return; } render(); result.textContent = ""; window.dispatchEvent(new Event("redcat:gemini-key-changed")); showApiKeyToast(uiText("Cleared", "ဖျက်ပြီးပါပြီ")); });
+    test.addEventListener("click", async () => {
+      const key = input.dataset.masked === "true" ? window.getApiKey(id) : input.value.trim() || window.getApiKey(id);
+      if (!key) { result.textContent = uiText("Enter or save a key first.", "Key ကို အရင်ထည့်ပါ သို့မဟုတ် သိမ်းပါ။"); return; }
+      test.disabled = true; result.textContent = uiText("Testing…", "စမ်းသပ်နေသည်…");
+      try {
+        const form = new FormData(); form.append("provider", id); form.append(`${id}_api_key`, key);
+        const response = await fetch(GEMINI_API_URL, { method: "POST", body: form });
+        let data = {}; try { data = await response.json(); } catch (_) {}
+        if (response.ok && data.ok === true) {
+          if (window.getApiKey(id)) { status.innerHTML = apiI18n("Saved ✓", "သိမ်းပြီး ✓"); status.className = "api-status-pill saved"; }
+          else { status.innerHTML = apiI18n("Not set", "မသတ်မှတ်ရသေး"); status.className = "api-status-pill not-set"; }
+          result.textContent = uiText("Valid — the key was accepted.", "မှန်ကန်ပါသည် — key ကို လက်ခံပြီးပါပြီ။");
+        } else {
+          status.innerHTML = apiI18n("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid";
+          result.textContent = `${uiText("Invalid", "မမှန်ကန်ပါ")}: ${localizedApiVerificationReason(data.reason)}`;
+        }
+      } catch (_) {
+        status.innerHTML = apiI18n("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid";
+        result.textContent = localizedApiVerificationReason("", true);
+      } finally { test.disabled = false; }
+    });
     render();
   });
 }
@@ -3026,7 +3055,7 @@ async function generateVideoProcess(studio) {
       const status = previewBox ? showRenderStatus(previewBox) : null;
 
       try {
-        const formData = appendGeminiKey(new FormData());
+        const formData = new FormData();
         if (audioFile) formData.append("audio", audioFile, audioFilename);
         formData.append("visual", visualFile, visualFile.name);
 
@@ -4149,7 +4178,7 @@ async function convertDashboardVisualToGif(index) {
   if (!item.duration) { const probe = document.createElement("video"); probe.src = item.previewUrl; await new Promise((resolve) => { probe.onloadedmetadata = resolve; probe.onerror = resolve; }); item.duration = probe.duration; }
   if (!item.duration || item.duration > 10) return;
   const button = document.querySelectorAll(".dashboard-visual-gif")[index]; if (button) button.disabled = true;
-  try { const form = appendGeminiKey(new FormData()); form.append("file", item.file, item.file.name); const response = await fetch("https://redcatpro-backend.onrender.com/visual-to-gif", { method: "POST", body: form }); if (!response.ok) throw new Error(`HTTP ${response.status}`); const blob = await response.blob(); item.originalFile = item.file; item.originalPreviewUrl = item.previewUrl; item.file = new File([blob], `${item.file.name.replace(/\.[^.]+$/, "")}.gif`, { type: "image/gif" }); item.kind = "image"; item.isGif = true; item.previewUrl = URL.createObjectURL(blob); renderDashboardVisuals(); await persistDashboardVisuals(); } catch (error) { showDashboardVisualError(uiText("GIF conversion failed. Try Loop instead.", "GIF ပြောင်းမရပါ။ Loop ကို စမ်းကြည့်ပါ။")); } finally { if (button) button.disabled = false; }
+  try { const form = new FormData(); form.append("file", item.file, item.file.name); const response = await fetch("https://redcatpro-backend.onrender.com/visual-to-gif", { method: "POST", body: form }); if (!response.ok) throw new Error(`HTTP ${response.status}`); const blob = await response.blob(); item.originalFile = item.file; item.originalPreviewUrl = item.previewUrl; item.file = new File([blob], `${item.file.name.replace(/\.[^.]+$/, "")}.gif`, { type: "image/gif" }); item.kind = "image"; item.isGif = true; item.previewUrl = URL.createObjectURL(blob); renderDashboardVisuals(); await persistDashboardVisuals(); } catch (error) { showDashboardVisualError(uiText("GIF conversion failed. Try Loop instead.", "GIF ပြောင်းမရပါ။ Loop ကို စမ်းကြည့်ပါ။")); } finally { if (button) button.disabled = false; }
 }
 function undoDashboardGif(index) { const item = dashboardVisuals[index]; if (!item?.originalFile) return; if (item.previewUrl?.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl); item.file = item.originalFile; item.kind = "video"; item.isGif = false; item.previewUrl = item.originalPreviewUrl; delete item.originalFile; delete item.originalPreviewUrl; renderDashboardVisuals(); void persistDashboardVisuals(); }
 async function orderDashboardVisuals() {
@@ -4360,7 +4389,7 @@ generateVideoProcess = async function(studio) {
       const audioUrl = voicePlayer?.dataset.objectUrl;
       const selected = dashboardVisuals.filter((item) => item.use);
       if ((!dashboardAudios.length && !audioInput?.files?.[0] && !audioUrl) || !selected.length) return { success: false, code: "missing-inputs" };
-      const form = appendGeminiKey(new FormData());
+      const form = new FormData();
       if (dashboardAudios.length) { dashboardAudios.forEach((item) => form.append("audios", item.file, item.file.name)); form.append("audio_overrides", JSON.stringify(dashboardAudios.map((item, index) => item.override ? ({ index, volume: item.override.volume, speed: item.override.speed }) : null).filter(Boolean))); }
       else { let audioFile = audioInput.files[0], audioName = audioFile?.name || "generated-voice.mp3"; if (audioUrl) { const response = await fetch(audioUrl); if (!response.ok) throw new Error("Could not read generated voice audio."); audioFile = await response.blob(); audioName = voicePlayer.dataset.audioFilename || audioName; } form.append("audio", audioFile, audioName); }
       selected.forEach((item) => form.append("visuals", item.file, item.file.name));

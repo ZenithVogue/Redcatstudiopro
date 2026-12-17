@@ -119,7 +119,7 @@
               <div class="card-title">
                 <i class="fa-solid fa-tv"></i> <span data-en="Video Preview" data-mm="ဗီဒီယို အစမ်းကြည့်ရှုမှု">Video Preview</span>
               </div>
-              <div class="preview-container">
+              <div class="preview-container preview-center-wrap">
                 <div class="video-preview ratio-16-9" id="preview-dashboard">
                   <span class="preview-text preview-empty-state">
                     <i class="fa-solid fa-film" aria-hidden="true"></i>
@@ -417,10 +417,14 @@
                   <div
                     class="btn-group ratio-group"
                     data-target-preview="preview-dashboard"
+                    role="group"
+                    aria-label="Video ratio"
+                    data-en-aria-label="Video ratio"
+                    data-mm-aria-label="ဗီဒီယို အချိုး"
                   >
-                    <div class="btn-option active" data-ratio="16-9">16:9</div>
-                    <div class="btn-option" data-ratio="9-16">9:16</div>
-                    <div class="btn-option" data-ratio="1-1">1:1</div>
+                    <button class="btn-option active" type="button" data-ratio="16-9" aria-pressed="true">16:9</button>
+                    <button class="btn-option" type="button" data-ratio="9-16" aria-pressed="false">9:16</button>
+                    <button class="btn-option" type="button" data-ratio="1-1" aria-pressed="false">1:1</button>
                   </div>
                   <div class="toggle-feature crop-fill-toggle">
                     <span id="crop-fill-label" data-en="Crop to Fill" data-mm="ဖြတ်တောက်မည်">ဖြတ်တောက်မည်</span>

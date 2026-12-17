@@ -6424,3 +6424,54 @@ textarea::placeholder { color: var(--color-input-placeholder); opacity: 1; }
   #auto-studio .ratio-group .btn-option,
   #commentary-studio .commentary-ratio-group .btn-option { flex-basis: 80px; width: 80px; }
 }
+
+/* Commentary alignment and preview centering requested for this follow-up. */
+#commentary-studio .commentary-mode-options { justify-items: stretch; text-align: left; }
+#commentary-studio .commentary-mode-options > legend { text-align: left; }
+#commentary-studio .commentary-mode-options > .commentary-mode-button { width: 100%; text-align: left; }
+#commentary-studio .commentary-ratio-control { text-align: left; }
+#commentary-studio .commentary-ratio-control > .section-label { display: block; text-align: left; }
+#commentary-studio .commentary-ratio-group {
+  display: flex;
+  justify-content: flex-start;
+  align-items: stretch;
+  width: 100%;
+  gap: 10px;
+}
+#commentary-studio .commentary-ratio-group .btn-option {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  border-color: var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-muted);
+}
+#commentary-studio .commentary-ratio-group .btn-option.active {
+  border-color: #b42318;
+  background: #b42318;
+  color: #fff;
+}
+#commentary-studio .commentary-ratio-group .btn-option:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+#commentary-studio .preview-center-wrap {
+  width: 100%;
+  min-width: 0;
+  min-height: 280px;
+  overflow: hidden;
+}
+#commentary-studio .preview-center-wrap > .video-preview { min-width: 0; max-width: 100%; }
+@media (max-width: 767px) {
+  .preview-center-wrap > .video-preview.ratio-9-16 {
+    width: min(158px, 100%);
+    height: auto;
+    aspect-ratio: 9 / 16;
+  }
+  .preview-center-wrap > .video-preview.ratio-1-1 {
+    width: min(280px, 100%);
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+}
