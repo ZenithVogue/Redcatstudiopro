@@ -6366,3 +6366,46 @@ textarea::placeholder { color: var(--color-input-placeholder); opacity: 1; }
   .btn-generate:hover,
   .btn-outline:hover { transform: none; }
 }
+
+/* Commentary generation action: separate it from the source-card controls. */
+#commentary-studio .commentary-generate-action { margin-top: 14px; }
+#commentary-studio .commentary-generate-button {
+  display: inline-flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 10px;
+  background: var(--gradient-primary) !important;
+  color: var(--color-on-primary) !important;
+}
+
+/* Keep the shared three-option ratio control centered and equal-width. */
+#auto-studio .auto-studio-ratio-control,
+#commentary-studio .commentary-ratio-control { text-align: center; }
+#auto-studio .ratio-group,
+#commentary-studio .commentary-ratio-group {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+#auto-studio .ratio-group .btn-option,
+#commentary-studio .commentary-ratio-group .btn-option {
+  flex: 0 1 88px;
+  width: 88px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+#auto-studio .ratio-group .btn-option:focus-visible,
+#commentary-studio .commentary-ratio-group .btn-option:focus-visible { box-shadow: var(--shadow-focus); }
+
+@media (max-width: 767px) {
+  #commentary-studio .commentary-generate-action { margin-top: 14px; }
+  #auto-studio .ratio-group .btn-option,
+  #commentary-studio .commentary-ratio-group .btn-option { flex-basis: 80px; width: 80px; }
+}

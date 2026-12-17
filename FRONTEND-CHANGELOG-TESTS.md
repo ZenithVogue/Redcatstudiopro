@@ -133,3 +133,15 @@
 - Added shared tokenized control geometry and focus states for buttons, tabs, inputs, and surfaces.
 - Fixed Commentary Video Source tabs/link row, premium Load styling, voice-card alignment and metadata wrapping, logo position controls, ratio contrast, and API key input/action alignment.
 - Added [`FRONTEND-DESIGN-AUDIT.md`](FRONTEND-DESIGN-AUDIT.md) with the audit findings and manual checklist.
+
+## Commentary layout and ratio follow-up
+
+- Moved Commentary Generate into a separate full-width primary action below the source card/video preview, while keeping Change Video as the secondary preview action.
+- Kept Generate visibility synchronized with uploaded and linked video previews without changing generation behavior or payloads.
+- Centered and equalized the three ratio buttons in Auto Studio and Commentary Studio with shared 44px controls, 10px gaps, and tokenized focus/active states.
+
+### Commentary layout regression checklist
+
+- [ ] Generate is full-width, 48px high, gradient-filled, and visually separated below the Commentary source card.
+- [ ] Change Video remains inside the preview controls and never shares a row with Generate.
+- [ ] Auto Studio and Commentary Studio ratio buttons are centered, equal width, readable in both themes, and do not cause horizontal scrolling at 430/390/360px.
