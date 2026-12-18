@@ -1,50 +1,12 @@
 <!doctype html>
 <html lang="my">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f04452" />
-    <title data-en="Log in | Red Cat Studio" data-mm="ဝင်ရောက်ရန် | Red Cat Studio">ဝင်ရောက်ရန် | Red Cat Studio</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Myanmar:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="design-tokens.css" />
-    <script>try { const t=localStorage.getItem("redcat.theme")||localStorage.getItem("redcat-theme"); if (t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("theme-dark-start"); } catch (_) {}</script>
-  </head>
-  <body class="auth-page">
-    <script>if (document.documentElement.classList.contains("theme-dark-start")) document.body.classList.add("dark-mode");</script>
-    <main class="auth-shell">
-      <div class="auth-glow" aria-hidden="true"></div>
-      <div class="auth-top-actions">
-        <button class="theme-icon-toggle" type="button" aria-label="Switch theme" aria-pressed="false" data-en-aria-label="Switch theme" data-mm-aria-label="အပြင်အဆင်ပြောင်းရန်">
-          <span class="theme-icon sun"><i class="fa-solid fa-sun" aria-hidden="true"></i></span><span class="theme-icon moon"><i class="fa-solid fa-moon" aria-hidden="true"></i></span><span class="theme-toggle-thumb"></span>
-        </button>
-      </div>
-      <div class="auth-content">
-        <a class="auth-brand" href="index.html"><i class="fa-solid fa-cat" aria-hidden="true"></i><span data-en="Red Cat Studio" data-mm="Red Cat Studio">Red Cat Studio</span></a>
-        <section class="auth-card" aria-labelledby="login-title">
-          <h1 id="login-title" data-en="Welcome back" data-mm="ပြန်လည်ဝင်ရောက်ရန်">ပြန်လည်ဝင်ရောက်ရန်</h1>
-          <p class="auth-intro" data-en="Log in to continue creating with Red Cat Studio." data-mm="Red Cat Studio တွင် ဆက်လက်ဖန်တီးရန် ဝင်ရောက်ပါ။">Red Cat Studio တွင် ဆက်လက်ဖန်တီးရန် ဝင်ရောက်ပါ။</p>
-          <form class="auth-form" id="login-form" novalidate>
-            <div class="auth-field">
-              <label for="login-email" data-en="Email" data-mm="အီးမေးလ်">အီးမေးလ်</label>
-              <input class="input-field" id="login-email" type="email" autocomplete="email" placeholder="you@example.com" required />
-            </div>
-            <div class="auth-field">
-              <label for="login-password" data-en="Password" data-mm="စကားဝှက်">စကားဝှက်</label>
-              <div class="auth-password-wrap"><input class="input-field" id="login-password" type="password" autocomplete="current-password" placeholder="စကားဝှက်ကို ထည့်ပါ" data-en-placeholder="Enter your password" data-mm-placeholder="စကားဝှက်ကို ထည့်ပါ" required /><button class="auth-password-toggle" type="button" data-password-toggle="login-password" aria-label="Show password" data-en-aria-label="Show password" data-mm-aria-label="စကားဝှက်ပြရန်"><i class="fa-regular fa-eye" aria-hidden="true"></i></button></div>
-              <a class="auth-forgot" id="forgot-password" href="#" data-en="Forgot password?" data-mm="စကားဝှက် မေ့နေပါသလား။">စကားဝှက် မေ့နေပါသလား။</a>
-            </div>
-            <button class="auth-submit" type="submit"><span data-en="Log in" data-mm="ဝင်ရောက်ရန်">ဝင်ရောက်ရန်</span></button>
-          </form>
-          <p class="auth-message" id="login-message" role="status" aria-live="polite"></p>
-          <div class="auth-divider" data-en="or" data-mm="သို့မဟုတ်">သို့မဟုတ်</div>
-          <a class="auth-create-link" href="signup.html"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><span data-en="Create Account" data-mm="အကောင့်ဖွင့်ရန်">အကောင့်ဖွင့်ရန်</span></a>
-          <p class="auth-switch"><span data-en="New to Red Cat Studio?" data-mm="Red Cat Studio တွင် အကောင့်မရှိသေးဘူးလား။">Red Cat Studio တွင် အကောင့်မရှိသေးဘူးလား။</span> <a href="signup.html" data-en="Create Account" data-mm="အကောင့်ဖွင့်ရန်">အကောင့်ဖွင့်ရန်</a></p>
-        </section>
-        <p class="auth-footer" data-en="Your creative workspace, ready when you are." data-mm="သင်ဖန်တီးလိုသည့်အချိန်တိုင်း အသင့်ရှိနေမည့် ဖန်တီးမှု workspace။">သင်ဖန်တီးလိုသည့်အချိန်တိုင်း အသင့်ရှိနေမည့် ဖန်တီးမှု workspace။</p>
-      </div>
-    </main>
-    <script src="auth.js" defer></script>
-  </body>
-</html>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Log in | Red Cat Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page"><iframe class="auth-app-underlay" src="index.html" title="Red Cat Studio app"></iframe>
+<div class="auth-backdrop"><section class="auth-card" aria-labelledby="login-title"><button class="auth-theme-toggle" type="button" aria-label="Toggle theme" onclick="toggleAuthTheme()"><i class="fa-solid fa-moon"></i></button><a class="auth-brand" href="index.html"><i class="fa-solid fa-cat"></i><span>Red Cat Studio</span></a><h1 id="login-title" data-en="Welcome back" data-mm="ပြန်လည်ကြိုဆိုပါသည်">ပြန်လည်ကြိုဆိုပါသည်</h1><p class="auth-intro" data-en="Log in to continue creating with Red Cat Studio." data-mm="Red Cat Studio တွင် ဆက်လက်ဖန်တီးရန် ဝင်ရောက်ပါ။">Red Cat Studio တွင် ဆက်လက်ဖန်တီးရန် ဝင်ရောက်ပါ။</p>
+<button id="google-auth-button" class="google-auth-button" type="button" onclick="startGoogleAuth()"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.23c0-.7-.06-1.37-.18-2.02H12v3.83h5.38a4.6 4.6 0 0 1-2 3.02v2.5h3.23c1.9-1.75 2.99-4.33 2.99-7.33Z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.61-2.44l-3.23-2.5c-.9.6-2.04.96-3.38.96-2.6 0-4.8-1.76-5.59-4.12H3.07v2.58A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.41 13.9A6 6 0 0 1 6.1 12c0-.66.11-1.3.31-1.9V7.52H3.07A10 10 0 0 0 2 12c0 1.61.38 3.13 1.07 4.48l3.34-2.58Z"/><path fill="#EA4335" d="M12 5.98c1.47 0 2.79.5 3.83 1.49l2.87-2.87C16.95 2.9 14.7 2 12 2a10 10 0 0 0-8.93 5.52l3.34 2.58C7.2 7.74 9.4 5.98 12 5.98Z"/></svg><span data-en="Continue with Google" data-mm="Google ဖြင့် ဆက်လက်ဝင်ရောက်ရန်">Google ဖြင့် ဆက်လက်ဝင်ရောက်ရန်</span></button><div class="auth-divider"><span data-en="or" data-mm="သို့မဟုတ်">သို့မဟုတ်</span></div>
+<form class="auth-form" onsubmit="showAuthPlaceholder(event)"><label for="login-email" data-en="Email" data-mm="အီးမေးလ်">အီးမေးလ်</label><input class="input-field" id="login-email" type="email" autocomplete="email" required><label for="login-password" data-en="Password" data-mm="စကားဝှက်">စကားဝှက်</label><input class="input-field" id="login-password" type="password" autocomplete="current-password" required><button class="auth-submit" type="submit" data-en="Log in" data-mm="ဝင်ရောက်ရန်">ဝင်ရောက်ရန်</button></form><p class="auth-message" id="auth-message" role="status" aria-live="polite"></p><p class="auth-switch"><span data-en="Don’t have an account?" data-mm="အကောင့်မရှိသေးပါသလား။">အကောင့်မရှိသေးပါသလား။</span> <a href="signup.html" data-en="Sign up" data-mm="စာရင်းသွင်းရန်">စာရင်းသွင်းရန်</a></p></section></div>
+<script src="auth.js"></script><script>function showAuthPlaceholder(e){e.preventDefault();document.getElementById('auth-message').textContent=window.authText('Authentication is not connected yet.','အကောင့်ဝင်စနစ်ကို မချိတ်ဆက်ရသေးပါ။');}</script>
+</body></html>

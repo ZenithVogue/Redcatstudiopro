@@ -980,6 +980,8 @@ function getCaptionExportData(prefix) {
     box_pad_x: captionStates[type]?.boxPadX ?? 12,
     box_pad_y: captionStates[type]?.boxPadY ?? 6,
     position,
+    x: position.x,
+    y: position.y,
   };
 }
 
@@ -1302,6 +1304,60 @@ function makeDraggable(element) {
   element.onpointercancel = finishDrag;
 }
 
+const CAPTION_POSITION_KEYS = { dash: "redcat.captionPos.dashboard", auto: "redcat.captionPos.auto", commentary: "redcat.captionPos.commentary" };
+const captionPositions = {};
+function captionPositionType(type) { return type === "dash" ? "dash" : type === "auto" ? "auto" : "commentary"; }
+function readCaptionPosition(type) {
+  const key = CAPTION_POSITION_KEYS[captionPositionType(type)];
+  try { const value = JSON.parse(localStorage.getItem(key) || "null"); if (value && Number.isFinite(value.xPct) && Number.isFinite(value.yPct)) return { xPct: Math.max(0, Math.min(1, value.xPct)), yPct: Math.max(0, Math.min(1, value.yPct)) }; } catch (_) {}
+  return { xPct: 0.5, yPct: 0.8 };
+}
+function saveCaptionPosition(type, element) {
+  const preview = element?.closest(".video-preview"); if (!preview || !element) return;
+  const pr = preview.getBoundingClientRect(), er = element.getBoundingClientRect();
+  const maxX = Math.max(0, preview.clientWidth - er.width), maxY = Math.max(0, preview.clientHeight - er.height);
+  const left = Math.max(0, Math.min(maxX, er.left - pr.left)), top = Math.max(0, Math.min(maxY, er.top - pr.top));
+  const position = { xPct: maxX ? left / maxX : 0.5, yPct: maxY ? top / maxY : 0.8 };
+  captionPositions[captionPositionType(type)] = position;
+  try { localStorage.setItem(CAPTION_POSITION_KEYS[captionPositionType(type)], JSON.stringify(position)); } catch (_) {}
+}
+function restoreCaptionPosition(type, element) {
+  const preview = element?.closest(".video-preview"); if (!preview || !element) return;
+  const position = captionPositions[captionPositionType(type)] || readCaptionPosition(type);
+  captionPositions[captionPositionType(type)] = position;
+  requestAnimationFrame(() => {
+    const maxX = Math.max(0, preview.clientWidth - element.offsetWidth), maxY = Math.max(0, preview.clientHeight - element.offsetHeight);
+    element.style.position = "absolute"; element.style.right = "auto"; element.style.bottom = "auto"; element.style.transform = "none";
+    element.style.left = `${Math.round(position.xPct * maxX)}px`; element.style.top = `${Math.round(position.yPct * maxY)}px`;
+    clampElementToPreview(element);
+  });
+}
+function enableCaptionDragging(type, element) {
+  if (!element || element.dataset.captionDragReady === "true") return;
+  element.dataset.captionDragReady = "true"; element.tabIndex = 0; element.setAttribute("role", "button"); element.setAttribute("aria-label", uiText("Drag caption", "စာတန်းထိုးကို ဆွဲရွှေ့ရန်"));
+  makeDraggable(element);
+  restoreCaptionPosition(type, element);
+  element.addEventListener("pointerup", () => saveCaptionPosition(type, element));
+  element.addEventListener("pointercancel", () => saveCaptionPosition(type, element));
+  element.addEventListener("keydown", (event) => {
+    const step = event.shiftKey ? 0.05 : 0.01; const position = captionPositions[captionPositionType(type)] || readCaptionPosition(type);
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    if (event.key === "ArrowLeft") position.xPct -= step; if (event.key === "ArrowRight") position.xPct += step;
+    if (event.key === "ArrowUp") position.yPct -= step; if (event.key === "ArrowDown") position.yPct += step;
+    position.xPct = Math.max(0, Math.min(1, position.xPct)); position.yPct = Math.max(0, Math.min(1, position.yPct)); captionPositions[captionPositionType(type)] = position;
+    try { localStorage.setItem(CAPTION_POSITION_KEYS[captionPositionType(type)], JSON.stringify(position)); } catch (_) {}
+    restoreCaptionPosition(type, element);
+  });
+}
+function initializeCaptionPositionDragging() {
+  enableCaptionDragging("dash", document.getElementById("caption-wrapper-dash"));
+  enableCaptionDragging("auto", document.getElementById("caption-wrapper-auto"));
+  const commentary = document.getElementById("caption-wrapper-commentary"); if (commentary) enableCaptionDragging("commentary", commentary);
+}
+window.addEventListener("resize", () => { [["dash","caption-wrapper-dash"],["auto","caption-wrapper-auto"],["commentary","caption-wrapper-commentary"]].forEach(([type,id]) => { const el=document.getElementById(id); if (el) restoreCaptionPosition(type,el); }); });
+
+
 // Outline Width အလုပ်လုပ်ပုံ (အရမ်းကြီးသွားရင် စာသားနေရာလွတ် မယူအောင် ထိန်းထားတယ်)
 function applyOutline(type) {
   const textEl = document.getElementById(`caption-text-${type}`);
@@ -1422,6 +1478,7 @@ function refreshVoicePanels() {
 
 document.addEventListener("DOMContentLoaded", refreshVoicePanels);
 document.addEventListener("DOMContentLoaded", initializeCaptionBoxPadding);
+document.addEventListener("DOMContentLoaded", initializeCaptionPositionDragging);
 
 function changeVoice(voiceId, studio = "auto") {
   const language = Object.keys(voiceData).find((key) => voiceData[key].some((voice) => voice.id === voiceId));
