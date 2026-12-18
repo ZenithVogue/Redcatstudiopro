@@ -164,3 +164,23 @@
 - [ ] Commentary mode and ratio controls align to the left; active ratio text is white on the red active background and keyboard focus is visible.
 - [ ] Dashboard 16:9, 9:16, and 1:1 preview boxes are horizontally centered and contained on mobile without horizontal scrolling.
 - [ ] Existing Commentary mode, language, theme, and responsive behavior remain intact; GIF-conversion failure copy still recommends Loop in English and Burmese.
+
+
+## Profile dashboard redesign
+
+- Replaced the old Profile panel with a responsive account dashboard, including a profile hero, summary, four usage cards, 8/4 plan and account details cards, activity empty state, quick links, and a danger zone.
+- Added English/Myanmar Profile translations using `data-i18n`; plan and usage counts use the existing local `RedCatPlanUsage` data source.
+- Added browser-local profile editing and an honest deletion confirmation that routes to Support because account deletion and authentication are not connected. No backend routes or payloads changed.
+
+### Profile manual checklist
+
+- [ ] Hero shows a 72px initials avatar with gradient ring, name, email, plan pill/crown, available member-since date, Edit Profile, and small outline Log out; verify logout retains its existing mock behavior.
+- [ ] Four stat cards form four columns on desktop, two on tablet, and one on phone; counts match the existing local plan/usage source.
+- [ ] Plan and usage card displays the current plan, available renewal date, dynamic local export counts, and accurately labeled sample credits; upgrade and buy links navigate to Buy Credits.
+- [ ] Account Details shows email, current MY/EN language, member date when available, and the truthful password-change notice; profile edits save only in this browser.
+- [ ] Recent Activity shows the friendly empty state rather than sample History records; History and create-video actions navigate to their existing sections.
+- [ ] Quick links open API Keys, History, Buy Credits, and Support; internal navigation stays within the existing SPA sections.
+- [ ] Delete Account opens the confirmation dialog, accurately states that deletion is not connected, and routes to Support without claiming deletion succeeded.
+- [ ] Switch MY/EN and light/dark modes; new visible text remains translated and all cards, dialogs, progress bars, borders, and text remain readable.
+- [ ] At 430px, 390px, and 360px widths, Profile has no horizontal overflow; phone layout stacks content and every interactive target is at least 44px high.
+- [ ] Check visible keyboard focus rings, dialog open/cancel/close behavior, and browser console for errors; verify no backend route or payload changes.

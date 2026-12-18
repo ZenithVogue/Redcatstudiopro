@@ -1629,81 +1629,129 @@
 
       <!-- ================= PAGE: PROFILE ================= -->
       <section id="profile" class="page-section">
-        <div class="dashboard-grid" style="margin-top: 20px">
-          <div class="left-column">
-            <div class="card">
-              <div class="card-title">
-                <i class="fa-solid fa-user-circle"></i> <span data-en="Account Info" data-mm="အကောင့်အချက်အလက်">Account Info</span>
-              </div>
-              <div
-                style="
-                  display: flex;
-                  align-items: center;
-                  gap: 20px;
-                  margin-bottom: 20px;
-                "
-              >
-                <div class="avatar"><span data-en="RC" data-mm="RC">RC</span></div>
-                <div>
-                  <h3><span data-en="Red Cat User" data-mm="Red Cat အသုံးပြုသူ">Red Cat User</span></h3>
-                  <p style="color: var(--text-muted)"><span data-en="user@example.com" data-mm="user@example.com">user@example.com</span></p>
-                  <span
-                    id="current-plan-badge"
-                    class="badge"
-                    style="background: #ffd700; color: #000; margin-top: 5px"
-                    ><span data-en="Free Plan" data-mm="အခမဲ့အစီအစဉ်">Free Plan</span></span
-                  >
+        <div class="profile-page" data-credit-balance="50" data-credit-total="100">
+          <section class="card profile-hero" aria-labelledby="profile-name">
+            <div class="profile-hero-main">
+              <div class="profile-avatar-ring"><div class="profile-avatar" id="profile-avatar" aria-hidden="true">RC</div></div>
+              <div class="profile-identity">
+                <p class="profile-eyebrow" data-i18n="profile.accountLabel">ACCOUNT</p>
+                <h1 id="profile-name" data-i18n="profile.defaultName">Red Cat User</h1>
+                <p class="profile-email" id="profile-email" data-i18n="profile.defaultEmail">user@example.com</p>
+                <div class="profile-identity-meta">
+                  <span class="profile-plan-badge" id="current-plan-badge">
+                    <i class="fa-solid fa-crown" aria-hidden="true"></i>
+                    <span id="profile-plan-name" data-i18n="profile.freePlan">Free Plan</span>
+                  </span>
+                  <span class="profile-member-since" id="profile-member-since" hidden>
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <span data-i18n="profile.memberSincePrefix">Member since</span>
+                    <time id="profile-member-since-value"></time>
+                  </span>
                 </div>
               </div>
-              <button
-                class="btn-outline"
-                style="margin-bottom: 10px; width: 100%"
-              >
-                <span data-en="Change Profile" data-mm="ပရိုဖိုင် ပြောင်းရန်">Change Profile</span>
+            </div>
+            <div class="profile-hero-actions">
+              <button class="btn-outline profile-action-button" id="profile-edit-open" type="button">
+                <i class="fa-solid fa-pen" aria-hidden="true"></i><span data-i18n="profile.editProfile">Edit Profile</span>
               </button>
-              <button
-                class="btn-login"
-                style="width: 100%; background: #ff4b4b; color: white"
-              >
-                <span data-en="Logout" data-mm="အကောင့်မှ ထွက်ရန်">Logout</span>
+              <button class="btn-login profile-action-button profile-logout" type="button">
+                <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span data-i18n="profile.logout">Log out</span>
               </button>
             </div>
+            <p class="profile-summary-line" id="profile-plan-summary" data-i18n="profile.summaryDefault">Free Plan · 50/100 credits left this month</p>
+          </section>
+
+          <section class="profile-stat-grid" aria-labelledby="profile-overview-heading">
+            <h2 class="profile-section-heading profile-grid-span" id="profile-overview-heading" data-i18n="profile.overview">Overview</h2>
+            <article class="card profile-stat-card">
+              <span class="profile-stat-icon"><i class="fa-solid fa-video" aria-hidden="true"></i></span>
+              <div class="profile-stat-copy"><p data-i18n="profile.videosGenerated">Videos Generated</p><div class="profile-stat-value"><strong id="usage-total-count" data-i18n="profile.initialTotal">0</strong><span data-i18n="profile.totalSuffix">total</span></div></div>
+            </article>
+            <article class="card profile-stat-card">
+              <span class="profile-stat-icon"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i></span>
+              <div class="profile-stat-copy"><p data-i18n="profile.today">Today</p><strong class="profile-stat-value" id="usage-daily-count" data-i18n="profile.initialDaily">0 / 3</strong></div>
+            </article>
+            <article class="card profile-stat-card">
+              <span class="profile-stat-icon"><i class="fa-solid fa-calendar-week" aria-hidden="true"></i></span>
+              <div class="profile-stat-copy"><p data-i18n="profile.thisWeek">This Week</p><strong class="profile-stat-value" id="usage-weekly-count" data-i18n="profile.initialWeekly">0 / Unlimited</strong></div>
+            </article>
+            <article class="card profile-stat-card">
+              <span class="profile-stat-icon"><i class="fa-solid fa-coins" aria-hidden="true"></i></span>
+              <div class="profile-stat-copy"><p data-i18n="profile.creditBalance">Credit Balance</p><strong class="profile-stat-value" id="profile-credit-stat-value" data-i18n="profile.initialCredits">50 / 100</strong><div class="profile-mini-progress" role="progressbar" id="profile-stat-credit-progress" aria-label="Credit balance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" data-i18n="profile.creditBalance" data-i18n-attr="aria-label"><span id="profile-stat-credit-fill"></span></div></div>
+            </article>
+          </section>
+
+          <div class="profile-main-grid">
+            <section class="card profile-plan-card" aria-labelledby="profile-plan-heading">
+              <div class="profile-card-heading"><span class="profile-heading-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><h2 id="profile-plan-heading" data-i18n="profile.planAndUsage">Plan &amp; Usage</h2></div>
+              <div class="profile-current-plan-row">
+                <div><span class="profile-field-label" data-i18n="profile.currentPlan">Current plan</span><strong id="profile-current-plan-name" data-i18n="profile.freePlanShort">Free</strong></div>
+                <div class="profile-renewal"><span class="profile-field-label" data-i18n="profile.renewalDate">Renewal date</span><time id="profile-renewal-date" data-i18n="profile.noRenewal">Not set</time></div>
+              </div>
+              <div class="profile-credit-heading"><span id="profile-credit-label" data-i18n="profile.initialCreditLabel">50 / 100 Credits</span><strong id="profile-credit-percent" data-i18n="profile.initialPercent">50%</strong></div>
+              <div class="profile-credit-progress" id="profile-credit-progress" role="progressbar" aria-label="Credit balance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" data-i18n="profile.creditBalance" data-i18n-attr="aria-label"><span id="profile-credit-fill"></span></div>
+              <p class="profile-credit-note" data-i18n="profile.creditNote">Credit balance is a local sample until billing is connected.</p>
+              <div class="profile-plan-actions">
+                <button class="btn-generate profile-action-button" type="button" data-profile-target="buy-credits"><i class="fa-solid fa-crown" aria-hidden="true"></i><span data-i18n="profile.upgradePro">Upgrade to Pro</span></button>
+                <button class="btn-outline profile-action-button" type="button" data-profile-target="buy-credits"><i class="fa-solid fa-coins" aria-hidden="true"></i><span data-i18n="profile.buyCredits">Buy Credits</span></button>
+              </div>
+            </section>
+
+            <section class="card profile-details-card" aria-labelledby="profile-details-heading">
+              <div class="profile-card-heading"><span class="profile-heading-icon"><i class="fa-solid fa-id-card" aria-hidden="true"></i></span><h2 id="profile-details-heading" data-i18n="profile.accountDetails">Account Details</h2></div>
+              <dl class="profile-details-list">
+                <div class="profile-detail-row"><dt data-i18n="profile.email">Email</dt><dd><span id="profile-account-email" data-i18n="profile.defaultEmail">user@example.com</span><span class="profile-verified-pill" id="profile-email-verified" hidden><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span data-i18n="profile.verified">Verified</span></span></dd></div>
+                <div class="profile-detail-row"><dt data-i18n="profile.language">Language</dt><dd><span class="profile-language-value" id="profile-language-value" data-i18n="profile.languageMY">MY</span></dd></div>
+                <div class="profile-detail-row"><dt data-i18n="profile.memberSince">Member since</dt><dd><time id="profile-account-member-since" data-i18n="profile.notAvailable">Not available</time></dd></div>
+                <div class="profile-detail-row"><dt data-i18n="profile.password">Password</dt><dd><button class="profile-text-action" id="profile-password-change" type="button" data-i18n="profile.changePassword">Change</button></dd></div>
+              </dl>
+              <p class="profile-inline-note" id="profile-password-note" data-i18n="profile.passwordUnavailable" hidden></p>
+              <p class="profile-local-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span data-i18n="profile.localDetailsNote">Profile edits are saved only in this browser. Login, password, and account sync are not connected.</span></p>
+            </section>
           </div>
-          <div class="right-column">
-            <div class="card">
-              <div class="card-title">
-                <i class="fa-solid fa-chart-pie"></i> <span data-en="Usage Statistics" data-mm="အသုံးပြုမှုစာရင်းအင်း">Usage Statistics</span>
-              </div>
-              <div class="stat-item">
-                <span><span data-en="Videos Generated:" data-mm="ဖန်တီးထားသော ဗီဒီယိုများ:">Videos Generated:</span></span>
-                <strong id="usage-total-count"><span data-en="0 Videos" data-mm="ဗီဒီယို 0 ခု">0 Videos</span></strong>
-              </div>
-              <div class="stat-item">
-                <span><span data-en="Today:" data-mm="ယနေ့:">Today:</span></span>
-                <strong id="usage-daily-count">0 / 3</strong>
-              </div>
-              <div class="stat-item">
-                <span><span data-en="This Week:" data-mm="ယခုအပတ်:">This Week:</span></span>
-                <strong id="usage-weekly-count">0 / 15</strong>
-              </div>
-              <div class="stat-item">
-                <span><span data-en="Credit Balance:" data-mm="ခရက်ဒစ်လက်ကျန်:">Credit Balance:</span></span>
-                <strong style="color: #4f75ff"><span data-en="50 / 100 Credits" data-mm="ခရက်ဒစ် 50 / 100">50 / 100 Credits</span></strong>
-              </div>
-              <div class="progress-bar">
-                <div class="progress" style="width: 50%"></div>
-              </div>
-              <p
-                style="
-                  color: var(--text-muted);
-                  font-size: 0.85rem;
-                  margin-top: 10px;
-                "
-              >
-                <span data-en="50% used this month" data-mm="ဤလအတွင်း 50% အသုံးပြုပြီး">50% used this month</span>
-              </p>
+
+          <section class="card profile-activity-card" aria-labelledby="profile-activity-heading">
+            <div class="profile-card-heading"><span class="profile-heading-icon"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span><h2 id="profile-activity-heading" data-i18n="profile.recentActivity">Recent Activity</h2><button class="profile-heading-link" type="button" data-profile-target="history"><span data-i18n="profile.viewHistory">View History</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
+            <div class="profile-empty-state" id="profile-activity-empty">
+              <span class="profile-empty-icon"><i class="fa-solid fa-film" aria-hidden="true"></i></span>
+              <h3 data-i18n="profile.noActivityTitle">Your recent videos will appear here</h3>
+              <p data-i18n="profile.noActivityBody">Video history is not connected to this local profile yet.</p>
+              <button class="btn-outline profile-action-button" type="button" data-profile-target="dashboard"><i class="fa-solid fa-plus" aria-hidden="true"></i><span data-i18n="profile.createFirstVideo">Create your first video</span></button>
             </div>
-          </div>
+          </section>
+
+          <section class="profile-quick-links" aria-labelledby="profile-quick-links-heading">
+            <h2 class="profile-section-heading profile-grid-span" id="profile-quick-links-heading" data-i18n="profile.quickLinks">Quick Links</h2>
+            <button class="card profile-link-card" type="button" data-profile-target="api-keys"><span class="profile-link-icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span><span class="profile-link-copy"><strong data-i18n="profile.apiKeys">API Keys</strong><small data-i18n="profile.apiKeysDescription">Manage optional AI providers</small></span><i class="fa-solid fa-arrow-up-right-from-square profile-link-arrow" aria-hidden="true"></i></button>
+            <button class="card profile-link-card" type="button" data-profile-target="history"><span class="profile-link-icon"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span><span class="profile-link-copy"><strong data-i18n="profile.history">History</strong><small data-i18n="profile.historyDescription">Browse recent exports</small></span><i class="fa-solid fa-arrow-up-right-from-square profile-link-arrow" aria-hidden="true"></i></button>
+            <button class="card profile-link-card" type="button" data-profile-target="buy-credits"><span class="profile-link-icon"><i class="fa-solid fa-coins" aria-hidden="true"></i></span><span class="profile-link-copy"><strong data-i18n="profile.buyCredits">Buy Credits</strong><small data-i18n="profile.buyCreditsDescription">View available packages</small></span><i class="fa-solid fa-arrow-up-right-from-square profile-link-arrow" aria-hidden="true"></i></button>
+            <button class="card profile-link-card" type="button" data-profile-target="support"><span class="profile-link-icon"><i class="fa-solid fa-headset" aria-hidden="true"></i></span><span class="profile-link-copy"><strong data-i18n="profile.support">Support</strong><small data-i18n="profile.supportDescription">Get help with your account</small></span><i class="fa-solid fa-arrow-up-right-from-square profile-link-arrow" aria-hidden="true"></i></button>
+          </section>
+
+          <section class="card profile-danger-card" aria-labelledby="profile-danger-heading">
+            <div class="profile-danger-copy"><span class="profile-danger-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span><div><h2 id="profile-danger-heading" data-i18n="profile.dangerZone">Danger Zone</h2><p data-i18n="profile.dangerWarning">Account deletion is not connected. Contact Support to request account removal.</p></div></div>
+            <button class="profile-delete-button" id="profile-delete-open" type="button"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span data-i18n="profile.deleteAccount">Delete Account</span></button>
+          </section>
+
+          <dialog class="profile-dialog" id="profile-edit-dialog" aria-labelledby="profile-edit-title">
+            <form class="profile-dialog-content" id="profile-edit-form">
+              <div class="profile-dialog-heading"><h2 id="profile-edit-title" data-i18n="profile.editDialogTitle">Edit Profile</h2><button class="profile-dialog-close" id="profile-edit-close" type="button" aria-label="Close dialog" data-i18n="profile.closeDialog" data-i18n-attr="aria-label,title"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+              <p class="profile-dialog-description" data-i18n="profile.editDialogDescription">These details are saved in this browser only and are not sent to an account service.</p>
+              <label class="profile-form-field" for="profile-edit-name"><span data-i18n="profile.name">Name</span><input class="input-field" id="profile-edit-name" name="name" maxlength="100" required autocomplete="name" data-i18n="profile.namePlaceholder" data-i18n-attr="placeholder"></label>
+              <label class="profile-form-field" for="profile-edit-email"><span data-i18n="profile.email">Email</span><input class="input-field" id="profile-edit-email" name="email" type="email" maxlength="254" autocomplete="email" data-i18n="profile.emailPlaceholder" data-i18n-attr="placeholder"></label>
+              <p class="profile-dialog-status" id="profile-edit-status" role="status" aria-live="polite"></p>
+              <div class="profile-dialog-actions"><button class="btn-outline profile-action-button" id="profile-edit-cancel" type="button"><span data-i18n="profile.cancel">Cancel</span></button><button class="btn-generate profile-action-button" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span data-i18n="profile.saveLocally">Save in Browser</span></button></div>
+            </form>
+          </dialog>
+
+          <dialog class="profile-dialog" id="profile-delete-dialog" aria-labelledby="profile-delete-title">
+            <div class="profile-dialog-content">
+              <div class="profile-dialog-heading"><h2 id="profile-delete-title" data-i18n="profile.deleteDialogTitle">Delete account</h2><button class="profile-dialog-close" id="profile-delete-close" type="button" aria-label="Close dialog" data-i18n="profile.closeDialog" data-i18n-attr="aria-label,title"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+              <p class="profile-dialog-description" data-i18n="profile.deleteDialogDescription">This app does not have an account-deletion service. Continuing will open Support; no account data will be deleted here.</p>
+              <div class="profile-dialog-actions"><button class="btn-outline profile-action-button" id="profile-delete-cancel" type="button"><span data-i18n="profile.cancel">Cancel</span></button><button class="btn-outline profile-action-button" id="profile-delete-support" type="button"><i class="fa-solid fa-headset" aria-hidden="true"></i><span data-i18n="profile.goToSupport">Go to Support</span></button></div>
+            </div>
+          </dialog>
+          <p class="profile-page-notice" id="profile-page-notice" role="status" aria-live="polite" hidden></p>
         </div>
       </section>
     </main>

@@ -41,6 +41,7 @@ function changeLanguage(lang) {
   document.querySelectorAll("[data-language]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.language === language)));
   if (typeof applyAutoStudioTranslations === "function") applyAutoStudioTranslations();
   if (typeof renderAutoStudioScriptStyles === "function") renderAutoStudioScriptStyles();
+  if (typeof applyProfileTranslations === "function") applyProfileTranslations();
   const selector = document.getElementById("voice-lang-select");
   if (selector && selector.value !== language) selector.value = language;
   if (typeof refreshVoicePanels === "function") refreshVoicePanels();
@@ -1972,20 +1973,30 @@ function refreshPlanUsageUI() {
   const dashboardExportStatus = document.getElementById("dashboard-export-status");
 
   const planName = String(summary.plan.name || "Free");
-  const localizedPlanName = planName.toLowerCase() === "free"
-    ? uiText("Free", "အခမဲ့")
-    : planName.toLowerCase() === "paid"
-      ? uiText("Paid", "အခပေး")
+  const planKey = String(summary.planKey || summary.plan.key || planName).toLowerCase();
+  const localizedPlanName = planKey === "free"
+    ? profileText("freePlanShort")
+    : planKey === "paid"
+      ? profileText("paidPlanShort")
       : planName;
-  if (planBadge) planBadge.textContent = `${localizedPlanName} ${uiText("Plan", "အစီအစဉ်")}`;
-  if (totalCount) totalCount.textContent = `${summary.usage.totalCount} ${uiText("Videos", "ဗီဒီယိုများ")}`;
+  const localizedPlanLabel = planKey === "free"
+    ? profileText("freePlan")
+    : planKey === "paid"
+      ? profileText("paidPlan")
+      : `${localizedPlanName} ${profileText("planSuffix")}`;
+  if (planBadge) {
+    const badgeLabel = planBadge.querySelector("#profile-plan-name");
+    if (badgeLabel) badgeLabel.textContent = localizedPlanLabel;
+    else planBadge.textContent = localizedPlanLabel;
+  }
+  if (totalCount) totalCount.textContent = profileNumberText(profileNumber(summary.usage.totalCount));
   if (dailyCount) {
     const limit = summary.plan.limits.dailyExports;
-    dailyCount.textContent = `${summary.usage.dailyCount} / ${limit ?? uiText("Unlimited", "အကန့်အသတ်မရှိ")}`;
+    dailyCount.textContent = `${profileNumberText(profileNumber(summary.usage.dailyCount))} / ${limit == null ? profileText("unlimited") : profileNumberText(profileNumber(limit))}`;
   }
   if (weeklyCount) {
     const limit = summary.plan.limits.weeklyExports;
-    weeklyCount.textContent = `${summary.usage.weeklyCount} / ${limit ?? uiText("Unlimited", "အကန့်အသတ်မရှိ")}`;
+    weeklyCount.textContent = `${profileNumberText(profileNumber(summary.usage.weeklyCount))} / ${limit == null ? profileText("unlimited") : profileNumberText(profileNumber(limit))}`;
   }
   if (dashboardExportStatus) {
     const planLabel = `${localizedPlanName} ${uiText("Plan", "အစီအစဉ်")}`;
@@ -1994,6 +2005,7 @@ function refreshPlanUsageUI() {
       ? `${planLabel}: ${uiText("Unlimited exports today", "ယနေ့ ထုတ်ယူမှု အကန့်အသတ်မရှိ")}`
       : `${planLabel}: ${Math.max(0, dailyLimit - summary.usage.dailyCount)}/${dailyLimit} ${uiText("Exports remaining today", "ယနေ့ ထုတ်ယူရန် ကျန်ရှိသည်")}`;
   }
+  renderProfileDashboard(summary);
 }
 
 const generatedVideoUrls = Object.create(null);
@@ -4873,3 +4885,289 @@ document.addEventListener("DOMContentLoaded", () => {
   ["dragleave", "drop"].forEach((eventName) => uploadBox.addEventListener(eventName, (event) => { event.preventDefault(); uploadBox.classList.remove("is-dragging"); }));
   uploadBox.addEventListener("drop", (event) => setPaymentReceipt(event.dataTransfer.files?.[0]));
 });
+
+
+// ====================== Profile dashboard ======================
+const PROFILE_STORAGE_KEY = "redcat.profile.v1";
+const PROFILE_I18N = {
+  en: {
+    accountLabel: "ACCOUNT", defaultName: "Red Cat User", defaultEmail: "user@example.com",
+    freePlan: "Free Plan", freePlanShort: "Free", paidPlan: "Paid Plan", paidPlanShort: "Paid", planSuffix: "Plan",
+    memberSincePrefix: "Member since", editProfile: "Edit Profile", logout: "Log out",
+    summaryDefault: "Free Plan · 50/100 credits left this month", summaryLine: "{{plan}} · {{credits}} credits left this month",
+    overview: "Overview", videosGenerated: "Videos Generated", totalSuffix: "total", today: "Today", thisWeek: "This Week", creditBalance: "Credit Balance",
+    initialTotal: "0", initialDaily: "0 / 3", initialWeekly: "0 / Unlimited", initialCredits: "50 / 100",
+    planAndUsage: "Plan & Usage", currentPlan: "Current plan", renewalDate: "Renewal date", noRenewal: "Not set",
+    initialCreditLabel: "50 / 100 Credits", initialPercent: "50%", creditNote: "Credit balance is a local sample until billing is connected.", creditsUnit: "Credits", unlimited: "Unlimited",
+    accountDetails: "Account Details", email: "Email", verified: "Verified", language: "Language", languageMY: "MY", languageEN: "EN",
+    memberSince: "Member since", notAvailable: "Not available", password: "Password", changePassword: "Change",
+    localDetailsNote: "Profile edits are saved only in this browser. Login, password, and account sync are not connected.",
+    recentActivity: "Recent Activity", viewHistory: "View History", noActivityTitle: "Your recent videos will appear here",
+    noActivityBody: "Video history is not connected to this local profile yet.", createFirstVideo: "Create your first video",
+    quickLinks: "Quick Links", apiKeys: "API Keys", apiKeysDescription: "Manage optional AI providers", history: "History", historyDescription: "Browse recent exports",
+    buyCredits: "Buy Credits", buyCreditsDescription: "View available packages", upgradePro: "Upgrade to Pro", support: "Support", supportDescription: "Get help with your account",
+    dangerZone: "Danger Zone", dangerWarning: "Account deletion is not connected. Contact Support to request account removal.", deleteAccount: "Delete Account",
+    editDialogTitle: "Edit Profile", editDialogDescription: "These details are saved in this browser only and are not sent to an account service.",
+    name: "Name", namePlaceholder: "Enter your name", emailPlaceholder: "Enter your email address", cancel: "Cancel", saveLocally: "Save in Browser",
+    closeDialog: "Close dialog", deleteDialogTitle: "Delete account", deleteDialogDescription: "This app does not have an account-deletion service. Continuing will open Support; no account data will be deleted here.",
+    goToSupport: "Go to Support", passwordUnavailable: "Password changes are not connected yet. Login and account management are unavailable in this local preview.",
+    savedLocally: "Profile details were saved in this browser.", saveFailed: "Could not save profile details. Check browser storage and try again.",
+  },
+  my: {
+    accountLabel: "အကောင့်အချက်အလက်", defaultName: "Red Cat အသုံးပြုသူ", defaultEmail: "user@example.com",
+    freePlan: "အခမဲ့အစီအစဉ်", freePlanShort: "အခမဲ့", paidPlan: "အခပေးအစီအစဉ်", paidPlanShort: "အခပေး", planSuffix: "အစီအစဉ်",
+    memberSincePrefix: "အဖွဲ့ဝင်ဖြစ်သည့်နေ့", editProfile: "ပရိုဖိုင်ပြင်ရန်", logout: "ထွက်ရန်",
+    summaryDefault: "အခမဲ့အစီအစဉ် · ဤလတွင် ခရက်ဒစ် 50/100 ကျန်ရှိသည်", summaryLine: "{{plan}} · ဤလတွင် ခရက်ဒစ် {{credits}} ကျန်ရှိသည်",
+    overview: "ခြုံငုံကြည့်ရှုရန်", videosGenerated: "ဖန်တီးထားသော ဗီဒီယိုများ", totalSuffix: "စုစုပေါင်း", today: "ယနေ့", thisWeek: "ယခုအပတ်", creditBalance: "ခရက်ဒစ်လက်ကျန်",
+    initialTotal: "0", initialDaily: "0 / 3", initialWeekly: "0 / အကန့်အသတ်မရှိ", initialCredits: "50 / 100",
+    planAndUsage: "အစီအစဉ်နှင့် အသုံးပြုမှု", currentPlan: "လက်ရှိအစီအစဉ်", renewalDate: "သက်တမ်းတိုးမည့်နေ့", noRenewal: "မသတ်မှတ်ရသေး",
+    initialCreditLabel: "ခရက်ဒစ် 50 / 100", initialPercent: "50%", creditNote: "ငွေပေးချေမှု မချိတ်ဆက်ရသေးသဖြင့် ခရက်ဒစ်လက်ကျန်သည် နမူနာတန်ဖိုးဖြစ်ပါသည်။", creditsUnit: "ခရက်ဒစ်", unlimited: "အကန့်အသတ်မရှိ",
+    accountDetails: "အကောင့်အသေးစိတ်", email: "အီးမေးလ်", verified: "အတည်ပြုပြီး", language: "ဘာသာစကား", languageMY: "MY", languageEN: "EN",
+    memberSince: "အဖွဲ့ဝင်ဖြစ်သည့်နေ့", notAvailable: "မရရှိနိုင်ပါ", password: "စကားဝှက်", changePassword: "ပြောင်းရန်",
+    localDetailsNote: "ပရိုဖိုင်ပြင်ဆင်ချက်များကို ဤ browser ထဲတွင်သာ သိမ်းပါသည်။ Login၊ စကားဝှက်နှင့် အကောင့်ချိတ်ဆက်မှု မရရှိသေးပါ။",
+    recentActivity: "လတ်တလောလုပ်ဆောင်ချက်များ", viewHistory: "မှတ်တမ်းကြည့်ရန်", noActivityTitle: "သင့်ဗီဒီယိုအသစ်များကို ဤနေရာတွင် ပြသပါမည်",
+    noActivityBody: "ဗီဒီယိုမှတ်တမ်းကို ဤ local profile နှင့် မချိတ်ဆက်ရသေးပါ။", createFirstVideo: "ပထမဆုံးဗီဒီယို ဖန်တီးရန်",
+    quickLinks: "အမြန်လင့်ခ်များ", apiKeys: "API Key များ", apiKeysDescription: "ရွေးချယ်နိုင်သော AI provider များကို စီမံရန်", history: "မှတ်တမ်း", historyDescription: "မကြာသေးမီက ထုတ်ယူမှုများကို ကြည့်ရန်",
+    buyCredits: "ခရက်ဒစ်ဝယ်ရန်", buyCreditsDescription: "ရရှိနိုင်သော ပက်ကေ့ချ်များကို ကြည့်ရန်", upgradePro: "Pro သို့ အဆင့်မြှင့်ရန်", support: "အကူအညီ", supportDescription: "အကောင့်အတွက် အကူအညီရယူရန်",
+    dangerZone: "အရေးကြီးသော လုပ်ဆောင်ချက်များ", dangerWarning: "အကောင့်ဖျက်ခြင်းကို မချိတ်ဆက်ရသေးပါ။ ဖျက်ရန်တောင်းဆိုမှုအတွက် Support ကို ဆက်သွယ်ပါ။", deleteAccount: "အကောင့်ဖျက်ရန်",
+    editDialogTitle: "ပရိုဖိုင်ပြင်ရန်", editDialogDescription: "ဤအချက်အလက်များကို ဤ browser ထဲတွင်သာ သိမ်းပြီး အကောင့်ဝန်ဆောင်မှုသို့ မပို့ပါ။",
+    name: "အမည်", namePlaceholder: "အမည်ထည့်ပါ", emailPlaceholder: "အီးမေးလ်လိပ်စာထည့်ပါ", cancel: "မလုပ်တော့ပါ", saveLocally: "ဤ Browser တွင် သိမ်းရန်",
+    closeDialog: "ပိတ်ရန်", deleteDialogTitle: "အကောင့်ဖျက်ရန်", deleteDialogDescription: "ဤ app တွင် အကောင့်ဖျက်သည့်ဝန်ဆောင်မှု မရှိသေးပါ။ ဆက်လုပ်ပါက Support သို့သာ သွားမည်ဖြစ်ပြီး၊ ဤနေရာမှ အကောင့်ဒေတာကို မဖျက်ပါ။",
+    goToSupport: "Support သို့သွားရန်", passwordUnavailable: "စကားဝှက်ပြောင်းလဲမှုကို မချိတ်ဆက်ရသေးပါ။ ဤ local preview တွင် Login နှင့် အကောင့်စီမံမှု မရရှိသေးပါ။",
+    savedLocally: "ပရိုဖိုင်အချက်အလက်ကို ဤ browser ထဲတွင် သိမ်းပြီးပါပြီ။", saveFailed: "ပရိုဖိုင်အချက်အလက်ကို မသိမ်းနိုင်ပါ။ Browser storage ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။",
+  },
+};
+
+function profileText(key) {
+  const language = getUiLanguage() === "en" ? "en" : "my";
+  const normalizedKey = String(key).startsWith("profile.") ? String(key).slice("profile.".length) : String(key);
+  return PROFILE_I18N[language][normalizedKey] ?? PROFILE_I18N.en[normalizedKey] ?? normalizedKey;
+}
+
+function applyProfileTranslations() {
+  const root = document.getElementById("profile");
+  if (!root) return;
+  root.querySelectorAll("[data-i18n]").forEach((element) => {
+    const value = profileText(element.dataset.i18n);
+    const attributes = element.dataset.i18nAttr;
+    if (attributes) {
+      attributes.split(",").map((attribute) => attribute.trim()).filter(Boolean)
+        .forEach((attribute) => element.setAttribute(attribute, value));
+    } else {
+      element.textContent = value;
+    }
+  });
+}
+
+function readLocalProfile() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || "{}");
+    return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+  } catch (_) { return {}; }
+}
+
+function profileNumber(value, fallback = 0) {
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? Math.floor(number) : fallback;
+}
+
+function profileNumberText(value) {
+  const locale = getUiLanguage() === "en" ? "en-US" : "my-MM";
+  try { return new Intl.NumberFormat(locale).format(value); }
+  catch (_) { return String(value); }
+}
+
+function profileInitials(name) {
+  const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "RC";
+  const firstGrapheme = (word) => {
+    try { return Array.from(new Intl.Segmenter(getUiLanguage(), { granularity: "grapheme" }).segment(word))[0]?.segment || ""; }
+    catch (_) { return Array.from(word)[0] || ""; }
+  };
+  const initials = words.length > 1
+    ? `${firstGrapheme(words[0])}${firstGrapheme(words[words.length - 1])}`
+    : Array.from(words[0]).slice(0, 2).join("");
+  return initials.toLocaleUpperCase(getUiLanguage() === "en" ? "en-US" : "my-MM");
+}
+
+function profileDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const locale = getUiLanguage() === "en" ? "en-US" : "my-MM";
+  try { return new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric" }).format(date); }
+  catch (_) { return date.toLocaleDateString(); }
+}
+
+function setProfileProgress(bar, fill, value, maximum) {
+  if (!bar || !fill) return;
+  const safeMaximum = Math.max(0, Number(maximum) || 0);
+  const safeValue = Math.max(0, Number(value) || 0);
+  const percent = safeMaximum ? Math.max(0, Math.min(100, Math.round((safeValue / safeMaximum) * 100))) : 0;
+  fill.style.width = `${percent}%`;
+  bar.setAttribute("aria-valuemax", String(safeMaximum));
+  bar.setAttribute("aria-valuenow", String(Math.min(safeValue, safeMaximum)));
+  return percent;
+}
+
+function renderProfileDashboard(summary = null) {
+  const root = document.querySelector("#profile .profile-page");
+  if (!root) return;
+  const planUsage = window.RedCatPlanUsage;
+  const current = summary || planUsage?.getUsageSummary?.();
+  if (!current) return;
+  const session = planUsage?.getSession?.() || {};
+  const user = session.user || current.user || {};
+  const subscription = session.subscription || {};
+  const localProfile = readLocalProfile();
+  const name = String(localProfile.name || user.name || profileText("defaultName")).trim();
+  const accountEmail = String(localProfile.email || user.email || profileText("defaultEmail")).trim();
+  const nameNode = document.getElementById("profile-name");
+  const emailNode = document.getElementById("profile-email");
+  const accountEmailNode = document.getElementById("profile-account-email");
+  const avatarNode = document.getElementById("profile-avatar");
+  if (nameNode) nameNode.textContent = name || profileText("defaultName");
+  if (emailNode) emailNode.textContent = accountEmail || profileText("defaultEmail");
+  if (accountEmailNode) accountEmailNode.textContent = accountEmail || profileText("defaultEmail");
+  if (avatarNode) avatarNode.textContent = profileInitials(name);
+
+  const planKey = String(current.planKey || current.plan?.key || "free").toLowerCase();
+  const planLabel = planKey === "free" ? profileText("freePlan") : planKey === "paid" ? profileText("paidPlan") : `${current.plan?.name || planKey} ${profileText("planSuffix")}`;
+  const currentPlanName = planKey === "free" ? profileText("freePlanShort") : planKey === "paid" ? profileText("paidPlanShort") : String(current.plan?.name || planKey);
+  const heroPlan = document.getElementById("profile-plan-name");
+  const planNameNode = document.getElementById("profile-current-plan-name");
+  if (heroPlan) heroPlan.textContent = planLabel;
+  if (planNameNode) planNameNode.textContent = currentPlanName;
+
+  const usage = current.usage || {};
+  const dailyLimit = current.plan?.limits?.dailyExports;
+  const weeklyLimit = current.plan?.limits?.weeklyExports;
+  const dailyNode = document.getElementById("usage-daily-count");
+  const weeklyNode = document.getElementById("usage-weekly-count");
+  const totalNode = document.getElementById("usage-total-count");
+  if (totalNode) totalNode.textContent = profileNumberText(profileNumber(usage.totalCount));
+  if (dailyNode) dailyNode.textContent = `${profileNumberText(profileNumber(usage.dailyCount))} / ${dailyLimit == null ? profileText("unlimited") : profileNumberText(profileNumber(dailyLimit))}`;
+  if (weeklyNode) weeklyNode.textContent = `${profileNumberText(profileNumber(usage.weeklyCount))} / ${weeklyLimit == null ? profileText("unlimited") : profileNumberText(profileNumber(weeklyLimit))}`;
+
+  const creditData = subscription.credits && typeof subscription.credits === "object" ? subscription.credits : {};
+  const balance = profileNumber(creditData.balance ?? subscription.creditBalance ?? user.creditBalance ?? root.dataset.creditBalance, 50);
+  const total = profileNumber(creditData.total ?? subscription.creditLimit ?? user.creditLimit ?? root.dataset.creditTotal, 100);
+  const creditValue = `${profileNumberText(balance)} / ${profileNumberText(total)}`;
+  const statCredits = document.getElementById("profile-credit-stat-value");
+  const creditLabel = document.getElementById("profile-credit-label");
+  const creditPercent = document.getElementById("profile-credit-percent");
+  if (statCredits) statCredits.textContent = creditValue;
+  if (creditLabel) creditLabel.textContent = `${creditValue} ${profileText("creditsUnit")}`;
+  const percent = setProfileProgress(document.getElementById("profile-credit-progress"), document.getElementById("profile-credit-fill"), balance, total) ?? 0;
+  setProfileProgress(document.getElementById("profile-stat-credit-progress"), document.getElementById("profile-stat-credit-fill"), balance, total);
+  if (creditPercent) creditPercent.textContent = `${profileNumberText(percent)}%`;
+
+  const summaryNode = document.getElementById("profile-plan-summary");
+  if (summaryNode) summaryNode.textContent = profileText("summaryLine").replace("{{plan}}", planLabel).replace("{{credits}}", creditValue);
+  const renewal = profileDate(subscription.currentPeriodEndsAt || subscription.current_period_ends_at);
+  const renewalNode = document.getElementById("profile-renewal-date");
+  if (renewalNode) renewalNode.textContent = renewal || profileText("noRenewal");
+  const memberSinceValue = user.memberSince || user.member_since || user.createdAt || user.created_at || "";
+  const memberSince = profileDate(memberSinceValue);
+  const heroMember = document.getElementById("profile-member-since");
+  const heroMemberDate = document.getElementById("profile-member-since-value");
+  const detailsMember = document.getElementById("profile-account-member-since");
+  if (heroMember) heroMember.hidden = !memberSince;
+  if (heroMemberDate && memberSince) { heroMemberDate.textContent = memberSince; heroMemberDate.dateTime = new Date(memberSinceValue).toISOString(); }
+  if (detailsMember) {
+    detailsMember.textContent = memberSince || profileText("notAvailable");
+    if (memberSince) detailsMember.dateTime = new Date(memberSinceValue).toISOString();
+    else detailsMember.removeAttribute("datetime");
+  }
+  const verifiedEmail = String(user.email || "").trim().toLowerCase();
+  const isVerified = Boolean(user.emailVerified || user.email_verified) && verifiedEmail !== "" && verifiedEmail === accountEmail.toLowerCase();
+  const verifiedPill = document.getElementById("profile-email-verified");
+  if (verifiedPill) verifiedPill.hidden = !isVerified;
+  const languageNode = document.getElementById("profile-language-value");
+  if (languageNode) languageNode.textContent = profileText(getUiLanguage() === "en" ? "languageEN" : "languageMY");
+}
+
+function showProfileNotice(key) {
+  const notice = document.getElementById("profile-page-notice");
+  if (!notice) return;
+  notice.textContent = profileText(key);
+  notice.hidden = false;
+}
+
+function navigateProfileTo(target) {
+  const allowedTargets = new Set(["dashboard", "api-keys", "history", "buy-credits", "support"]);
+  if (!allowedTargets.has(target)) return;
+  document.querySelector(`.nav-menu li[data-target="${target}"]`)?.click();
+}
+
+function showProfileDialog(dialog) {
+  if (!dialog) return;
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+
+function closeProfileDialog(dialog) {
+  if (!dialog) return;
+  if (typeof dialog.close === "function") dialog.close();
+  else dialog.removeAttribute("open");
+}
+
+function setupProfileDashboard() {
+  const editDialog = document.getElementById("profile-edit-dialog");
+  const deleteDialog = document.getElementById("profile-delete-dialog");
+  const editForm = document.getElementById("profile-edit-form");
+  const editName = document.getElementById("profile-edit-name");
+  const editEmail = document.getElementById("profile-edit-email");
+  const editStatus = document.getElementById("profile-edit-status");
+  const openEdit = document.getElementById("profile-edit-open");
+  const profileName = document.getElementById("profile-name");
+  const profileEmail = document.getElementById("profile-email");
+
+  openEdit?.addEventListener("click", () => {
+    const localProfile = readLocalProfile();
+    if (editName) editName.value = String(localProfile.name || profileName?.textContent || "").trim();
+    if (editEmail) editEmail.value = String(localProfile.email || profileEmail?.textContent || "").trim();
+    if (editStatus) editStatus.textContent = "";
+    showProfileDialog(editDialog);
+    window.setTimeout(() => editName?.focus(), 0);
+  });
+  document.getElementById("profile-edit-close")?.addEventListener("click", () => closeProfileDialog(editDialog));
+  document.getElementById("profile-edit-cancel")?.addEventListener("click", () => closeProfileDialog(editDialog));
+  editDialog?.addEventListener("click", (event) => { if (event.target === editDialog) closeProfileDialog(editDialog); });
+  editForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!editForm.checkValidity()) { editForm.reportValidity(); return; }
+    const localProfile = readLocalProfile();
+    localProfile.name = String(editName?.value || "").trim();
+    localProfile.email = String(editEmail?.value || "").trim();
+    try {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(localProfile));
+    } catch (_) {
+      if (editStatus) editStatus.textContent = profileText("saveFailed");
+      return;
+    }
+    closeProfileDialog(editDialog);
+    renderProfileDashboard();
+    showProfileNotice("savedLocally");
+  });
+
+  document.querySelectorAll("#profile [data-profile-target]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const target = button.dataset.profileTarget;
+      if (button.id === "profile-delete-support") closeProfileDialog(deleteDialog);
+      navigateProfileTo(target);
+    });
+  });
+  document.getElementById("profile-password-change")?.addEventListener("click", (event) => {
+    const note = document.getElementById("profile-password-note");
+    if (note) note.hidden = !note.hidden;
+    event.currentTarget.setAttribute("aria-expanded", String(note ? !note.hidden : false));
+  });
+  document.getElementById("profile-delete-open")?.addEventListener("click", () => showProfileDialog(deleteDialog));
+  document.getElementById("profile-delete-close")?.addEventListener("click", () => closeProfileDialog(deleteDialog));
+  document.getElementById("profile-delete-cancel")?.addEventListener("click", () => closeProfileDialog(deleteDialog));
+  deleteDialog?.addEventListener("click", (event) => { if (event.target === deleteDialog) closeProfileDialog(deleteDialog); });
+  renderProfileDashboard();
+}
+
+document.addEventListener("DOMContentLoaded", setupProfileDashboard);
