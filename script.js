@@ -5259,3 +5259,42 @@ const rcBaseExport=getCaptionExportData;getCaptionExportData=function(prefix){co
 const rcAutoLogo=updateAutoStudioLogoSetting;updateAutoStudioLogoSetting=function(c,v){if(c==="roundCorners"){autoPhotoLogo.roundCorners=Number(v);document.getElementById("auto-logo-round-corners-value")?.replaceChildren(`${Number(v)}px`);const e=document.getElementById("overlay-logo-auto");if(e)e.style.borderRadius=`${Number(v)}px`;return;}rcAutoLogo(c,v);};
 const rcCommLogo=updateCommentaryLogoSetting;updateCommentaryLogoSetting=function(c,v){if(c==="roundCorners"){commentaryPhotoLogo.roundCorners=Number(v);document.getElementById("commentary-logo-round-corners-value")?.replaceChildren(`${Number(v)}px`);const e=document.getElementById("overlay-logo-commentary");if(e)e.style.borderRadius=`${Number(v)}px`;return;}rcCommLogo(c,v);};
 function rcApiToggleSync(){document.querySelectorAll(".api-key-toggle").forEach(b=>{const i=document.getElementById(`${b.dataset.provider}-key-input`);if(!i||b.dataset.rcBound)return;b.dataset.rcBound="1";const sync=()=>{const visible=i.type==="text";b.setAttribute("aria-label",visible?uiText("Hide API key","API key ဖျောက်ရန်"):uiText("Show API key","API key ပြရန်"));b.title=b.getAttribute("aria-label");b.innerHTML=`<i class="fa-solid ${visible?"fa-eye-slash":"fa-eye"}" aria-hidden="true"></i>`;};b.addEventListener("click",()=>requestAnimationFrame(sync));sync();});}document.addEventListener("DOMContentLoaded",()=>{rcApiToggleSync();setTimeout(rcApiToggleSync,0);});
+
+/* Caption regression repair: every wrapper must be a direct child of the preview. */
+function rcRepairCaptionStructure() {
+  const commentaryPreview = document.getElementById("preview-commentary");
+  const commentaryWrapper = document.getElementById("caption-wrapper-commentary");
+  if (commentaryPreview && commentaryWrapper && commentaryWrapper.parentElement !== commentaryPreview) {
+    commentaryPreview.appendChild(commentaryWrapper);
+    commentaryWrapper.classList.add("caption-wrapper");
+  }
+  RC_CAPTION_TYPES.forEach((type) => {
+    const wrapper = document.getElementById(`caption-wrapper-${type}`);
+    if (!wrapper) return;
+    wrapper.classList.add("caption-wrapper");
+    wrapper.style.position = "absolute";
+    wrapper.style.transform = "none";
+    makeDraggable(wrapper);
+    rcRestoreCaption(type);
+  });
+  rcAvailability();
+}
+function setCaptionPositionPreset(type, preset) {
+  const wrapper = document.getElementById(`caption-wrapper-${type}`);
+  const surface = rcSurface(type);
+  if (!wrapper || !surface) return;
+  const toggle = document.getElementById(`toggle-${type}-caption`);
+  if (type !== "commentary" && toggle && !toggle.checked) {
+    toggle.checked = true;
+    toggleCaption(type, true);
+  }
+  if (type === "commentary" && toggle && !toggle.checked) return;
+  const point = RC_PRESET_PCT[preset];
+  const position = point
+    ? { xPct: point[0], yPct: point[1], preset }
+    : { ...rcPosition(type), preset: "custom" };
+  rcSave(type, position);
+  rcUpdatePreset(type, position.preset);
+  rcRestoreCaption(type);
+}
+document.addEventListener("DOMContentLoaded", rcRepairCaptionStructure);
