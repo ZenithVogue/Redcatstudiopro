@@ -9,3 +9,10 @@
 - Added targeted overflow protections: zero-width flex/grid children, wrapping, horizontal tab scrolling, stacked columns below 1024px, and 40px icon controls.
 - Judgment call: auth uses full-page dedicated overlays with an iframe app underlay so existing SPA markup and routes remain untouched.
 - Judgment call: Google OAuth uses a redirect flow rather than a popup to avoid popup blockers and keeps secrets exclusively server-side.
+
+## 2026-12-19 — Studio cohesion and interaction fixes
+- Added ratio-aware caption persistence/export, active-frame pointer/touch clamping, position presets, and clean focus treatment.
+- Added Auto Studio temporary non-exported preview stage, Commentary caption availability guards, shared segmented ratio behavior, and centered portrait/square previews.
+- Matched Auto voice filtering to the language-locked voice model used by Commentary, including search/filter controls.
+- Added live rounded-corner controls for Auto and Commentary photo logos and serialized `logo_corner_radius` export data.
+- Corrected API-key eye visibility semantics and accessible labels/tooltips.

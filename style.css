@@ -7273,3 +7273,20 @@ body.dark-mode .auth-card::before { opacity: .35; }
 @media (max-width: 1024px) { .dashboard-grid { grid-template-columns: minmax(0, 1fr); } .right-column { width: 100%; } }
 @media (max-width: 600px) { .main-content { padding: 16px; } .card { padding: 16px; } .upload-row { flex-direction: column; } .auth-backdrop { padding: 16px; } .auth-card { padding: 24px 16px; border-radius: 16px; } .top-header { align-items: flex-start; gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .auth-card { animation: none; } }
+
+/* Red Cat cohesion pass: shared segmented controls and quiet caption interaction */
+.preview-center-wrap { justify-content: center; align-items: center; }
+.rc-segmented-ratio { width: min(100%, 360px); margin-inline: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 3px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 999px; }
+.rc-segmented-ratio .btn-option { min-width: 0; margin: 0; border: 0; border-radius: 999px; background: transparent; color: var(--text-color); }
+.rc-segmented-ratio .btn-option.active { background: var(--primary-color); color: var(--button-primary-text, #fff); border-color: transparent; }
+.rc-auto-placeholder { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55rem; color: var(--text-muted); background: var(--input-bg); pointer-events: none; text-align: center; padding: 1rem; }
+.rc-auto-placeholder i { font-size: 1.8rem; color: var(--primary-color); }
+.caption-wrapper { outline: none !important; box-shadow: none !important; user-select: none; }
+.caption-wrapper:focus, .caption-wrapper:focus-visible, .caption-wrapper.is-dragging { outline: none !important; box-shadow: none !important; }
+.caption-wrapper.is-dragging { cursor: grabbing; }
+.rc-caption-preset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.rc-caption-preset-grid button { min-height: 2.2rem; padding: .35rem .45rem; border: 1px solid var(--border-color); border-radius: 999px; background: var(--input-bg); color: var(--text-color); cursor: pointer; font: inherit; font-size: .78rem; }
+.rc-caption-preset-grid button.active, .rc-caption-preset-grid button:hover { background: var(--primary-color); color: var(--button-primary-text, #fff); border-color: var(--primary-color); }
+.rc-logo-radius-control { margin-top: .8rem; }
+.api-key-toggle:focus, .api-key-toggle:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+@media (max-width: 600px) { .rc-caption-preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rc-segmented-ratio { width: 100%; } }
