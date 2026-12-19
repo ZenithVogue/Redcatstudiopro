@@ -5234,7 +5234,7 @@ document.addEventListener("DOMContentLoaded", setupProfileDashboard);
 /* ===== Red Cat Studio cohesion pass ===== */
 const RC_CAPTION_RATIO_KEY = "redcat.captionPositions.v2";
 const RC_CAPTION_TYPES = ["dash", "auto", "commentary"];
-const RC_PRESET_PCT = {"top-left":[.02,.02],"top-center":[.5,.02],"top-right":[.98,.02],"middle-left":[.02,.5],center:[.5,.5],"middle-right":[.98,.5],"bottom-left":[.02,.98],"bottom-center":[.5,.98],"bottom-right":[.98,.98]};
+const RC_PRESET_PCT = {"top-left":[.05,.10],"top-center":[.50,.10],"top-right":[.95,.10],"middle-left":[.05,.50],center:[.50,.50],"middle-right":[.95,.50],"bottom-left":[.05,.90],"bottom-center":[.50,.90],"bottom-right":[.95,.90]};
 let rcCaptionStore = {}; try { rcCaptionStore = JSON.parse(localStorage.getItem(RC_CAPTION_RATIO_KEY)||"{}")||{}; } catch (_) {}
 function rcType(t){return t==="dash"?"dash":t==="commentary"?"commentary":"auto";}
 function rcRatio(t){const root=t==="dash"?"dashboard":t==="auto"?"auto-studio":"commentary-studio";return document.querySelector(`#${root} .ratio-group .btn-option.active`)?.dataset.ratio||"16-9";}
@@ -5254,7 +5254,7 @@ function rcInjectPresets(t){const s=document.getElementById(`${t}-caption-settin
 function rcAddRadius(t){const host=t==="auto"?document.querySelector("#auto-studio [data-logo-subsection=photo]"):document.querySelector("#commentary-studio .commentary-studio-logo-card");if(!host||host.querySelector(`[data-rc-logo-radius="${t}"]`))return;const g=document.createElement("div");g.className="logo-setting-group rc-logo-radius-control";g.dataset.rcLogoRadius=t;g.innerHTML=`<label class="section-label" for="${t}-logo-round-corners"><span data-en="Rounded corners" data-mm="ထောင့်ဝိုင်းမှု">Rounded corners</span><output id="${t}-logo-round-corners-value">0px</output></label><div class="slider-group"><input id="${t}-logo-round-corners" type="range" min="0" max="80" value="0" oninput="update${t==="auto"?"AutoStudio":"Commentary"}LogoSetting('roundCorners',this.value)"></div>`;host.append(g);}
 function rcRatios(){document.querySelectorAll(".ratio-group").forEach(g=>{g.classList.add("rc-segmented-ratio");g.querySelectorAll(".btn-option").forEach(b=>{b.setAttribute("role","radio");b.onclick=()=>{g.querySelectorAll(".btn-option").forEach(x=>{x.classList.toggle("active",x===b);x.setAttribute("aria-pressed",String(x===b));});const p=document.getElementById(g.dataset.targetPreview);if(p)p.className=`video-preview ratio-${b.dataset.ratio}`;rcRestoreCaption(g.closest("#commentary-studio")?"commentary":g.closest("#auto-studio")?"auto":"dash");};});});}
 function rcAutoVoiceControls(){const panel=document.querySelector('[data-voice-panel="auto"]');if(!panel||panel.querySelector('.rc-auto-voice-tools'))return;const tools=document.createElement('div');tools.className='rc-auto-voice-tools voice-filter-row';const select=document.createElement('select');select.id='voice-language-auto';select.className='input-field';[['my','မြန်မာ'],['en','English'],['th','ไทย']].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;select.append(o);});select.onchange=()=>selectVoiceLanguage('auto',select.value);const search=document.createElement('input');search.id='voice-search-auto';search.className='input-field';search.type='search';search.placeholder='Search voices';search.oninput=()=>searchVoices('auto',search.value);tools.append(select,search);['all','male','female'].forEach(f=>{const b=document.createElement('button');b.type='button';b.className='voice-filter-button'+(f==='all'?' active':'');b.dataset.voiceFilter=f;b.textContent=f[0].toUpperCase()+f.slice(1);b.onclick=()=>setVoiceFilter('auto',f,b);tools.append(b);});panel.querySelector('.voice-picker')?.prepend(tools);}
-function rcInit(){rcAutoVoiceControls();rcEnsureAutoPlaceholder();rcInjectPresets("auto");rcInjectPresets("commentary");rcAddRadius("auto");rcAddRadius("commentary");rcRatios();RC_CAPTION_TYPES.forEach(t=>{const e=document.getElementById(`caption-wrapper-${t}`);if(e){makeDraggable(e);e.style.outline="none";rcRestoreCaption(t);}});rcAvailability();}document.addEventListener("DOMContentLoaded",rcInit);window.addEventListener("resize",()=>RC_CAPTION_TYPES.forEach(rcRestoreCaption));new MutationObserver(()=>rcAvailability()).observe(document.getElementById("preview-commentary")||document.body,{childList:true,subtree:true});
+function rcInit(){rcAutoVoiceControls();rcEnsureAutoPlaceholder();rcInjectPresets("auto");rcInjectPresets("commentary");rcAddRadius("auto");rcAddRadius("commentary");rcRatios();RC_CAPTION_TYPES.forEach(t=>{const e=document.getElementById(`caption-wrapper-${t}`);if(e){e.style.outline="none";rcRestoreCaption(t);}});rcAvailability();}document.addEventListener("DOMContentLoaded",rcInit);window.addEventListener("resize",()=>RC_CAPTION_TYPES.forEach(rcRestoreCaption));new MutationObserver(()=>rcAvailability()).observe(document.getElementById("preview-commentary")||document.body,{childList:true,subtree:true});
 const rcBaseExport=getCaptionExportData;getCaptionExportData=function(prefix){const d=rcBaseExport(prefix),t=prefix==="dash"?"dash":prefix==="commentary"?"commentary":"auto",p=rcPosition(t);d.position={x:p.xPct,y:p.yPct,xPct:p.xPct,yPct:p.yPct,preset:p.preset,ratio:rcRatio(t)};d.x=p.xPct;d.y=p.yPct;d.ratio=rcRatio(t);d.position_preset=p.preset;return d;};
 const rcAutoLogo=updateAutoStudioLogoSetting;updateAutoStudioLogoSetting=function(c,v){if(c==="roundCorners"){autoPhotoLogo.roundCorners=Number(v);document.getElementById("auto-logo-round-corners-value")?.replaceChildren(`${Number(v)}px`);const e=document.getElementById("overlay-logo-auto");if(e)e.style.borderRadius=`${Number(v)}px`;return;}rcAutoLogo(c,v);};
 const rcCommLogo=updateCommentaryLogoSetting;updateCommentaryLogoSetting=function(c,v){if(c==="roundCorners"){commentaryPhotoLogo.roundCorners=Number(v);document.getElementById("commentary-logo-round-corners-value")?.replaceChildren(`${Number(v)}px`);const e=document.getElementById("overlay-logo-commentary");if(e)e.style.borderRadius=`${Number(v)}px`;return;}rcCommLogo(c,v);};
@@ -5274,7 +5274,6 @@ function rcRepairCaptionStructure() {
     wrapper.classList.add("caption-wrapper");
     wrapper.style.position = "absolute";
     wrapper.style.transform = "none";
-    makeDraggable(wrapper);
     rcRestoreCaption(type);
   });
   rcAvailability();
@@ -5316,3 +5315,104 @@ function rcSave(type, position) {
     localStorage.setItem(CAPTION_POSITION_KEYS[section], JSON.stringify(normalized));
   } catch (_) {}
 }
+
+/* Final caption interaction: delegated preview pointer handling and shared anchor renderer. */
+function rcCaptionFrame(preview) {
+  return rcBounds(preview);
+}
+function rcApplyCaptionPosition(type, position) {
+  const wrapper = document.getElementById(`caption-wrapper-${type}`);
+  const preview = document.getElementById(`preview-${type === "dash" ? "dashboard" : type === "auto" ? "autostudio" : "commentary"}`);
+  if (!wrapper || !preview) return;
+  const frame = rcCaptionFrame(preview);
+  const width = Math.max(1, frame.width);
+  const height = Math.max(1, frame.height);
+  const halfW = wrapper.getBoundingClientRect().width / 2;
+  const halfH = wrapper.getBoundingClientRect().height / 2;
+  const minX = halfW / width;
+  const maxX = 1 - minX;
+  const minY = halfH / height;
+  const maxY = 1 - minY;
+  const rawX = Number(position.xPct);
+  const rawY = Number(position.yPct);
+  const xPct = Math.max(minX, Math.min(maxX, Number.isFinite(rawX) ? rawX : 0.5));
+  const yPct = Math.max(minY, Math.min(maxY, Number.isFinite(rawY) ? rawY : 0.5));
+  const next = { xPct, yPct, preset: position.preset || "custom" };
+  wrapper.style.position = "absolute";
+  wrapper.style.left = `${xPct * 100}%`;
+  wrapper.style.top = `${yPct * 100}%`;
+  wrapper.style.right = "auto";
+  wrapper.style.bottom = "auto";
+  wrapper.style.transform = "translate(-50%, -50%)";
+  rcSave(type, next);
+  rcUpdatePreset(type, next.preset);
+}
+function rcRestoreCaption(type) {
+  const wrapper = document.getElementById(`caption-wrapper-${type}`);
+  const preview = document.getElementById(`preview-${type === "dash" ? "dashboard" : type === "auto" ? "autostudio" : "commentary"}`);
+  if (!wrapper || !preview || !rcSurface(type)) return;
+  const position = rcPosition(type);
+  wrapper.style.display = document.getElementById(`toggle-${type}-caption`)?.checked ? "block" : "none";
+  requestAnimationFrame(() => rcApplyCaptionPosition(type, position));
+}
+function rcBindDelegatedCaptionDrag(type) {
+  const preview = document.getElementById(`preview-${type === "dash" ? "dashboard" : type === "auto" ? "autostudio" : "commentary"}`);
+  if (!preview || preview.dataset.captionDelegated === "true") return;
+  preview.dataset.captionDelegated = "true";
+  preview.style.position = "relative";
+  preview.addEventListener("pointerdown", (event) => {
+    const wrapper = event.target.closest(`#caption-wrapper-${type}`);
+    if (!wrapper || !rcSurface(type)) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
+    const frame = rcCaptionFrame(preview);
+    const previewRect = preview.getBoundingClientRect();
+    const wrapperRect = wrapper.getBoundingClientRect();
+    const grabOffsetX = event.clientX - (wrapperRect.left + wrapperRect.width / 2);
+    const grabOffsetY = event.clientY - (wrapperRect.top + wrapperRect.height / 2);
+    const state = { pointerId: event.pointerId, grabOffsetX, grabOffsetY };
+    preview.dataset.captionDragging = "true";
+    wrapper.classList.add("is-dragging");
+    try { preview.setPointerCapture(event.pointerId); } catch (_) {}
+    const move = (moveEvent) => {
+      if (moveEvent.pointerId !== state.pointerId) return;
+      moveEvent.preventDefault();
+      const x = moveEvent.clientX - state.grabOffsetX - previewRect.left - frame.left;
+      const y = moveEvent.clientY - state.grabOffsetY - previewRect.top - frame.top;
+      const xPct = x / Math.max(1, frame.width);
+      const yPct = y / Math.max(1, frame.height);
+      rcApplyCaptionPosition(type, { xPct, yPct, preset: "custom" });
+    };
+    const end = (endEvent) => {
+      if (endEvent.pointerId !== state.pointerId) return;
+      preview.removeEventListener("pointermove", move);
+      preview.removeEventListener("pointerup", end);
+      preview.removeEventListener("pointercancel", end);
+      wrapper.classList.remove("is-dragging");
+      preview.dataset.captionDragging = "false";
+      try { preview.releasePointerCapture(endEvent.pointerId); } catch (_) {}
+    };
+    preview.addEventListener("pointermove", move);
+    preview.addEventListener("pointerup", end);
+    preview.addEventListener("pointercancel", end);
+  });
+}
+function setCaptionPositionPreset(type, preset) {
+  const wrapper = document.getElementById(`caption-wrapper-${type}`);
+  if (!wrapper || !rcSurface(type)) return;
+  const toggle = document.getElementById(`toggle-${type}-caption`);
+  if (type !== "commentary" && toggle && !toggle.checked) {
+    toggle.checked = true;
+    toggleCaption(type, true);
+  }
+  if (type === "commentary" && toggle && !toggle.checked) return;
+  const point = RC_PRESET_PCT[preset];
+  rcApplyCaptionPosition(type, point ? { xPct: point[0], yPct: point[1], preset } : { ...rcPosition(type), preset: "custom" });
+}
+function rcBindFinalCaptionInteractions() {
+  RC_CAPTION_TYPES.forEach((type) => {
+    rcBindDelegatedCaptionDrag(type);
+    rcRestoreCaption(type);
+  });
+}
+document.addEventListener("DOMContentLoaded", rcBindFinalCaptionInteractions);

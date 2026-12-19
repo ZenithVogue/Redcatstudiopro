@@ -7290,3 +7290,7 @@ body.dark-mode .auth-card::before { opacity: .35; }
 .rc-logo-radius-control { margin-top: .8rem; }
 .api-key-toggle:focus, .api-key-toggle:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
 @media (max-width: 600px) { .rc-caption-preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rc-segmented-ratio { width: 100%; } }
+
+/* Caption interaction affordance: no selection ring, pointer events stay on the overlay. */
+.caption-wrapper { pointer-events: auto; transform: translate(-50%, -50%); }
+.caption-wrapper:active, .caption-wrapper:focus, .caption-wrapper:focus-visible { outline: none !important; box-shadow: none !important; }
