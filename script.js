@@ -5298,3 +5298,21 @@ function setCaptionPositionPreset(type, preset) {
   rcRestoreCaption(type);
 }
 document.addEventListener("DOMContentLoaded", rcRepairCaptionStructure);
+
+/* Keep documented section keys in sync with the ratio-aware caption store. */
+function rcSave(type, position) {
+  const section = rcType(type);
+  const ratio = rcRatio(section);
+  const normalized = {
+    xPct: Math.max(0, Math.min(1, Number(position.xPct) || 0)),
+    yPct: Math.max(0, Math.min(1, Number(position.yPct) || 0)),
+    preset: position.preset || "custom",
+  };
+  rcCaptionStore[section] = rcCaptionStore[section] || {};
+  rcCaptionStore[section][ratio] = normalized;
+  captionPositions[section] = normalized;
+  try {
+    localStorage.setItem(RC_CAPTION_RATIO_KEY, JSON.stringify(rcCaptionStore));
+    localStorage.setItem(CAPTION_POSITION_KEYS[section], JSON.stringify(normalized));
+  } catch (_) {}
+}
