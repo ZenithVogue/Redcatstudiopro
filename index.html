@@ -413,18 +413,11 @@
                       <input type="range" id="dashboard-foreground-size" min="60" max="100" step="1" value="80" disabled oninput="updateDashboardPreviewEffects()" />
                     </div>
                   </div>
-                  <span class="section-label"><span data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span></span>
-                  <div
-                    class="btn-group ratio-group"
-                    data-target-preview="preview-dashboard"
-                    role="group"
-                    aria-label="Video ratio"
-                    data-en-aria-label="Video ratio"
-                    data-mm-aria-label="ဗီဒီယို အချိုး"
-                  >
-                    <button class="btn-option active" type="button" data-ratio="16-9" aria-pressed="true">16:9</button>
-                    <button class="btn-option" type="button" data-ratio="9-16" aria-pressed="false">9:16</button>
-                    <button class="btn-option" type="button" data-ratio="1-1" aria-pressed="false">1:1</button>
+                  <div class="video-ratio-control">
+                    <span class="section-label" data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span>
+                    <div class="btn-group ratio-group video-ratio-group" data-target-preview="preview-dashboard" role="group" aria-label="Video ratio" data-en="Video ratio" data-mm="ဗီဒီယို အချိုး" data-en-aria-label="Video ratio" data-mm-aria-label="ဗီဒီယို အချိုး">
+                      <button type="button" class="btn-option active" data-ratio="16-9" aria-pressed="true">16:9</button><button type="button" class="btn-option" data-ratio="9-16" aria-pressed="false">9:16</button><button type="button" class="btn-option" data-ratio="1-1" aria-pressed="false">1:1</button>
+                    </div>
                   </div>
                   <div class="toggle-feature crop-fill-toggle">
                     <span id="crop-fill-label" data-en="Crop to Fill" data-mm="ဖြတ်တောက်မည်">ဖြတ်တောက်မည်</span>
@@ -923,12 +916,10 @@
                         <span data-i18n="autoStudio.generateIdeas">Generate Title Ideas</span>
                       </button>
                     </div>
-                    <div class="auto-studio-ratio-control">
-                      <span class="section-label"><span data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span></span>
-                      <div class="btn-group ratio-group" data-target-preview="preview-autostudio">
-                        <div class="btn-option active" data-ratio="16-9">16:9</div>
-                        <div class="btn-option" data-ratio="9-16">9:16</div>
-                        <div class="btn-option" data-ratio="1-1">1:1</div>
+                    <div class="video-ratio-control">
+                      <span class="section-label" data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span>
+                      <div class="btn-group ratio-group video-ratio-group" data-target-preview="preview-autostudio" role="group" aria-label="Video ratio" data-en="Video ratio" data-mm="ဗီဒီယို အချိုး" data-en-aria-label="Video ratio" data-mm-aria-label="ဗီဒီယို အချိုး">
+                        <button type="button" class="btn-option active" data-ratio="16-9" aria-pressed="true">16:9</button><button type="button" class="btn-option" data-ratio="9-16" aria-pressed="false">9:16</button><button type="button" class="btn-option" data-ratio="1-1" aria-pressed="false">1:1</button>
                       </div>
                     </div>
                   </div>
@@ -1218,9 +1209,9 @@
                     <button type="button" class="commentary-mode-button selected" data-mode="auto" aria-pressed="true" onclick="setCommentaryMode('auto')"><span data-en="AI Auto" data-mm="AI ဖြင့် အလိုအလျောက်">AI Auto</span></button>
                     <button type="button" class="commentary-mode-button" data-mode="original" aria-pressed="false" onclick="setCommentaryMode('original')"><span data-en="Original Video" data-mm="ဗီဒီယိုထဲကအတိုင်း">Original Video</span></button>
                   </fieldset>
-                  <div class="auto-studio-ratio-control commentary-ratio-control">
+                  <div class="video-ratio-control">
                     <span class="section-label" data-en="Video Ratio" data-mm="ဗီဒီယို အချိုး">Video Ratio</span>
-                    <div class="btn-group ratio-group commentary-ratio-group" data-target-preview="preview-commentary" role="group" aria-label="Video ratio">
+                    <div class="btn-group ratio-group video-ratio-group" data-target-preview="preview-commentary" role="group" aria-label="Video ratio" data-en="Video ratio" data-mm="ဗီဒီယို အချိုး" data-en-aria-label="Video ratio" data-mm-aria-label="ဗီဒီယို အချိုး">
                       <button type="button" class="btn-option active" data-ratio="16-9" aria-pressed="true">16:9</button><button type="button" class="btn-option" data-ratio="9-16" aria-pressed="false">9:16</button><button type="button" class="btn-option" data-ratio="1-1" aria-pressed="false">1:1</button>
                     </div>
                   </div>
