@@ -7299,6 +7299,11 @@ body.dark-mode .auth-card::before { opacity: .35; }
 #preview-dashboard .caption-wrapper,
 #preview-autostudio .caption-wrapper,
 #preview-commentary .caption-wrapper {
+  width: max-content !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
   top: var(--rc-caption-top, 50%) !important;
   right: auto !important;
   bottom: auto !important;
