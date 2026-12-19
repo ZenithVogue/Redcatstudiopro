@@ -10,7 +10,7 @@
 
 - `node --check script.js` and `git diff --check` passed.
 - HTML structure check confirmed three shared controls, the English and Burmese labels, all three ratios, and one initially pressed option per group.
-- Browser checks confirmed left-aligned labels, 44px button heights, 10px corners, 600 font weight, white active text on the gradient, 2px focus rings, `aria-pressed` updates, ratio preview changes, and no browser errors in both themes and both languages.
+- Browser checks confirmed left-aligned labels, 44px button heights, 10px corners, 600 font weight, white active text on the gradient, 2px focus rings, `aria-pressed` updates, ratio preview changes, and no interaction-time errors in either theme or language. One unrelated page-load 404 for `assets/payments/kpay-qr.png` was observed.
 - Chromium screenshot at 375px width confirmed the Dashboard ratio buttons fit without horizontal scrolling.
 
 ## Manual checklist
