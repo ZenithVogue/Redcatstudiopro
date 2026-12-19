@@ -7294,3 +7294,15 @@ body.dark-mode .auth-card::before { opacity: .35; }
 /* Caption interaction affordance: no selection ring, pointer events stay on the overlay. */
 .caption-wrapper { pointer-events: auto; transform: translate(-50%, -50%); }
 .caption-wrapper:active, .caption-wrapper:focus, .caption-wrapper:focus-visible { outline: none !important; box-shadow: none !important; }
+
+/* The older centered-caption rule uses !important; these variables keep drag/preset state authoritative. */
+#preview-dashboard .caption-wrapper,
+#preview-autostudio .caption-wrapper,
+#preview-commentary .caption-wrapper {
+  top: var(--rc-caption-top, 50%) !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: var(--rc-caption-left, 50%) !important;
+  transform: translate(-50%, -50%) !important;
+  cursor: move !important;
+}

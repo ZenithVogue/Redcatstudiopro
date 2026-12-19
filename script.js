@@ -5339,6 +5339,8 @@ function rcApplyCaptionPosition(type, position) {
   const yPct = Math.max(minY, Math.min(maxY, Number.isFinite(rawY) ? rawY : 0.5));
   const next = { xPct, yPct, preset: position.preset || "custom" };
   wrapper.style.position = "absolute";
+  wrapper.style.setProperty("--rc-caption-left", `${xPct * 100}%`);
+  wrapper.style.setProperty("--rc-caption-top", `${yPct * 100}%`);
   wrapper.style.left = `${xPct * 100}%`;
   wrapper.style.top = `${yPct * 100}%`;
   wrapper.style.right = "auto";
