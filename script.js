@@ -539,10 +539,10 @@ const DASHBOARD_AUDIO_BULK_KEY = "redcat.audioBulk";
 let dashboardAudios = [];
 let dashboardAudioBulk = { volume: 1, speed: 1 };
 function formatAudioDuration(seconds) { if (!Number.isFinite(seconds) || seconds <= 0) return "—"; const total = Math.round(seconds); return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`; }
-function getDashboardAudioTotalDuration() { return dashboardAudios.reduce((total, item) => { const override = item.override; const speed = Number(override?.speed || dashboardAudioBulk.speed || 1); return total + (Number(item.duration) || 0) / speed; }, 0); }
+function getDashboardAudioTotalDuration() { return dashboardAudios.reduce((total, item) => { const speed = Number(item.override?.speed ?? 1) * Number(dashboardAudioBulk.speed || 1); return total + (Number(item.duration) || 0) / speed; }, 0); }
 function showDashboardAudioError(message) { const node = document.getElementById("dashboard-audio-error"); if (node) { node.textContent = message || ""; node.hidden = !message; } }
 function persistDashboardAudioOrder() { try { localStorage.setItem(DASHBOARD_AUDIOS_KEY, JSON.stringify(dashboardAudios.map((item) => ({ name: item.file.name, duration: item.duration, override: item.override || null })))); localStorage.setItem(DASHBOARD_AUDIO_BULK_KEY, JSON.stringify(dashboardAudioBulk)); } catch (_) {} }
-function updateDashboardAudioTotal() { const total = getDashboardAudioTotalDuration(); const node = document.getElementById("dashboard-audio-total"); if (node) node.textContent = `${uiText("Total", "စုစုပေါင်း")}: ${formatAudioDuration(total)}`; const player = document.getElementById("dash-audio"); if (player && dashboardAudios[0] && !player.src) player.src = dashboardAudios[0].url; updateDashboardAudioTimeline(); }
+function updateDashboardAudioTotal() { const total = getDashboardAudioTotalDuration(); const node = document.getElementById("dashboard-audio-total"); if (node) node.textContent = `${uiText("Total", "စုစုပေါင်း")}: ${formatAudioDuration(total)}`; const player = document.getElementById("dash-audio"); if (player && dashboardAudios[0] && !player.src) player.src = dashboardAudios[0].url; document.querySelectorAll(".dashboard-audio-preview").forEach((preview, index) => { const item = dashboardAudios[index]; if (!item) return; preview.playbackRate = Math.min(4, Math.max(.25, Number(item.override?.speed ?? 1) * Number(dashboardAudioBulk.speed || 1))); preview.volume = Math.min(1, Math.max(0, Number(item.override?.volume ?? 1) * Number(dashboardAudioBulk.volume ?? 1))); }); updateDashboardAudioTimeline(); }
 function moveDashboardAudio(from, to) { if (from < 0 || to < 0 || to >= dashboardAudios.length || from === to) return; const [item] = dashboardAudios.splice(from, 1); dashboardAudios.splice(to, 0, item); renderDashboardAudios(); persistDashboardAudioOrder(); }
 function removeDashboardAudio(index) { const item = dashboardAudios[index]; if (item?.url) URL.revokeObjectURL(item.url); dashboardAudios.splice(index, 1); renderDashboardAudios(); persistDashboardAudioOrder(); updateDashboardAudioTotal(); updateWorkflowFromUploads(); }
 function renderDashboardAudios() {
@@ -558,7 +558,7 @@ function renderDashboardAudios() {
     const actions = document.createElement("div"); actions.className = "dashboard-audio-row-actions";
     const up = document.createElement("button"); up.type = "button"; up.className = "btn-sm"; up.textContent = "↑"; up.disabled = index === 0; up.onclick = () => moveDashboardAudio(index, index - 1);
     const down = document.createElement("button"); down.type = "button"; down.className = "btn-sm"; down.textContent = "↓"; down.disabled = index === dashboardAudios.length - 1; down.onclick = () => moveDashboardAudio(index, index + 1);
-    const overrideToggle = document.createElement("button"); overrideToggle.type = "button"; overrideToggle.className = "btn-sm dashboard-audio-override-toggle"; overrideToggle.textContent = uiText("Adjust this segment", "ဒီအပိုင်းကို သီးသန့်ချိန်ညှိမည်"); overrideToggle.setAttribute("aria-expanded", String(Boolean(item.override))); overrideToggle.onclick = () => { item.override = item.override ? null : { volume: dashboardAudioBulk.volume, speed: dashboardAudioBulk.speed }; renderDashboardAudios(); persistDashboardAudioOrder(); updateDashboardAudioTotal(); };
+    const overrideToggle = document.createElement("button"); overrideToggle.type = "button"; overrideToggle.className = "btn-sm dashboard-audio-override-toggle"; overrideToggle.textContent = uiText("Adjust this segment", "ဒီအပိုင်းကို သီးသန့်ချိန်ညှိမည်"); overrideToggle.setAttribute("aria-expanded", String(Boolean(item.override))); overrideToggle.onclick = () => { item.override = item.override ? null : { volume: 1, speed: 1 }; renderDashboardAudios(); persistDashboardAudioOrder(); updateDashboardAudioTotal(); };
     const remove = document.createElement("button"); remove.type = "button"; remove.className = "dashboard-visual-remove"; remove.textContent = "×"; remove.onclick = () => removeDashboardAudio(index);
     actions.append(up, down, overrideToggle, remove); row.append(number, details, preview, actions);
     if (item.override) { const panel = document.createElement("div"); panel.className = "dashboard-audio-override-panel"; panel.innerHTML = `<label>${uiText("Volume", "အသံအတိုးအကျယ်")} <output>${Math.round(item.override.volume * 100)}%</output><input type="range" min="0" max="2" step="0.01" value="${item.override.volume}"></label><label>${uiText("Speed", "အမြန်နှုန်း")} <output>${Number(item.override.speed).toFixed(1)}x</output><input type="range" min="0.5" max="2" step="0.1" value="${item.override.speed}"></label>`; const inputs = panel.querySelectorAll("input"); inputs[0].oninput = (event) => { item.override.volume = Number(event.target.value); renderDashboardAudios(); persistDashboardAudioOrder(); updateDashboardAudioTotal(); }; inputs[1].oninput = (event) => { item.override.speed = Number(event.target.value); renderDashboardAudios(); persistDashboardAudioOrder(); updateDashboardAudioTotal(); }; row.appendChild(panel); }
@@ -576,8 +576,8 @@ async function addDashboardAudioFiles(fileList) {
   renderDashboardAudios(); persistDashboardAudioOrder(); showDraftSaved(); updateWorkflowFromUploads();
 }
 function setupDashboardAudioControls() {
-  try { const saved = JSON.parse(localStorage.getItem(DASHBOARD_AUDIO_BULK_KEY) || "{}"); dashboardAudioBulk.volume = Math.min(2, Math.max(0, Number(saved.volume) || 1)); dashboardAudioBulk.speed = Math.min(2, Math.max(.5, Number(saved.speed) || 1)); } catch (_) {}
-  const volume = document.getElementById("dashboard-audio-bulk-volume"); const speed = document.getElementById("dashboard-audio-bulk-speed"); const update = () => { dashboardAudioBulk.volume = Number(volume?.value || 1); dashboardAudioBulk.speed = Number(speed?.value || 1); const vo = document.getElementById("dashboard-audio-bulk-volume-value"); const so = document.getElementById("dashboard-audio-bulk-speed-value"); if (vo) vo.textContent = `${Math.round(dashboardAudioBulk.volume * 100)}%`; if (so) so.textContent = `${dashboardAudioBulk.speed.toFixed(1)}x`; persistDashboardAudioOrder(); updateDashboardAudioTotal(); }; if (volume) { volume.value = String(dashboardAudioBulk.volume); volume.addEventListener("input", update); } if (speed) { speed.value = String(dashboardAudioBulk.speed); speed.addEventListener("input", update); } update(); }
+  try { const saved = JSON.parse(localStorage.getItem(DASHBOARD_AUDIO_BULK_KEY) || "{}"); if (Number.isFinite(Number(saved.volume))) dashboardAudioBulk.volume = Math.min(2, Math.max(0, Number(saved.volume))); if (Number.isFinite(Number(saved.speed))) dashboardAudioBulk.speed = Math.min(2, Math.max(.5, Number(saved.speed))); } catch (_) {}
+  const volume = document.getElementById("dashboard-audio-bulk-volume"); const speed = document.getElementById("dashboard-audio-bulk-speed"); const update = () => { dashboardAudioBulk.volume = Number(volume?.value ?? 1); dashboardAudioBulk.speed = Number(speed?.value ?? 1); const vo = document.getElementById("dashboard-audio-bulk-volume-value"); const so = document.getElementById("dashboard-audio-bulk-speed-value"); if (vo) vo.textContent = `${Math.round(dashboardAudioBulk.volume * 100)}%`; if (so) so.textContent = `${dashboardAudioBulk.speed.toFixed(1)}x`; persistDashboardAudioOrder(); updateDashboardAudioTotal(); }; if (volume) { volume.value = String(dashboardAudioBulk.volume); volume.addEventListener("input", update); } if (speed) { speed.value = String(dashboardAudioBulk.speed); speed.addEventListener("input", update); } update(); }
 document.addEventListener("DOMContentLoaded", setupDashboardAudioControls);
 
 function loadAudio(input, playerBoxId, audioId) {
@@ -1611,6 +1611,8 @@ function updateVoiceValue(type, value, studio = "auto") {
     if (slider) slider.value = String(amount);
     if (output) output.textContent = `${amount.toFixed(1)}x`;
     if (previewAudioObj) previewAudioObj.playbackRate = amount;
+    const generatedPlayer = document.getElementById(`tts-audio-${studio}`);
+    if (generatedPlayer) generatedPlayer.playbackRate = amount;
     try { localStorage.setItem(AUDIO_SPEED_KEY, String(amount)); } catch (_) {}
   } else if (type === "pitch") {
     const slider = document.getElementById(`voice-pitch-slider-${studio}`);
@@ -1690,7 +1692,11 @@ async function generateVoice(studio = "dash") {
     player.dataset.objectUrl = audioUrl;
     player.dataset.audioFilename = "generated-voice.mp3";
     player.src = audioUrl;
+    const speedId = suffix === "auto" ? "voice-speed-slider-auto" : suffix === "commentary" ? "voice-speed-slider-commentary" : "dash-audio-speed";
+    player.playbackRate = Number(document.getElementById(speedId)?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
     if (studio === "commentary") player.volume = Math.min(1, Math.max(0, Number(document.getElementById("voice-volume-slider-commentary")?.value ?? 100) / 100));
+    else if (studio === "dash") player.volume = Math.min(1, Math.max(0, Number(document.getElementById("dash-audio-volume")?.value ?? 1)));
+    else { const volumeSlider = document.getElementById("voice-volume-slider-auto"); if (volumeSlider) player.volume = Math.min(1, Math.max(0, Number(volumeSlider.value) / (Number(volumeSlider.max) > 2 ? 100 : 1))); }
     player.hidden = false;
     player.load();
     const voiceNote = suffix === "dash" ? document.getElementById("tts-audio-dash-note") : null;
@@ -3004,7 +3010,9 @@ async function generateAutoStudioVideo() {
       const formData = appendGeminiKey(new FormData());
       formData.append("mode", workflowMode);
       formData.append("content", content);
-      formData.append("volume", "1");
+      const autoVolumeSlider = document.getElementById("voice-volume-slider-auto");
+      const autoVolume = autoVolumeSlider ? Number(autoVolumeSlider.value) / (Number(autoVolumeSlider.max) > 2 ? 100 : 1) : 1;
+      formData.append("volume", String(Math.min(2, Math.max(0, autoVolume))));
       // The selected idea title is UI-only; send the reviewed script separately when in category mode.
       if (workflowMode === "category" && categoryScript) formData.append("script", categoryScript);
       formData.append("voice", getEdgeTtsVoiceId(selectedVoice));
@@ -3170,6 +3178,9 @@ async function generateVideoProcess(studio) {
         const speedInput = document.getElementById(prefix === "auto" ? "voice-speed-slider-auto" : prefix === "commentary" ? "voice-speed-slider-commentary" : "dash-audio-speed");
         const exportSpeed = Number(speedInput?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
         formData.append("speed", String(Math.min(2, Math.max(0.5, exportSpeed))));
+        const volumeInput = document.getElementById(prefix === "commentary" ? "voice-volume-slider-commentary" : prefix === "auto" ? "voice-volume-slider-auto" : "dash-audio-volume");
+        const rawVolume = volumeInput ? Number(volumeInput.value) / (Number(volumeInput.max) > 2 ? 100 : 1) : 1;
+        formData.append("volume", String(Math.min(2, Math.max(0, rawVolume))));
 
         console.log("Sending request to:", API_URL);
         const response = await fetch(API_URL, {
@@ -4480,7 +4491,9 @@ generateVideoProcess = async function(studio) {
       form.append("watermark_position", "bottom-right"); form.append("watermark_opacity", "0.5"); form.append("watermark_color", "#ffffff");
       const speed = dashboardAudios.length ? dashboardAudioBulk.speed : Number(document.getElementById("dash-audio-speed")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
       form.append("speed", String(Math.min(2, Math.max(.5, speed))));
-      if (dashboardAudios.length) form.append("volume", String(Math.min(2, Math.max(0, dashboardAudioBulk.volume))));
+      const singleVolume = Number(document.getElementById("dash-audio-volume")?.value ?? 1);
+      const volume = dashboardAudios.length ? dashboardAudioBulk.volume : singleVolume;
+      form.append("volume", String(Math.min(2, Math.max(0, volume))));
       const preview = document.getElementById("preview-dashboard"); const status = showRenderStatus(preview);
       try {
         const response = await fetch(API_URL, { method: "POST", body: form });
