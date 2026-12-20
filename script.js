@@ -3007,7 +3007,7 @@ async function generateAutoStudioVideo() {
       const voiceState = getVoicePanelState("auto");
       const selectedVoice = Object.values(voiceData).flat().find((voice) => voice.id === voiceState.selectedVoice) || voiceData.my[0];
       const ratio = document.querySelector("#auto-studio .ratio-group .btn-option.active")?.dataset.ratio || "16-9";
-      const formData = appendGeminiKey(new FormData());
+      const formData = new FormData();
       formData.append("mode", workflowMode);
       formData.append("content", content);
       const autoVolumeSlider = document.getElementById("voice-volume-slider-auto");

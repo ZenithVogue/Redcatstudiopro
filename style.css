@@ -7368,7 +7368,9 @@ body.dark-mode .auth-card::before { opacity: .35; }
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 22%, transparent);
 }
 
-/* Commentary uses the ratio buttons directly; remove the redundant segmented wrapper chrome. */
+/* All studios use the ratio buttons directly; remove redundant segmented wrapper chrome. */
+#dashboard .ratio-group,
+#auto-studio .ratio-group,
 #commentary-studio .commentary-ratio-group {
   padding: 0;
   border: 0;
