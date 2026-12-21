@@ -47,6 +47,8 @@ function changeLanguage(lang) {
   if (typeof refreshVoicePanels === "function") refreshVoicePanels();
   if (typeof refreshPlanUsageUI === "function") refreshPlanUsageUI();
   if (typeof renderDashboardVisuals === "function") renderDashboardVisuals();
+  if (typeof renderCaptionPreviews === "function") renderCaptionPreviews();
+  if (typeof refreshVoiceControlAvailability === "function") refreshVoiceControlAvailability();
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -544,7 +546,7 @@ function showDashboardAudioError(message) { const node = document.getElementById
 function persistDashboardAudioOrder() { try { localStorage.setItem(DASHBOARD_AUDIOS_KEY, JSON.stringify(dashboardAudios.map((item) => ({ name: item.file.name, duration: item.duration, override: item.override || null })))); localStorage.setItem(DASHBOARD_AUDIO_BULK_KEY, JSON.stringify(dashboardAudioBulk)); } catch (_) {} }
 function updateDashboardAudioTotal() { const total = getDashboardAudioTotalDuration(); const node = document.getElementById("dashboard-audio-total"); if (node) node.textContent = `${uiText("Total", "စုစုပေါင်း")}: ${formatAudioDuration(total)}`; const player = document.getElementById("dash-audio"); if (player && dashboardAudios[0] && !player.src) player.src = dashboardAudios[0].url; document.querySelectorAll(".dashboard-audio-preview").forEach((preview, index) => { const item = dashboardAudios[index]; if (!item) return; preview.playbackRate = Math.min(4, Math.max(.25, Number(item.override?.speed ?? 1) * Number(dashboardAudioBulk.speed || 1))); preview.volume = Math.min(1, Math.max(0, Number(item.override?.volume ?? 1) * Number(dashboardAudioBulk.volume ?? 1))); }); updateDashboardAudioTimeline(); }
 function moveDashboardAudio(from, to) { if (from < 0 || to < 0 || to >= dashboardAudios.length || from === to) return; const [item] = dashboardAudios.splice(from, 1); dashboardAudios.splice(to, 0, item); renderDashboardAudios(); persistDashboardAudioOrder(); }
-function removeDashboardAudio(index) { const item = dashboardAudios[index]; if (item?.url) URL.revokeObjectURL(item.url); dashboardAudios.splice(index, 1); renderDashboardAudios(); persistDashboardAudioOrder(); updateDashboardAudioTotal(); updateWorkflowFromUploads(); }
+function removeDashboardAudio(index) { const item = dashboardAudios[index]; if (item?.url) URL.revokeObjectURL(item.url); dashboardAudios.splice(index, 1); renderDashboardAudios(); persistDashboardAudioOrder(); updateDashboardAudioTotal(); updateWorkflowFromUploads(); void refreshCaptionContent("dash"); updateVoiceControlAvailability("dash"); }
 function renderDashboardAudios() {
   const list = document.getElementById("dashboard-audio-list"); if (!list) return; list.replaceChildren();
   dashboardAudios.forEach((item, index) => {
@@ -574,6 +576,8 @@ async function addDashboardAudioFiles(fileList) {
   const room = Math.max(0, 30 - dashboardAudios.length); if (allowed.length > room) showDashboardAudioError(uiText("You can add up to 30 audio segments.", "အသံအပိုင်း ၃၀ အထိ ထည့်နိုင်ပါသည်။"));
   for (const file of allowed.slice(0, room)) { const url = URL.createObjectURL(file); const item = { file, url, duration: 0, override: null }; await new Promise((resolve) => { const probe = new Audio(); probe.preload = "metadata"; probe.onloadedmetadata = () => { item.duration = Number(probe.duration) || 0; resolve(); }; probe.onerror = resolve; probe.src = url; }); dashboardAudios.push(item); }
   renderDashboardAudios(); persistDashboardAudioOrder(); showDraftSaved(); updateWorkflowFromUploads();
+  void refreshCaptionContent("dash");
+  updateVoiceControlAvailability("dash");
 }
 function setupDashboardAudioControls() {
   try { const saved = JSON.parse(localStorage.getItem(DASHBOARD_AUDIO_BULK_KEY) || "{}"); if (Number.isFinite(Number(saved.volume))) dashboardAudioBulk.volume = Math.min(2, Math.max(0, Number(saved.volume))); if (Number.isFinite(Number(saved.speed))) dashboardAudioBulk.speed = Math.min(2, Math.max(.5, Number(saved.speed))); } catch (_) {}
@@ -617,6 +621,10 @@ function removeAudio(playerBoxId, inputId) {
   if (inputId === "file-dash-audio" || inputId === "file-dash-bgm") {
     showDraftSaved();
     updateWorkflowFromUploads();
+  }
+  if (inputId === "file-dash-audio") {
+    void refreshCaptionContent("dash");
+    updateVoiceControlAvailability("dash");
   }
 }
 
@@ -845,19 +853,425 @@ let captionStates = {
   commentary: { bgColor: "#000000", bgRadius: "5px", outlineColor: "#000000", outlineWidth: "2px", boxPadX: 12, boxPadY: 6 },
 };
 
-const captionPreviewSamples = {
-  my: "မြန်မာစာတန်းထိုး နမူနာစာသား",
-  en: "Sample Caption Text",
-  th: "ข้อความตัวอย่าง",
+// ================== Caption language + caption content ==================
+// Caption language is independent from the UI language. It defaults to Burmese
+// ("my") in every studio and is persisted per section. Caption text is derived
+// from the real source (audio transcript / generated script) and time-sliced
+// across the audio duration; the old hardcoded sample strings are gone.
+const CAPTION_LANGUAGE_KEY = "redcat.captionLanguages";
+const CAPTION_TEXT_CACHE_KEY = "redcat.captionTexts.v1";
+const CAPTION_LANGUAGES = ["my", "en", "th"];
+const CAPTION_TYPES = ["dash", "auto", "commentary"];
+const CAPTION_LANGUAGE_NAMES = { my: "မြန်မာ", en: "English", th: "ไทย" };
+const CAPTION_HINTS = {
+  my: "အသံ/ဇာတ်ညွှန်း အသင့်ဖြစ်သောအခါ စာတန်းထိုး ပေါ်လာမည်",
+  en: "Captions will appear after audio/script is ready",
+  th: "คำบรรยายจะปรากฏเมื่อเสียง/สคริปต์พร้อม",
 };
+const captionLanguages = { dash: "my", auto: "my", commentary: "my" };
+const captionLanguageTouched = { dash: false, auto: false, commentary: false };
+const captionCache = { dash: {}, auto: {}, commentary: {} };
+const captionTranscriptState = {};
+
+function captionTypeFromPrefix(prefix) {
+  return prefix === "dash" ? "dash" : prefix === "commentary" ? "commentary" : "auto";
+}
+
+function normalizeCaptionLanguage(language) {
+  return CAPTION_LANGUAGES.includes(language) ? language : "my";
+}
+
+function readStoredCaptionLanguages() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CAPTION_LANGUAGE_KEY) || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (_) { return {}; }
+}
+
+function persistCaptionLanguages() {
+  try { localStorage.setItem(CAPTION_LANGUAGE_KEY, JSON.stringify(captionLanguages)); } catch (_) {}
+}
+
+function readCaptionTextCache() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CAPTION_TEXT_CACHE_KEY) || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (_) { return {}; }
+}
+
+function writeCaptionTextCache() {
+  try {
+    const serializable = {};
+    let total = 0;
+    CAPTION_TYPES.forEach((type) => {
+      serializable[type] = {};
+      Object.entries(captionCache[type] || {}).forEach(([lang, entry]) => {
+        const text = entry?.text || "";
+        if (total + text.length > 60000) return;
+        total += text.length;
+        serializable[type][lang] = entry;
+      });
+    });
+    localStorage.setItem(CAPTION_TEXT_CACHE_KEY, JSON.stringify(serializable));
+  } catch (_) {}
+}
+
+function captionSourceSignature(source) {
+  const raw = `${source.kind}|${Math.round(Number(source.duration) || 0)}|${source.text || ""}|${source.file ? source.file.name : ""}`;
+  let hash = 0;
+  for (let index = 0; index < raw.length; index += 1) hash = (hash * 31 + raw.charCodeAt(index)) | 0;
+  return `${hash}:${raw.length}`;
+}
+
+function detectCaptionTextLanguage(text) {
+  const value = String(text || "");
+  if (/[\u1000-\u109f]/.test(value)) return "my";
+  if (/[\u0e00-\u0e7f]/.test(value)) return "th";
+  return "en";
+}
+
+function splitCaptionSentences(text) {
+  const normalized = String(text || "").replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").trim();
+  if (!normalized) return [];
+  let parts = normalized.match(/[^။.!?]+[။.!?]?/g) || [];
+  parts = parts.map((part) => part.trim()).filter(Boolean);
+  if (parts.length === 1 && parts[0].length > 160) {
+    const clauses = parts[0].match(/[^,;၊]+[,;၊]?/g) || [];
+    parts = clauses.map((part) => part.trim()).filter(Boolean);
+  }
+  return parts.slice(0, 40);
+}
+
+function buildCaptionSegments(text, duration) {
+  const parts = splitCaptionSentences(text);
+  if (!parts.length) return [];
+  const total = Number(duration);
+  const roundedTotal = Number.isFinite(total) && total > 0 ? Math.round(total * 100) / 100 : 0;
+  if (!roundedTotal) return [{ text: parts.join(" "), start: 0, end: 3600 }];
+  if (parts.length === 1) return [{ text: parts[0], start: 0, end: roundedTotal }];
+  const step = roundedTotal / parts.length;
+  if (step <= 0.05) return [{ text: parts.join(" "), start: 0, end: roundedTotal }];
+  return parts.map((part, index) => ({
+    text: part,
+    start: Math.round(index * step * 100) / 100,
+    end: Math.round(Math.min(roundedTotal, (index + 1) * step) * 100) / 100,
+  }));
+}
+
+function getCaptionSource(type) {
+  if (type === "auto") {
+    const mode = typeof getAutoStudioMode === "function" ? getAutoStudioMode() : "script";
+    const scriptElement = mode === "category"
+      ? document.getElementById("auto-category-script-preview-text")
+      : document.getElementById("auto-script-input");
+    const text = String(scriptElement?.value || "").trim();
+    const selected = typeof getAutoStudioDuration === "function" ? getAutoStudioDuration() : "60s";
+    const seconds = String(selected).match(/^(\d+)s$/i);
+    const minutes = String(selected).match(/^(\d+)m$/i);
+    let duration = seconds ? Number(seconds[1]) : minutes ? Number(minutes[1]) * 60 : 60;
+    const generated = document.getElementById("tts-audio-auto");
+    const generatedDuration = Number(generated?.duration) || 0;
+    if (generatedDuration > 0) duration = generatedDuration;
+    return { kind: text ? "script" : "none", text, duration, file: null, fallbackText: "" };
+  }
+
+  if (type === "dash") {
+    const script = String(document.getElementById("tts-script")?.value || "").trim();
+    const items = Array.isArray(dashboardAudios) ? dashboardAudios : [];
+    const uploadedFile = document.getElementById("file-dash-audio")?.files?.[0] || (items.length ? items[0].file : null);
+    let duration = items.reduce((total, item) => total + (Number(item.duration) || 0), 0);
+    if (!duration && uploadedFile) duration = Number(document.getElementById("dash-audio")?.duration) || 0;
+    if (items.length || uploadedFile) {
+      return { kind: "audio", text: "", duration, file: uploadedFile, fallbackText: script };
+    }
+    const generated = document.getElementById("tts-audio-dash");
+    const generatedDuration = Number(generated?.duration) || 0;
+    if (generated?.dataset.objectUrl) {
+      return { kind: "script", text: script, duration: generatedDuration, file: null, fallbackText: "" };
+    }
+    if (script) return { kind: "script", text: script, duration: 0, file: null, fallbackText: "" };
+    return { kind: "none", text: "", duration: 0, file: null, fallbackText: "" };
+  }
+
+  // Commentary Studio: original mode uses the uploaded video's own audio, auto
+  // mode uses the generated TTS script. Without a generated voice the uploaded
+  // video audio is used so the export still has a real audio track.
+  const videoFile = document.getElementById("file-comm-video")?.files?.[0] || null;
+  const previewVideo = document.querySelector("#preview-commentary video");
+  const videoDuration = Number(previewVideo?.duration) || 0;
+  const script = String(document.getElementById("tts-script-commentary")?.value || "").trim();
+  const generated = document.getElementById("tts-audio-commentary");
+  const generatedDuration = Number(generated?.duration) || 0;
+  if (videoFile && (commentaryMode === "original" || !generated?.dataset.objectUrl)) {
+    return { kind: "audio", text: "", duration: videoDuration, file: videoFile, fallbackText: script };
+  }
+  if (generated?.dataset.objectUrl) {
+    return { kind: "script", text: script, duration: generatedDuration || videoDuration, file: null, fallbackText: "" };
+  }
+  if (script) return { kind: "script", text: script, duration: videoDuration, file: null, fallbackText: "" };
+  return { kind: "none", text: "", duration: videoDuration, file: null, fallbackText: "" };
+}
+
+function getCachedCaption(type, language, signature) {
+  const entry = captionCache[type]?.[language];
+  return entry && entry.signature === signature ? entry : null;
+}
+
+function storeCaption(type, language, signature, segments) {
+  if (!segments.length) return;
+  captionCache[type] = captionCache[type] || {};
+  captionCache[type][language] = {
+    signature,
+    segments,
+    text: segments.map((segment) => segment.text).join(" "),
+    at: Date.now(),
+  };
+  writeCaptionTextCache();
+}
+
+function getCaptionSegments(type) {
+  const language = captionLanguages[type] || "my";
+  return captionCache[type]?.[language]?.segments || [];
+}
+
+function captionHint(language) {
+  return CAPTION_HINTS[language] || CAPTION_HINTS.my;
+}
+
+function applyCaptionContent(type) {
+  const language = captionLanguages[type] || "my";
+  const segments = getCaptionSegments(type);
+  const hint = captionHint(language);
+  const fullText = segments.map((segment) => segment.text).join(" ");
+  const previewBox = document.getElementById(`cap-preview-${type}`);
+  const previewElement = previewBox
+    ? (previewBox.querySelector("[data-caption-preview-text]") || previewBox)
+    : null;
+  if (previewElement) {
+    previewElement.textContent = segments.length ? fullText : hint;
+    previewElement.classList.toggle("is-placeholder", !segments.length);
+  }
+  const overlayElement = document.getElementById(`caption-text-${type}`);
+  if (overlayElement) {
+    const overlayText = segments.length ? segments[0].text : hint;
+    if (overlayElement.textContent !== overlayText) overlayElement.textContent = overlayText;
+    overlayElement.classList.toggle("is-placeholder", !segments.length);
+  }
+}
+
+function renderCaptionPreviews() {
+  CAPTION_TYPES.forEach((type) => applyCaptionContent(type));
+}
+
+async function transcribeCaptionAudio(file, language) {
+  try {
+    const form = new FormData();
+    form.append("audio", file, file.name || "audio.mp3");
+    form.append("language", language);
+    const apiKey = typeof window.getApiKey === "function" ? window.getApiKey("assemblyai") : "";
+    if (apiKey) form.append("assemblyai_api_key", apiKey);
+    const response = await fetch("https://redcatpro-backend.onrender.com/transcribe-audio", {
+      method: "POST",
+      body: form,
+    });
+    if (!response.ok) return "";
+    const data = await response.json();
+    return String(data?.transcript || "").trim();
+  } catch (_) { return ""; }
+}
+
+function applyCaptionLanguageSelection(type, language) {
+  captionLanguages[type] = language;
+  const select = document.getElementById(`caption-language-${type}`);
+  if (select) select.value = language;
+  persistCaptionLanguages();
+}
+
+async function refreshCaptionContent(type, options = {}) {
+  let language = normalizeCaptionLanguage(options.language || captionLanguages[type]);
+  if (options.language) applyCaptionLanguageSelection(type, language);
+  const source = getCaptionSource(type);
+
+  // Until the creator picks a language manually, keep the dropdown aligned with
+  // the language the source (script/transcript) is actually written in.
+  if (!captionLanguageTouched[type] && source.kind === "script" && source.text) {
+    const detected = detectCaptionTextLanguage(source.text);
+    if (detected && detected !== language) {
+      language = detected;
+      applyCaptionLanguageSelection(type, detected);
+    }
+  }
+
+  const signature = captionSourceSignature(source);
+  const cached = getCachedCaption(type, language, signature);
+  if (cached) {
+    applyCaptionContent(type);
+    return;
+  }
+
+  if (source.kind === "script" && source.text) {
+    // Only render script captions in the language the script was written in.
+    // A cached per-language caption (when available) was checked above.
+    if (detectCaptionTextLanguage(source.text) === language) {
+      storeCaption(type, language, signature, buildCaptionSegments(source.text, source.duration));
+    }
+    applyCaptionContent(type);
+    return;
+  }
+
+  if (source.kind === "audio" && source.file) {
+    // Keep the preview language-correct while the transcript is requested.
+    applyCaptionContent(type);
+    const key = `${type}:${language}`;
+    if (captionTranscriptState[key]) return;
+    captionTranscriptState[key] = true;
+    const token = (captionTranscriptState[`${key}:token`] || 0) + 1;
+    captionTranscriptState[`${key}:token`] = token;
+    const transcript = await transcribeCaptionAudio(source.file, language);
+    captionTranscriptState[key] = false;
+    if (captionTranscriptState[`${key}:token`] !== token) return;
+    if (!captionLanguageTouched[type] && transcript) {
+      const detected = detectCaptionTextLanguage(transcript);
+      if (detected && detected !== language) {
+        language = detected;
+        applyCaptionLanguageSelection(type, detected);
+      }
+    }
+    const candidate = [transcript, source.fallbackText].find(
+      (text) => text && detectCaptionTextLanguage(text) === language,
+    );
+    if (candidate) storeCaption(type, language, signature, buildCaptionSegments(candidate, source.duration));
+    applyCaptionContent(type);
+    return;
+  }
+
+  applyCaptionContent(type);
+}
 
 function updateCaptionLanguage(type, language) {
-  const preview = document.getElementById(`cap-preview-${type}`);
-  const sample = captionPreviewSamples[language] || captionPreviewSamples.my;
-  const previewText = preview?.querySelector("[data-caption-preview-text]");
-  if (previewText) previewText.textContent = sample;
-  const videoCaption = document.getElementById(`caption-text-${type}`);
-  if (videoCaption) videoCaption.textContent = sample;
+  const normalized = normalizeCaptionLanguage(language);
+  captionLanguageTouched[type] = true;
+  applyCaptionLanguageSelection(type, normalized);
+  void refreshCaptionContent(type);
+}
+
+function initializeCaptionLanguages() {
+  const stored = readStoredCaptionLanguages();
+  const savedCache = readCaptionTextCache();
+  CAPTION_TYPES.forEach((type) => {
+    if (savedCache[type] && typeof savedCache[type] === "object") {
+      captionCache[type] = { ...(savedCache[type] || {}) };
+    }
+    const language = normalizeCaptionLanguage(stored[type]);
+    captionLanguages[type] = language;
+    // A saved language counts as an explicit choice; only an unsaved default
+    // stays eligible for source-language auto-detection.
+    captionLanguageTouched[type] = Boolean(stored[type]);
+    const select = document.getElementById(`caption-language-${type}`);
+    if (select) select.value = language;
+    void refreshCaptionContent(type);
+  });
+}
+
+function updateCaptionOverlayForTime(type, time) {
+  const segments = getCaptionSegments(type);
+  if (!segments.length) return;
+  let active = segments[0];
+  for (const segment of segments) {
+    if (time >= segment.start && time < segment.end) { active = segment; break; }
+    if (time >= segment.end) active = segment;
+  }
+  const overlayElement = document.getElementById(`caption-text-${type}`);
+  if (overlayElement && overlayElement.textContent !== active.text) {
+    overlayElement.textContent = active.text;
+  }
+}
+
+function bindCaptionPlaybackAndMetadata() {
+  document.addEventListener("timeupdate", (event) => {
+    const media = event.target;
+    if (!media || !(media instanceof HTMLMediaElement)) return;
+    const type = media.closest("#auto-studio") ? "auto"
+      : media.closest("#commentary-studio") ? "commentary"
+      : media.closest("#dashboard") ? "dash" : null;
+    if (type) updateCaptionOverlayForTime(type, Number(media.currentTime) || 0);
+  }, true);
+  document.addEventListener("loadedmetadata", (event) => {
+    const media = event.target;
+    if (!media || !(media instanceof HTMLMediaElement)) return;
+    const type = media.closest("#auto-studio") ? "auto"
+      : media.closest("#commentary-studio") ? "commentary"
+      : media.closest("#dashboard") ? "dash" : null;
+    if (type) void refreshCaptionContent(type);
+  }, true);
+}
+
+function bindCaptionSourceListeners() {
+  document.getElementById("tts-script")?.addEventListener("input", () => void refreshCaptionContent("dash"));
+  document.getElementById("auto-script-input")?.addEventListener("input", () => void refreshCaptionContent("auto"));
+  document.getElementById("auto-category-script-preview-text")?.addEventListener("input", () => void refreshCaptionContent("auto"));
+  document.getElementById("tts-script-commentary")?.addEventListener("input", () => void refreshCaptionContent("commentary"));
+}
+
+function getCaptionExportItems(prefix) {
+  const type = captionTypeFromPrefix(prefix);
+  const base = getCaptionExportData(prefix);
+  const segments = getCaptionSegments(type);
+  if (!base || !base.enabled || !segments.length) return [];
+  return segments.map((segment) => ({
+    ...base,
+    text: segment.text,
+    start: segment.start,
+    end: segment.end,
+  }));
+}
+
+// ================== Voice controls applicability ==================
+function isUploadedAudioMode(studio) {
+  if (studio === "dash") {
+    return Boolean((Array.isArray(dashboardAudios) && dashboardAudios.length) || document.getElementById("file-dash-audio")?.files?.length);
+  }
+  if (studio === "commentary") {
+    const videoFile = document.getElementById("file-comm-video")?.files?.[0];
+    if (!videoFile) return false;
+    if (commentaryMode === "original") return true;
+    return !document.getElementById("tts-audio-commentary")?.dataset.objectUrl;
+  }
+  // Auto Studio always generates its voice with TTS.
+  return false;
+}
+
+function updateVoiceControlAvailability(studio) {
+  const panel = document.querySelector(`[data-voice-panel="${studio}"]`)
+    || document.getElementById(studio === "dash" ? "dash-voice" : studio === "auto" ? "auto-voice" : "comm-voice-tab");
+  const controls = panel?.querySelector(".voice-controls");
+  if (!controls) return;
+  const uploaded = isUploadedAudioMode(studio);
+  controls.classList.toggle("is-disabled", uploaded);
+  controls.setAttribute("aria-disabled", String(uploaded));
+  controls.querySelectorAll("input, button").forEach((element) => { element.disabled = uploaded; });
+  let note = document.getElementById(`voice-note-${studio}`);
+  if (!note) {
+    note = document.createElement("p");
+    note.className = "voice-controls-note";
+    note.id = `voice-note-${studio}`;
+    note.setAttribute("role", "note");
+    controls.after(note);
+  }
+  note.textContent = uploaded
+    ? uiText(
+      "Uploaded audio keeps its original speed, pitch, and volume. Voice controls apply to generated voice.",
+      "တင်ထားသော အသံသည် မူလ အမြန်နှုန်း၊ အသံအနိမ့်အမြင့်နှင့် အသံအတိုးအကျယ်ကို ထိန်းသိမ်းထားပါသည်။ Voice controls များသည် ဖန်တီးထားသော အသံအတွက်သာ ဖြစ်သည်။",
+    )
+    : uiText(
+      "Voice controls apply to the generated voice.",
+      "Voice controls များသည် ဖန်တီးထားသော အသံအတွက်သာ ဖြစ်သည်။",
+    );
+  note.hidden = false;
+}
+
+function refreshVoiceControlAvailability() {
+  ["dash", "auto", "commentary"].forEach((studio) => updateVoiceControlAvailability(studio));
 }
 
 function updateCaptionStyle(type, property, value, element) {
@@ -1480,6 +1894,10 @@ function refreshVoicePanels() {
 document.addEventListener("DOMContentLoaded", refreshVoicePanels);
 document.addEventListener("DOMContentLoaded", initializeCaptionBoxPadding);
 document.addEventListener("DOMContentLoaded", initializeCaptionPositionDragging);
+document.addEventListener("DOMContentLoaded", initializeCaptionLanguages);
+document.addEventListener("DOMContentLoaded", bindCaptionPlaybackAndMetadata);
+document.addEventListener("DOMContentLoaded", bindCaptionSourceListeners);
+document.addEventListener("DOMContentLoaded", refreshVoiceControlAvailability);
 
 function changeVoice(voiceId, studio = "auto") {
   const language = Object.keys(voiceData).find((key) => voiceData[key].some((voice) => voice.id === voiceId));
@@ -1692,7 +2110,7 @@ async function generateVoice(studio = "dash") {
     player.dataset.objectUrl = audioUrl;
     player.dataset.audioFilename = "generated-voice.mp3";
     player.src = audioUrl;
-    const speedId = suffix === "auto" ? "voice-speed-slider-auto" : suffix === "commentary" ? "voice-speed-slider-commentary" : "dash-audio-speed";
+    const speedId = suffix === "auto" ? "voice-speed-slider-auto" : suffix === "commentary" ? "voice-speed-slider-commentary" : "voice-speed-slider-dash";
     player.playbackRate = Number(document.getElementById(speedId)?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
     if (studio === "commentary") player.volume = Math.min(1, Math.max(0, Number(document.getElementById("voice-volume-slider-commentary")?.value ?? 100) / 100));
     else if (studio === "dash") player.volume = Math.min(1, Math.max(0, Number(document.getElementById("dash-audio-volume")?.value ?? 1)));
@@ -1701,6 +2119,7 @@ async function generateVoice(studio = "dash") {
     player.load();
     const voiceNote = suffix === "dash" ? document.getElementById("tts-audio-dash-note") : null;
     if (voiceNote) voiceNote.hidden = false;
+    void refreshCaptionContent(suffix);
   } catch (error) {
     delete player.dataset.objectUrl;
     delete player.dataset.audioFilename;
@@ -1711,6 +2130,7 @@ async function generateVoice(studio = "dash") {
   } finally {
     button.disabled = false;
     button.innerHTML = originalMarkup;
+    updateVoiceControlAvailability(suffix);
   }
 }
 
@@ -1892,6 +2312,8 @@ function loadCommentaryVideo(input) {
   const preview = document.getElementById("preview-commentary"); clearCommentaryPreview();
   const video = document.createElement("video"); video.src = URL.createObjectURL(file); video.controls = true; video.preload = "metadata"; video.playsInline = true; video.setAttribute("aria-label", file.name);
   preview.appendChild(video); document.getElementById("comm-preview-area").removeAttribute("hidden"); document.querySelector("#commentary-studio .commentary-generate-action")?.removeAttribute("hidden"); document.getElementById("comm-upload-area").setAttribute("hidden", ""); document.getElementById("comm-settings-area").classList.add("has-source");
+  void refreshCaptionContent("commentary");
+  updateVoiceControlAvailability("commentary");
 }
 function validateCommentaryUrl() {
   const input = document.getElementById("comm-video-url"), status = document.getElementById("comm-url-validation"), value = input?.value.trim() || "";
@@ -1899,10 +2321,10 @@ function validateCommentaryUrl() {
   try { const parsed = new URL(value); const valid = (parsed.protocol === "http:" || parsed.protocol === "https:") && Boolean(parsed.hostname); status.textContent = valid ? uiText("URL looks valid. Load to preview.", "လင့်ခ် မှန်ကန်ပါသည်။ Preview ကြည့်ရန် ဖွင့်ပါ။") : uiText("Enter a valid http or https URL.", "မှန်ကန်သော http သို့မဟုတ် https လင့်ခ် ထည့်ပါ။"); status.className = `commentary-validation ${valid ? "is-valid" : "is-invalid"}`; return valid; } catch (_) { status.textContent = uiText("Enter a valid http or https URL.", "မှန်ကန်သော http သို့မဟုတ် https လင့်ခ် ထည့်ပါ။"); status.className = "commentary-validation is-invalid"; return false; }
 }
 async function pasteCommentaryUrl() { try { const text = await navigator.clipboard.readText(); const input = document.getElementById("comm-video-url"); input.value = text; validateCommentaryUrl(); input.focus(); } catch (_) { document.getElementById("comm-video-url").focus(); } }
-function loadCommentaryUrl() { const input = document.getElementById("comm-video-url"); if (!validateCommentaryUrl()) { input.focus(); return; } const url = new URL(input.value.trim()); clearCommentaryPreview(); const preview = document.getElementById("preview-commentary"); const card = document.createElement("div"); card.className = "commentary-url-preview"; const icon = document.createElement("i"); icon.className = "fa-solid fa-link"; icon.setAttribute("aria-hidden", "true"); const title = document.createElement("strong"); title.textContent = uiText("Video link ready", "ဗီဒီယိုလင့်ခ် အဆင်သင့်ဖြစ်ပါပြီ"); const text = document.createElement("span"); text.textContent = url.href; card.append(icon, title, text); preview.appendChild(card); document.getElementById("comm-preview-area").removeAttribute("hidden"); document.querySelector("#commentary-studio .commentary-generate-action")?.removeAttribute("hidden"); document.getElementById("comm-upload-area").setAttribute("hidden", ""); document.getElementById("comm-settings-area").classList.add("has-source"); }
+function loadCommentaryUrl() { const input = document.getElementById("comm-video-url"); if (!validateCommentaryUrl()) { input.focus(); return; } const url = new URL(input.value.trim()); clearCommentaryPreview(); const preview = document.getElementById("preview-commentary"); const card = document.createElement("div"); card.className = "commentary-url-preview"; const icon = document.createElement("i"); icon.className = "fa-solid fa-link"; icon.setAttribute("aria-hidden", "true"); const title = document.createElement("strong"); title.textContent = uiText("Video link ready", "ဗီဒီယိုလင့်ခ် အဆင်သင့်ဖြစ်ပါပြီ"); const text = document.createElement("span"); text.textContent = url.href; card.append(icon, title, text); preview.appendChild(card); document.getElementById("comm-preview-area").removeAttribute("hidden"); document.querySelector("#commentary-studio .commentary-generate-action")?.removeAttribute("hidden"); document.getElementById("comm-upload-area").setAttribute("hidden", ""); document.getElementById("comm-settings-area").classList.add("has-source"); void refreshCaptionContent("commentary"); updateVoiceControlAvailability("commentary"); }
 function setCommentarySourceTab(tab) { const upload = tab === "upload"; clearCommentaryPreview(); document.getElementById("file-comm-video").value = ""; document.getElementById("comm-video-url").value = ""; document.getElementById("comm-url-validation").textContent = ""; document.getElementById("comm-upload-area").hidden = !upload; document.getElementById("comm-link-panel").hidden = upload; document.getElementById("comm-upload-area").classList.toggle("active", upload); document.getElementById("comm-link-panel").classList.toggle("active", !upload); document.getElementById("comm-source-upload-tab").classList.toggle("active", upload); document.getElementById("comm-source-link-tab").classList.toggle("active", !upload); document.getElementById("comm-source-upload-tab").setAttribute("aria-selected", String(upload)); document.getElementById("comm-source-link-tab").setAttribute("aria-selected", String(!upload)); }
-function resetCommentary() { clearCommentaryPreview(); document.getElementById("file-comm-video").value = ""; document.getElementById("comm-video-url").value = ""; document.getElementById("comm-url-validation").textContent = ""; document.getElementById("comm-settings-area").classList.remove("has-source"); }
-function setCommentaryMode(mode) { commentaryMode = mode === "original" ? "original" : "auto"; try { localStorage.setItem(COMMENTARY_MODE_KEY, commentaryMode); } catch (_) {} document.querySelectorAll("#commentary-studio .commentary-mode-button").forEach((button) => { const active = button.dataset.mode === commentaryMode; button.classList.toggle("selected", active); button.setAttribute("aria-pressed", String(active)); }); }
+function resetCommentary() { clearCommentaryPreview(); document.getElementById("file-comm-video").value = ""; document.getElementById("comm-video-url").value = ""; document.getElementById("comm-url-validation").textContent = ""; document.getElementById("comm-settings-area").classList.remove("has-source"); void refreshCaptionContent("commentary"); updateVoiceControlAvailability("commentary"); }
+function setCommentaryMode(mode) { commentaryMode = mode === "original" ? "original" : "auto"; try { localStorage.setItem(COMMENTARY_MODE_KEY, commentaryMode); } catch (_) {} document.querySelectorAll("#commentary-studio .commentary-mode-button").forEach((button) => { const active = button.dataset.mode === commentaryMode; button.classList.toggle("selected", active); button.setAttribute("aria-pressed", String(active)); }); void refreshCaptionContent("commentary"); updateVoiceControlAvailability("commentary"); }
 function initCommentaryStudio() {
   try { commentaryMode = localStorage.getItem(COMMENTARY_MODE_KEY) === "original" ? "original" : "auto"; commentaryLogoPosition = localStorage.getItem(COMMENTARY_PHOTO_LOGO_KEY) ? JSON.parse(localStorage.getItem(COMMENTARY_PHOTO_LOGO_KEY)).position || "top-right" : "top-right"; commentaryPhotoLogo = { ...commentaryPhotoLogo, ...(JSON.parse(localStorage.getItem(COMMENTARY_PHOTO_LOGO_KEY) || "{}") || {}) }; commentaryTextWatermark = { ...commentaryTextWatermark, ...(JSON.parse(localStorage.getItem(COMMENTARY_TEXT_WATERMARK_KEY) || "{}") || {}) }; commentaryWatermarkPosition = commentaryTextWatermark.position || "bottom-right"; } catch (_) {}
   const setCommentaryControl = (id, value) => { const element = document.getElementById(id); if (element && value !== undefined && value !== null) element.value = String(value); };
@@ -2086,8 +2508,10 @@ function showRenderStatus(previewBox) {
 
 function showGeneratedVideo(studio, blob) {
   const sectionId = studio === "auto" ? "auto-studio" : studio === "commentary" ? "commentary-studio" : "dashboard";
-  const previewId = studio === "auto" ? "preview-autostudio" : "preview-dashboard";
-  const deleteButtonId = studio === "auto" ? "delete-auto-visual" : "delete-dash-visual";
+  const previewId = studio === "auto" ? "preview-autostudio" : studio === "commentary" ? "preview-commentary" : "preview-dashboard";
+  // Commentary Studio has no separate visual delete button; never hide the
+  // dashboard's button when a commentary video is rendered.
+  const deleteButtonId = studio === "auto" ? "delete-auto-visual" : studio === "dashboard" ? "delete-dash-visual" : null;
   const previewBox = document.getElementById(previewId);
   if (!previewBox) return;
 
@@ -2104,7 +2528,17 @@ function showGeneratedVideo(studio, blob) {
   video.controls = true;
   video.autoplay = true;
   video.playsInline = true;
-  video.playbackRate = Number(document.getElementById(studio === "auto" ? "voice-speed-slider-auto" : "dash-audio-speed")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
+  const playbackRateElement = studio === "auto"
+    ? document.getElementById("voice-speed-slider-auto")
+    : studio === "commentary"
+      ? document.getElementById("voice-speed-slider-commentary")
+      : isUploadedAudioMode("dash")
+        ? document.getElementById("dash-audio-speed")
+        : document.getElementById("voice-speed-slider-dash");
+  // Original commentary keeps the uploaded video's own audio untouched.
+  video.playbackRate = studio === "commentary" && commentaryMode === "original"
+    ? 1
+    : Number(playbackRateElement?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
   video.controlsList = "nofullscreen";
   video.setAttribute("controlsList", "nofullscreen");
   video.style.cssText = "position:absolute; inset:0; z-index:1; width:100%; height:100%; object-fit:contain; background:#000;";
@@ -2116,7 +2550,7 @@ function showGeneratedVideo(studio, blob) {
   const download = document.createElement("a");
   download.className = "btn-download-icon";
   download.href = videoUrl;
-  download.download = studio === "auto" ? "redcat-auto-video.mp4" : "motivation_video.mp4";
+  download.download = studio === "auto" ? "redcat-auto-video.mp4" : studio === "commentary" ? "redcat-commentary-video.mp4" : "motivation_video.mp4";
   download.title = uiText("Download Video", "ဗီဒီယိုကို ဒေါင်းလုဒ်လုပ်ရန်");
   download.setAttribute("aria-label", download.title);
   download.innerHTML = '<i class="fa-solid fa-download" aria-hidden="true"></i>';
@@ -2124,7 +2558,7 @@ function showGeneratedVideo(studio, blob) {
   syncPlatformPreviewMedia();
   if (studio === "dashboard") updateDashboardPreviewEffects();
 
-  const deleteButton = document.getElementById(deleteButtonId);
+  const deleteButton = deleteButtonId ? document.getElementById(deleteButtonId) : null;
   if (deleteButton) deleteButton.style.display = "none";
 }
 
@@ -2654,6 +3088,7 @@ function selectAutoStudioDuration(duration, persist = true) {
     }
   }
   clearAutoStudioIdeaWorkflow();
+  void refreshCaptionContent("auto");
 }
 
 function selectAutoStudioIdea(title, selectedButton) {
@@ -2783,6 +3218,7 @@ function toggleAutoStudioMode(mode, options = {}) {
   updateAutoStudioGenerateState();
 
   if (changed && !options.initial) rerenderAutoStudioOverlaysFromControls();
+  void refreshCaptionContent("auto");
 }
 
 function initializeAutoStudio() {
@@ -3021,8 +3457,7 @@ async function generateAutoStudioVideo() {
       formData.append("script_style", getAutoStudioScriptStyle());
       const autoSpeed = Number(document.getElementById("voice-speed-slider-auto")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
       formData.append("speed", String(Math.min(2, Math.max(0.5, autoSpeed))));
-      const autoCaption = getCaptionExportData("auto");
-      formData.append("captions_data", JSON.stringify(autoCaption.enabled ? [autoCaption] : []));
+      formData.append("captions_data", JSON.stringify(getCaptionExportItems("auto")));
       let logoFile = document.getElementById("file-auto-logo")?.files?.[0] || null;
       if (!logoFile && autoPhotoLogo.dataUrl) { const response = await fetch(autoPhotoLogo.dataUrl); const blob = await response.blob(); logoFile = new File([blob], autoPhotoLogo.fileName || "logo.png", { type: blob.type || "image/png" }); }
       if (logoFile) logoFile = await prepareLogoForExport(logoFile, autoPhotoLogo.fileName || "logo.png");
@@ -3122,7 +3557,12 @@ async function generateVideoProcess(studio) {
 
       let audioFile = uploadedAudioFile;
       let audioFilename = uploadedAudioFile?.name || "generated-voice.wav";
-      if (generatedVoiceUrl) {
+      const usesUploadedCommentaryAudio = prefix === "commentary" && (!generatedVoiceUrl || commentaryMode === "original");
+      if (usesUploadedCommentaryAudio && visualFile) {
+        // Original commentary keeps the uploaded video's own audio untouched.
+        audioFile = visualFile;
+        audioFilename = visualFile.name;
+      } else if (generatedVoiceUrl) {
         const voiceResponse = await fetch(generatedVoiceUrl);
         if (!voiceResponse.ok) {
           throw new Error(`Could not read generated voice audio (${voiceResponse.status}).`);
@@ -3152,14 +3592,7 @@ async function generateVideoProcess(studio) {
 
         // The current UI's caption text is the preview text; the toggle and
         // style controls are separate elements in index.html.
-        const captionToggle = document.getElementById(`toggle-${prefix}-caption`);
-        const captionTextElement = document.getElementById(`caption-text-${prefix}`);
-        const captionSizeSlider = document.querySelector(
-          `#${prefix}-caption-settings input[type="range"]`,
-        );
-        const captionColorInput = document.getElementById(`cap-color-wheel-${prefix}`);
-        const captionsData = getCaptionExportData(prefix);
-        formData.append("captions_data", JSON.stringify(captionsData.enabled ? [captionsData] : []));
+        formData.append("captions_data", JSON.stringify(getCaptionExportItems(prefix)));
 
         const logoInput = document.getElementById(`file-${prefix}-logo`);
         let logoFile = logoInput?.files?.[0];
@@ -3190,11 +3623,12 @@ async function generateVideoProcess(studio) {
         formData.append("watermark_position", prefix === "commentary" ? commentaryWatermarkPosition : prefix === "auto" ? autoStudioWatermarkPosition : "bottom-right");
         formData.append("watermark_opacity", String(Math.max(0, Math.min(1, wmOpacity))));
         formData.append("watermark_color", wmColor || "#FFFFFF");
+        const usesUploadedAudio = prefix === "commentary" && (!generatedVoiceUrl || commentaryMode === "original");
         const speedInput = document.getElementById(prefix === "auto" ? "voice-speed-slider-auto" : prefix === "commentary" ? "voice-speed-slider-commentary" : "dash-audio-speed");
-        const exportSpeed = Number(speedInput?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
+        const exportSpeed = usesUploadedAudio ? 1 : Number(speedInput?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
         formData.append("speed", String(Math.min(2, Math.max(0.5, exportSpeed))));
         const volumeInput = document.getElementById(prefix === "commentary" ? "voice-volume-slider-commentary" : prefix === "auto" ? "voice-volume-slider-auto" : "dash-audio-volume");
-        const rawVolume = volumeInput ? Number(volumeInput.value) / (Number(volumeInput.max) > 2 ? 100 : 1) : 1;
+        const rawVolume = usesUploadedAudio ? 1 : (volumeInput ? Number(volumeInput.value) / (Number(volumeInput.max) > 2 ? 100 : 1) : 1);
         formData.append("volume", String(Math.min(2, Math.max(0, rawVolume))));
 
         console.log("Sending request to:", API_URL);
@@ -4466,6 +4900,7 @@ async function generateAutoStudioScriptMock() {
   output.value = script;
   document.getElementById("auto-category-script-preview")?.classList.remove("is-hidden");
   updateAutoStudioGenerateState();
+  void refreshCaptionContent("auto");
 }
 
 const legacyGenerateVideoProcess = generateVideoProcess;
@@ -4494,8 +4929,7 @@ generateVideoProcess = async function(studio) {
       const ratio = document.querySelector("#dashboard .ratio-group .btn-option.active")?.dataset.ratio || "16-9";
       form.append("ratio", ratio);
       const bgm = document.getElementById("file-dash-bgm")?.files?.[0]; if (bgm) form.append("bgm", bgm, bgm.name);
-      const dashboardCaption = getCaptionExportData("dash");
-      form.append("captions_data", JSON.stringify(dashboardCaption.enabled ? [dashboardCaption] : []));
+      form.append("captions_data", JSON.stringify(getCaptionExportItems("dash")));
       let logo = document.getElementById("file-dash-logo")?.files?.[0]; if (logo) logo = await prepareLogoForExport(logo, logo.name);
       if (logo) form.append("logo", logo, logo.name || "logo.png");
       const logoWidth = document.getElementById("dash-logo-size")?.value || "100";
@@ -4509,7 +4943,10 @@ generateVideoProcess = async function(studio) {
       const dashboardWatermarkOpacity = Number(document.getElementById("dash-watermark-opacity")?.value ?? 0.5);
       form.append("watermark_font", "NotoSansMyanmar-Bold"); form.append("watermark_size", String(Math.round(dashboardWatermarkSize * rcExportScale("dash"))));
       form.append("watermark_position", "bottom-left"); form.append("watermark_opacity", String(Math.max(0, Math.min(1, dashboardWatermarkOpacity)))); form.append("watermark_color", dashboardWatermark?.style.color || "#FFFFFF");
-      const speed = dashboardAudios.length ? dashboardAudioBulk.speed : Number(document.getElementById("dash-audio-speed")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
+      const usesUploadedAudio = dashboardAudios.length > 0 || Boolean(audioInput?.files?.[0]);
+      const speed = usesUploadedAudio
+        ? (dashboardAudios.length ? dashboardAudioBulk.speed : Number(document.getElementById("dash-audio-speed")?.value || 1))
+        : Number(document.getElementById("voice-speed-slider-dash")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
       form.append("speed", String(Math.min(2, Math.max(.5, speed))));
       const singleVolume = Number(document.getElementById("dash-audio-volume")?.value ?? 1);
       const volume = dashboardAudios.length ? dashboardAudioBulk.volume : singleVolume;
@@ -4581,6 +5018,8 @@ clearDashboardMedia = function() {
   showDashboardVisualError("");
   legacyClearDashboardMedia();
   updateDashboardAudioTimeline();
+  void refreshCaptionContent("dash");
+  updateVoiceControlAvailability("dash");
 };
 const priorRenderDashboardVisuals = renderDashboardVisuals;
 renderDashboardVisuals = function() {
