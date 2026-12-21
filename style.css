@@ -7377,3 +7377,31 @@ body.dark-mode .auth-card::before { opacity: .35; }
   border-radius: 0;
   background: transparent;
 }
+
+/* Caption placeholder hint (caption content always comes from audio/script). */
+.caption-text.is-placeholder,
+.caption-preview-box [data-caption-preview-text].is-placeholder {
+  opacity: .62;
+  font-style: italic;
+  font-weight: 500;
+  text-shadow: none;
+}
+
+/* Voice controls are read-only when the uploaded audio is used as-is. */
+.voice-controls.is-disabled {
+  opacity: .58;
+  pointer-events: none;
+  filter: grayscale(.35);
+}
+.voice-controls.is-disabled .voice-range {
+  cursor: not-allowed;
+}
+.voice-controls-note {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: .82rem;
+  line-height: 1.45;
+}
+.voice-controls-note[hidden] {
+  display: none;
+}
