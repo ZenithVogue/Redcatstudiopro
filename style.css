@@ -7683,6 +7683,11 @@ body.dark-mode .auth-card::before { opacity: .35; }
   #commentary-studio .commentary-preview-area {
     min-height: clamp(300px, 44vh, 480px);
   }
+  /* Older auto-studio rules carry higher specificity; keep the stage flexible. */
+  #auto-studio .auto-studio-preview-container,
+  #auto-studio .auto-studio-preview-container.preview-center-wrap {
+    min-height: clamp(300px, 44vh, 480px);
+  }
 }
 
 /* Phone: preview full width on top, settings below. */
@@ -7708,6 +7713,10 @@ body.dark-mode .auth-card::before { opacity: .35; }
     min-height: 0;
     padding: 8px;
     border-radius: 14px;
+  }
+  #auto-studio .auto-studio-preview-container,
+  #auto-studio .auto-studio-preview-container.preview-center-wrap {
+    min-height: 0;
   }
   #dashboard #preview-dashboard,
   #auto-studio #preview-autostudio,
