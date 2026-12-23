@@ -1978,6 +1978,7 @@ function changeVoice(voiceId, studio = "auto") {
   const state = getVoicePanelState(studio);
   state.language = language;
   state.selectedVoice = voiceId;
+  persistVoiceSelection(studio);
   renderVoicePanel(studio);
 }
 
