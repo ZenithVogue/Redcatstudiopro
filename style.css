@@ -7855,3 +7855,54 @@ body.dark-mode .auth-card::before { opacity: .35; }
     min-height: 0;
   }
 }
+
+/* Compatibility fallback: the three studio settings cards are direct
+   .right-column children, so no relational selector is required. */
+#dashboard .right-column > .card,
+#auto-studio .right-column > .card,
+#commentary-studio .right-column > .card {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 132px);
+  max-height: none;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#dashboard .right-column > .card > .tabs-nav,
+#auto-studio .right-column > .card > .tabs-nav,
+#commentary-studio .right-column > .card > .tabs-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex: 0 0 auto;
+  margin: 0;
+  transform: none;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border-color);
+  pointer-events: auto;
+}
+
+#dashboard .right-column > .card > .tabs-content,
+#auto-studio .right-column > .card > .tabs-content,
+#commentary-studio .right-column > .card > .tabs-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: 12px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767px) {
+  #dashboard .right-column > .card,
+  #auto-studio .right-column > .card,
+  #commentary-studio .right-column > .card {
+    height: calc(100vh - 132px);
+    max-height: none;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
