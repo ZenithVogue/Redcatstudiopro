@@ -7408,47 +7408,34 @@ body.dark-mode .auth-card::before { opacity: .35; }
 
 /* ==========================================================================
    Studio workspace layout: large centered preview + compact settings panel
-   The three studios share one workspace model:
-     left  = preview stage (flex-grow, aspect-ratio driven)
-     right = 340px settings panel with its own scroll
+   Left column  = workflow steps, preview, uploads, audio, timeline (stacked)
+   Right column = settings panel, scrolls independently
+   The preview is ordinary flow content in its default state: no fixed or
+   absolute positioning and no z-index, so it can never cover its neighbours.
    ========================================================================== */
 
-/* Height model: main content is a flex column and the active studio section
-   fills the viewport height that is left under the header. */
-.main-content {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.main-content > .top-header {
-  flex: 0 0 auto;
-}
-
+/* Page sections stay in normal flow. */
 #dashboard.page-section.active,
 #auto-studio.page-section.active,
 #commentary-studio.page-section.active {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
+  position: static;
+  z-index: auto;
 }
 
-/* Two-column workspace. */
+/* Two-column workspace. align-items:start keeps both columns at their natural
+   height, so the preview is sized by its column and can never be squeezed into
+   overlapping the uploads/audio blocks below it. */
 #dashboard > .dashboard-grid,
 #auto-studio > .dashboard-grid,
 #commentary-studio > .commentary-grid {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: calc(100vh - 132px);
-  align-items: stretch;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
   gap: 20px;
+  align-items: start;
+  min-width: 0;
 }
 
-#dashboard .workflow-steps {
-  flex: 0 0 auto;
-}
-
+/* Left column: workflow steps, preview, uploads, audio, timeline. */
 #dashboard .left-column,
 #auto-studio .left-column,
 #commentary-studio .left-column {
@@ -7458,13 +7445,19 @@ body.dark-mode .auth-card::before { opacity: .35; }
   min-width: 0;
   min-height: 0;
 }
+#dashboard .left-column > .card,
+#auto-studio .left-column > .card,
+#commentary-studio .left-column > .card {
+  margin-bottom: 0;
+}
 
-/* Compact settings panel: fixed width, independent vertical scroll. */
+/* Right column: settings panel with its own independent scroll. */
 #dashboard .right-column,
 #auto-studio .right-column,
 #commentary-studio .right-column {
   display: flex;
   flex-direction: column;
+  gap: 16px;
   min-width: 0;
   min-height: 0;
 }
@@ -7473,12 +7466,10 @@ body.dark-mode .auth-card::before { opacity: .35; }
 #commentary-studio .right-column > .card {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
   box-sizing: border-box;
   width: 100%;
-  max-width: 360px;
-  height: auto;
-  max-height: calc(100vh - 112px);
+  max-width: 400px;
+  max-height: calc(100vh - 132px);
   min-height: 0;
   margin-bottom: 0;
   overflow-y: auto;
@@ -7487,72 +7478,58 @@ body.dark-mode .auth-card::before { opacity: .35; }
   scrollbar-width: thin;
 }
 
-/* The preview card grows so the stage can fill the workspace. */
+/* Preview card: natural height, never shrunk. */
 .studio-preview-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 0;
 }
 #dashboard .studio-preview-card,
 #auto-studio .studio-preview-card,
 #commentary-studio .studio-preview-card {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
 }
 
-/* Dark preview stage shared by Dashboard and Auto Studio. */
+/* Dark preview stage. It wraps the canvas and centres it; it never forces a
+   height of its own, so the canvas aspect ratio decides the size. */
 #dashboard .preview-container,
-#auto-studio .preview-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: 1 1 auto;
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: clamp(380px, 56vh, 660px);
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: #0b0f14;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
-}
-
-/* Commentary keeps its preview inside the source card; that area becomes the
-   same dark stage. */
-#commentary-studio .commentary-preview-area {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: 1 1 auto;
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: clamp(340px, 52vh, 600px);
-  margin-top: 16px;
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: #0b0f14;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
-}
+#auto-studio .preview-container,
 #commentary-studio .preview-center-wrap {
   display: flex;
   justify-content: center;
   align-items: center;
+  align-content: center;
+  box-sizing: border-box;
   width: 100%;
-  height: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: #0b0f14;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+/* Commentary keeps its actions row below the stage, never beside it. */
+#commentary-studio .commentary-preview-area {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0;
+}
+#commentary-studio .preview-center-wrap {
+  min-height: 0;
 }
 
-/* Aspect-ratio driven preview canvas: never a fixed 280px box. */
+/* Aspect-ratio canvas: width 100% of the left column, centred, no fixed
+   height and no max-height cap. */
 #dashboard #preview-dashboard,
 #auto-studio #preview-autostudio,
 #commentary-studio #preview-commentary {
-  position: relative;
+  position: relative; /* containing block for the caption overlay only */
   width: 100%;
   max-width: 960px;
   height: auto;
   max-height: none;
+  margin-inline: auto;
   aspect-ratio: 16 / 9;
   border: 0;
   border-radius: 12px;
@@ -7584,8 +7561,7 @@ body.dark-mode .auth-card::before { opacity: .35; }
   object-fit: contain;
 }
 
-/* Captions stay inside the real video area, scale with the preview and
-   remain draggable (position comes from --rc-caption-left/top in px). */
+/* Captions live inside the preview and scale with its rendered width. */
 #dashboard #preview-dashboard .caption-wrapper,
 #auto-studio #preview-autostudio .caption-wrapper,
 #commentary-studio #preview-commentary .caption-wrapper {
@@ -7605,8 +7581,13 @@ body.dark-mode .auth-card::before { opacity: .35; }
 #commentary-studio #caption-text-commentary {
   font-size: calc(var(--cap-px, 18px) * var(--cap-scale, 1));
 }
+.caption-wrapper,
+#commentary-studio #caption-wrapper-commentary {
+  padding: calc(var(--box-pad-y, 6px) * var(--cap-scale, 1)) calc(var(--box-pad-x, 12px) * var(--cap-scale, 1));
+}
 
-/* Fullscreen keeps the preview filling the screen instead of the column. */
+/* Fullscreen is opt-in only: the button toggles :fullscreen, and only that
+   state takes the preview out of the workspace flow. */
 #dashboard #preview-dashboard:fullscreen,
 #auto-studio #preview-autostudio:fullscreen,
 #commentary-studio #preview-commentary:fullscreen {
@@ -7630,44 +7611,26 @@ body.dark-mode .auth-card::before { opacity: .35; }
   aspect-ratio: 1 / 1;
 }
 
-/* Cards inside the preview column use the flex gap instead of card margins. */
-#dashboard .left-column > .card,
-#auto-studio .left-column > .card,
-#commentary-studio .left-column > .card {
-  margin-bottom: 0;
-}
-.caption-wrapper {
-  padding: calc(var(--box-pad-y, 6px) * var(--cap-scale, 1)) calc(var(--box-pad-x, 12px) * var(--cap-scale, 1));
-}
-#commentary-studio #caption-wrapper-commentary {
-  padding: calc(var(--box-pad-y, 6px) * var(--cap-scale, 1)) calc(var(--box-pad-x, 12px) * var(--cap-scale, 1));
-}
-
 /* --- Responsive --------------------------------------------------------- */
 
-/* Narrow desktop / small laptop: keep two columns with a tighter panel. */
+/* Narrow desktop: keep two columns, trim the panel so the preview keeps room. */
 @media (max-width: 1199px) {
   #dashboard > .dashboard-grid,
   #auto-studio > .dashboard-grid,
   #commentary-studio > .commentary-grid {
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
     gap: 16px;
   }
 }
 
-/* Tablet and below: stack the settings panel under the preview. */
-@media (max-width: 1024px) {
+/* Below 1100px the panel moves under the preview so the preview never gets
+   squeezed to a tiny size. */
+@media (max-width: 1100px) {
   #dashboard > .dashboard-grid,
   #auto-studio > .dashboard-grid,
   #commentary-studio > .commentary-grid {
     grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
     gap: 16px;
-  }
-  #dashboard .studio-preview-card,
-  #auto-studio .studio-preview-card,
-  #commentary-studio .studio-preview-card {
-    flex: 0 0 auto;
   }
   #dashboard .right-column > .card,
   #auto-studio .right-column > .card,
@@ -7676,41 +7639,20 @@ body.dark-mode .auth-card::before { opacity: .35; }
     max-height: none;
     overflow-y: visible;
   }
-  #dashboard .preview-container,
-  #auto-studio .preview-container {
-    min-height: clamp(320px, 46vh, 520px);
-  }
-  #commentary-studio .commentary-preview-area {
-    min-height: clamp(300px, 44vh, 480px);
-  }
-  /* Older auto-studio rules carry higher specificity; keep the stage flexible. */
-  #auto-studio .auto-studio-preview-container,
-  #auto-studio .auto-studio-preview-container.preview-center-wrap {
-    min-height: clamp(300px, 44vh, 480px);
-  }
 }
 
 /* Phone: preview full width on top, settings below. */
 @media (max-width: 767px) {
-  #dashboard > .dashboard-grid,
-  #auto-studio > .dashboard-grid,
-  #commentary-studio > .commentary-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
   #dashboard .left-column,
   #auto-studio .left-column,
   #commentary-studio .left-column {
+    display: flex;
+    flex-direction: column;
     gap: 14px;
   }
   #dashboard .preview-container,
-  #auto-studio .preview-container {
-    min-height: 0;
-    padding: 8px;
-    border-radius: 14px;
-  }
+  #auto-studio .preview-container,
   #commentary-studio .commentary-preview-area {
-    min-height: 0;
     padding: 8px;
     border-radius: 14px;
   }
