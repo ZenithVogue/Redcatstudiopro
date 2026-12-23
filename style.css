@@ -7797,3 +7797,61 @@ body.dark-mode .auth-card::before { opacity: .35; }
     max-width: 100%;
   }
 }
+
+/* Final settings-panel split: navigation is fixed within the card flow,
+   while only the settings body owns vertical scrolling. */
+#dashboard .right-column > .card:has(> .tabs-nav),
+#auto-studio .right-column > .card:has(> .tabs-nav),
+#commentary-studio .right-column > .card:has(> .tabs-nav) {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 132px);
+  max-height: none;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#dashboard .right-column > .card:has(> .tabs-nav) > .tabs-nav,
+#auto-studio .right-column > .card:has(> .tabs-nav) > .tabs-nav,
+#commentary-studio .right-column > .card:has(> .tabs-nav) > .tabs-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex: 0 0 auto;
+  margin: 0;
+  transform: none;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border-color);
+  pointer-events: auto;
+}
+
+#dashboard .right-column > .card:has(> .tabs-nav) > .tabs-content,
+#auto-studio .right-column > .card:has(> .tabs-nav) > .tabs-content,
+#commentary-studio .right-column > .card:has(> .tabs-nav) > .tabs-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: 12px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#dashboard .right-column > .card:has(> .tabs-nav) > .tabs-nav .tab-btn,
+#auto-studio .right-column > .card:has(> .tabs-nav) > .tabs-nav .tab-btn,
+#commentary-studio .right-column > .card:has(> .tabs-nav) > .tabs-nav .tab-btn {
+  position: relative;
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
+@media (max-width: 767px) {
+  #dashboard .right-column > .card:has(> .tabs-nav),
+  #auto-studio .right-column > .card:has(> .tabs-nav),
+  #commentary-studio .right-column > .card:has(> .tabs-nav) {
+    height: calc(100vh - 132px);
+    max-height: none;
+    min-height: 0;
+  }
+}
