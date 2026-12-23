@@ -465,15 +465,21 @@
 
                 <div id="dash-voice" class="tab-pane">
                   <div class="voice-panel" data-voice-panel="dash">
-                    <div class="voice-panel-header">
-                      <div class="voice-panel-heading">
-                        <span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span>
-                        <h3 class="voice-panel-title" data-en="Choose Voice" data-mm="အသံ ရွေးချယ်ရန်">Choose Voice</h3>
-                      </div>
-                    </div>
-                    <div class="voice-picker">
-                      <div class="voice-list voice-card-list" id="voice-list-dash" role="list" aria-label="Available voices" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ"></div>
-                    </div>
+                    <div class="voice-panel-header voice-picker-header">
+<div class="voice-panel-heading"><span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span><h3 class="voice-panel-title" data-en="Choose Voice" data-mm="အသံ ရွေးပါ">Choose Voice</h3></div>
+<label class="voice-language-control"><span class="sr-only" data-en="Language / accent" data-mm="ဘာသာစကား / လေယူလေသိမ်း">Language / accent</span><select id="voice-language-select-dash" class="input-field voice-language-select" aria-label="Voice language" onchange="selectVoiceLanguage('dash', this.value)"><option value="my">မြန်မာ</option><option value="en">English</option><option value="th">ไทย</option></select></label>
+</div>
+<div class="voice-picker voice-picker-premium">
+<div class="voice-selected-card" data-voice-panel-card="dash">
+<button class="voice-main-toggle" id="voice-main-toggle-dash" type="button" aria-expanded="false" aria-controls="voice-browser-dash" onclick="toggleVoiceList('dash')">
+<span class="voice-option-avatar" id="voice-avatar-dash">T</span><span class="voice-option-copy"><span class="voice-option-name" id="voice-name-dash">Thiha</span><span class="voice-option-description" id="voice-desc-dash">Male • Myanmar</span></span><i class="fa-solid fa-chevron-down voice-list-chevron" id="voice-list-chevron-dash" aria-hidden="true"></i></button>
+<button class="voice-preview-button voice-selected-preview" type="button" data-studio="dash" data-voice-id="thiha" data-voice-name="Thiha" aria-label="Preview selected voice"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+</div>
+<div class="voice-browser" id="voice-browser-dash" hidden>
+<label class="voice-search-wrap"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="voice-search-dash" class="input-field voice-search-input" type="search" placeholder="အသံ ရှာရန်..." data-en-placeholder="Search voices" data-mm-placeholder="အသံ ရှာရန်..." oninput="searchVoices('dash', this.value)"></label>
+<div class="voice-filter-row" role="group" aria-label="Filter voices"><button type="button" class="voice-filter-button active" data-voice-filter="all" aria-pressed="true" onclick="setVoiceFilter('dash','all',this)" data-en="All" data-mm="အားလုံး">All</button><button type="button" class="voice-filter-button" data-voice-filter="male" aria-pressed="false" onclick="setVoiceFilter('dash','male',this)" data-en="Male" data-mm="အမျိုးသား">Male</button><button type="button" class="voice-filter-button" data-voice-filter="female" aria-pressed="false" onclick="setVoiceFilter('dash','female',this)" data-en="Female" data-mm="အမျိုးသမီး">Female</button></div>
+<div class="voice-list voice-card-list" id="voice-list-dash" role="list" aria-label="Available voices" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ"></div>
+</div></div>
                     <div class="voice-controls" aria-label="Voice adjustments">
                       <div class="voice-control-row">
                         <label class="voice-control-label" for="voice-speed-slider-dash" data-en="Speed" data-mm="အမြန်နှုန်း">Speed</label>
@@ -929,15 +935,21 @@
                 <!-- Voice Tab -->
                 <div id="auto-voice" class="tab-pane">
                   <div class="voice-panel" data-voice-panel="auto">
-                    <div class="voice-panel-header">
-                      <div class="voice-panel-heading">
-                        <span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span>
-                        <h3 class="voice-panel-title" data-en="Choose Voice" data-mm="အသံ ရွေးချယ်ရန်">Choose Voice</h3>
-                      </div>
-                    </div>
-                    <div class="voice-picker">
-                      <div class="voice-list voice-card-list" id="voice-list-auto" role="list" aria-label="Available voices" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ"></div>
-                    </div>
+                    <div class="voice-panel-header voice-picker-header">
+<div class="voice-panel-heading"><span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span><h3 class="voice-panel-title" data-en="Choose Voice" data-mm="အသံ ရွေးပါ">Choose Voice</h3></div>
+<label class="voice-language-control"><span class="sr-only" data-en="Language / accent" data-mm="ဘာသာစကား / လေယူလေသိမ်း">Language / accent</span><select id="voice-language-select-auto" class="input-field voice-language-select" aria-label="Voice language" onchange="selectVoiceLanguage('auto', this.value)"><option value="my">မြန်မာ</option><option value="en">English</option><option value="th">ไทย</option></select></label>
+</div>
+<div class="voice-picker voice-picker-premium">
+<div class="voice-selected-card" data-voice-panel-card="auto">
+<button class="voice-main-toggle" id="voice-main-toggle-auto" type="button" aria-expanded="false" aria-controls="voice-browser-auto" onclick="toggleVoiceList('auto')">
+<span class="voice-option-avatar" id="voice-avatar-auto">T</span><span class="voice-option-copy"><span class="voice-option-name" id="voice-name-auto">Thiha</span><span class="voice-option-description" id="voice-desc-auto">Male • Myanmar</span></span><i class="fa-solid fa-chevron-down voice-list-chevron" id="voice-list-chevron-auto" aria-hidden="true"></i></button>
+<button class="voice-preview-button voice-selected-preview" type="button" data-studio="auto" data-voice-id="thiha" data-voice-name="Thiha" aria-label="Preview selected voice"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+</div>
+<div class="voice-browser" id="voice-browser-auto" hidden>
+<label class="voice-search-wrap"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="voice-search-auto" class="input-field voice-search-input" type="search" placeholder="အသံ ရှာရန်..." data-en-placeholder="Search voices" data-mm-placeholder="အသံ ရှာရန်..." oninput="searchVoices('auto', this.value)"></label>
+<div class="voice-filter-row" role="group" aria-label="Filter voices"><button type="button" class="voice-filter-button active" data-voice-filter="all" aria-pressed="true" onclick="setVoiceFilter('auto','all',this)" data-en="All" data-mm="အားလုံး">All</button><button type="button" class="voice-filter-button" data-voice-filter="male" aria-pressed="false" onclick="setVoiceFilter('auto','male',this)" data-en="Male" data-mm="အမျိုးသား">Male</button><button type="button" class="voice-filter-button" data-voice-filter="female" aria-pressed="false" onclick="setVoiceFilter('auto','female',this)" data-en="Female" data-mm="အမျိုးသမီး">Female</button></div>
+<div class="voice-list voice-card-list" id="voice-list-auto" role="list" aria-label="Available voices" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ"></div>
+</div></div>
                     <div class="voice-controls" aria-label="Voice adjustments">
                       <div class="voice-control-row">
                         <label class="voice-control-label" for="voice-speed-slider-auto" data-en="Speed" data-mm="အမြန်နှုန်း">Speed</label>
@@ -1219,17 +1231,21 @@
                 </div>
                 <div class="tab-pane" id="comm-voice-tab">
 <div class="voice-panel" data-voice-panel="commentary">
-<div class="voice-panel-header">
-<div class="voice-panel-heading">
-<span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span>
-<h3 class="voice-panel-title" data-en="Choose Voice" data-mm="အသံ ရွေးချယ်ရန်">Choose Voice</h3>
+<div class="voice-panel-header voice-picker-header">
+<div class="voice-panel-heading"><span class="voice-kicker" data-en="VOICE STUDIO" data-mm="အသံစတူဒီယို">VOICE STUDIO</span><h3 class="voice-panel-title" data-en="Choose Voice" data-mm="အသံ ရွေးပါ">Choose Voice</h3></div>
+<label class="voice-language-control"><span class="sr-only" data-en="Language / accent" data-mm="ဘာသာစကား / လေယူလေသိမ်း">Language / accent</span><select id="voice-language-select-commentary" class="input-field voice-language-select" aria-label="Voice language" onchange="selectVoiceLanguage('commentary', this.value)"><option value="my">မြန်မာ</option><option value="en">English</option><option value="th">ไทย</option></select></label>
 </div>
+<div class="voice-picker voice-picker-premium">
+<div class="voice-selected-card" data-voice-panel-card="commentary">
+<button class="voice-main-toggle" id="voice-main-toggle-commentary" type="button" aria-expanded="false" aria-controls="voice-browser-commentary" onclick="toggleVoiceList('commentary')">
+<span class="voice-option-avatar" id="voice-avatar-commentary">T</span><span class="voice-option-copy"><span class="voice-option-name" id="voice-name-commentary">Thiha</span><span class="voice-option-description" id="voice-desc-commentary">Male • Myanmar</span></span><i class="fa-solid fa-chevron-down voice-list-chevron" id="voice-list-chevron-commentary" aria-hidden="true"></i></button>
+<button class="voice-preview-button voice-selected-preview" type="button" data-studio="commentary" data-voice-id="thiha" data-voice-name="Thiha" aria-label="Preview selected voice"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
 </div>
-<div class="voice-picker">
-<div class="commentary-voice-tools"><label class="sr-only" for="voice-language-commentary" data-en="Voice language" data-mm="အသံဘာသာစကား">Voice language</label><select id="voice-language-commentary" class="input-field" onchange="selectVoiceLanguage('commentary', this.value)"><option value="my" selected>မြန်မာ</option><option value="en">English</option><option value="th">ไทย</option></select><input id="voice-search-commentary" class="input-field" type="search" placeholder="Search voices" data-en="Search voices" data-mm="အသံများရှာရန်" data-en-placeholder="Search voices" data-mm-placeholder="အသံများရှာရန်" oninput="searchVoices('commentary', this.value)"></div>
-<div class="voice-filter-row" role="group" aria-label="Filter voices"><button type="button" class="voice-filter-button active" data-voice-filter="all" onclick="setVoiceFilter('commentary','all',this)" data-en="All" data-mm="အားလုံး">All</button><button type="button" class="voice-filter-button" data-voice-filter="male" onclick="setVoiceFilter('commentary','male',this)" data-en="Male" data-mm="အမျိုးသား">Male</button><button type="button" class="voice-filter-button" data-voice-filter="female" onclick="setVoiceFilter('commentary','female',this)" data-en="Female" data-mm="အမျိုးသမီး">Female</button></div>
-<div aria-label="Available voices" class="voice-list voice-card-list" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ" id="voice-list-commentary" role="list"></div>
-</div>
+<div class="voice-browser" id="voice-browser-commentary" hidden>
+<label class="voice-search-wrap"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="voice-search-commentary" class="input-field voice-search-input" type="search" placeholder="အသံ ရှာရန်..." data-en-placeholder="Search voices" data-mm-placeholder="အသံ ရှာရန်..." oninput="searchVoices('commentary', this.value)"></label>
+<div class="voice-filter-row" role="group" aria-label="Filter voices"><button type="button" class="voice-filter-button active" data-voice-filter="all" aria-pressed="true" onclick="setVoiceFilter('commentary','all',this)" data-en="All" data-mm="အားလုံး">All</button><button type="button" class="voice-filter-button" data-voice-filter="male" aria-pressed="false" onclick="setVoiceFilter('commentary','male',this)" data-en="Male" data-mm="အမျိုးသား">Male</button><button type="button" class="voice-filter-button" data-voice-filter="female" aria-pressed="false" onclick="setVoiceFilter('commentary','female',this)" data-en="Female" data-mm="အမျိုးသမီး">Female</button></div>
+<div class="voice-list voice-card-list" id="voice-list-commentary" role="list" aria-label="Available voices" data-en-aria-label="Available voices" data-mm-aria-label="ရရှိနိုင်သော အသံများ"></div>
+</div></div>
 <div aria-label="Voice adjustments" class="voice-controls">
 <div class="voice-control-row">
 <label class="voice-control-label" data-en="Speed" data-mm="အမြန်နှုန်း" for="voice-speed-slider-commentary">Speed</label>
