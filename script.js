@@ -1061,6 +1061,44 @@ function applyCaptionContent(type) {
 
 function renderCaptionPreviews() {
   CAPTION_TYPES.forEach((type) => applyCaptionContent(type));
+  updateAllCaptionScales();
+}
+
+// Subtitles must stay readable now that the preview fills the workspace.
+// The chosen caption size stays the base value; the preview scales it.
+function updateCaptionPreviewScale(type) {
+  const preview = document.getElementById(
+    type === "dash" ? "preview-dashboard" : type === "auto" ? "preview-autostudio" : "preview-commentary",
+  );
+  if (!preview) return;
+  const width = Number(preview.clientWidth) || 0;
+  const scale = Math.min(2.5, Math.max(1, width / 340));
+  preview.style.setProperty("--cap-scale", String(Math.round(scale * 100) / 100));
+}
+
+function updateAllCaptionScales() {
+  CAPTION_TYPES.forEach(updateCaptionPreviewScale);
+}
+
+function observeCaptionPreviewScaling() {
+  if (typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver(() => updateAllCaptionScales());
+  ["preview-dashboard", "preview-autostudio", "preview-commentary"].forEach((id) => {
+    const element = document.getElementById(id);
+    if (element) observer.observe(element);
+  });
+}
+
+// Seed the caption base size from each studio's size slider so the preview
+// scaling always has an explicit --cap-px value to multiply.
+function updateCaptionPreviewSizeFromControls() {
+  CAPTION_TYPES.forEach((type) => {
+    const slider = document.querySelector(`#${type}-caption-settings input[type="range"]`);
+    const textEl = document.getElementById(`caption-text-${type}`);
+    if (!textEl) return;
+    const fontSize = Math.max(1, Number.parseFloat(slider?.value) || 18);
+    textEl.style.setProperty("--cap-px", `${fontSize}px`);
+  });
 }
 
 async function transcribeCaptionAudio(file, language) {
@@ -1282,7 +1320,9 @@ function updateCaptionStyle(type, property, value, element) {
 
   if (property === "size") {
     const fontSize = Math.max(1, Number.parseFloat(value) || 1);
-    textEl.style.fontSize = `${fontSize}px`;
+    // Keep the chosen size as the base value; the preview scales it with the
+    // rendered preview width (--cap-scale) and the export keeps the raw pixels.
+    textEl.style.setProperty("--cap-px", `${fontSize}px`);
     textEl.style.fontWeight = "700";
     document.getElementById(`cap-size-val-${type}`).innerText = `${fontSize}px`;
     clampElementToPreview(wrapperEl);
@@ -1744,6 +1784,10 @@ function restoreCaptionPosition(type, element) {
     const maxX = Math.max(0, preview.clientWidth - element.offsetWidth), maxY = Math.max(0, preview.clientHeight - element.offsetHeight);
     element.style.position = "absolute"; element.style.right = "auto"; element.style.bottom = "auto"; element.style.transform = "none";
     element.style.left = `${Math.round(position.xPct * maxX)}px`; element.style.top = `${Math.round(position.yPct * maxY)}px`;
+    if (element.id && element.id.startsWith("caption-wrapper-")) {
+      element.style.setProperty("--rc-caption-left", `${Math.round(position.xPct * maxX)}px`);
+      element.style.setProperty("--rc-caption-top", `${Math.round(position.yPct * maxY)}px`);
+    }
     clampElementToPreview(element);
   });
 }
@@ -1898,6 +1942,12 @@ document.addEventListener("DOMContentLoaded", initializeCaptionLanguages);
 document.addEventListener("DOMContentLoaded", bindCaptionPlaybackAndMetadata);
 document.addEventListener("DOMContentLoaded", bindCaptionSourceListeners);
 document.addEventListener("DOMContentLoaded", refreshVoiceControlAvailability);
+document.addEventListener("DOMContentLoaded", () => {
+  updateCaptionPreviewSizeFromControls();
+  updateAllCaptionScales();
+  observeCaptionPreviewScaling();
+});
+window.addEventListener("resize", updateAllCaptionScales);
 
 function changeVoice(voiceId, studio = "auto") {
   const language = Object.keys(voiceData).find((key) => voiceData[key].some((voice) => voice.id === voiceId));
@@ -4449,6 +4499,25 @@ async function toggleDashboardPreviewFullscreen() {
   }
 }
 
+// Auto Studio / Commentary Studio share the same fullscreen behaviour.
+async function togglePreviewFullscreen(type) {
+  const preview = document.getElementById(type === "commentary" ? "preview-commentary" : "preview-autostudio");
+  if (!preview) return;
+  const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+  try {
+    if (fullscreenElement === preview) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else if (preview.requestFullscreen) {
+      await preview.requestFullscreen();
+    } else if (preview.webkitRequestFullscreen) {
+      preview.webkitRequestFullscreen();
+    }
+  } catch (error) {
+    console.error("Could not toggle preview fullscreen:", error);
+  }
+}
+
 function updateDashboardFullscreenButton() {
   const button = document.getElementById("dashboard-preview-fullscreen");
   if (!button) return;
@@ -5715,9 +5784,10 @@ function rcSurface(t){const id=t==="dash"?"preview-dashboard":t==="auto"?"previe
 function rcPosition(t){const saved=rcCaptionStore?.[t]?.[rcRatio(t)];if(saved&&Number.isFinite(saved.xPct))return saved;const old=readCaptionPosition(t);return{xPct:old.xPct,yPct:old.yPct,preset:"custom"};}
 function rcSave(t,p){const r=rcRatio(t);rcCaptionStore[t]=rcCaptionStore[t]||{};rcCaptionStore[t][r]={xPct:Math.max(0,Math.min(1,p.xPct)),yPct:Math.max(0,Math.min(1,p.yPct)),preset:p.preset||"custom"};captionPositions[t]=rcCaptionStore[t][r];try{localStorage.setItem(RC_CAPTION_RATIO_KEY,JSON.stringify(rcCaptionStore));}catch(_){} }
 function rcBounds(p){const media=p.querySelector("video,img:not(.overlay-element),.commentary-url-preview,.rc-auto-placeholder"),pr=p.getBoundingClientRect();if(!media)return{left:0,top:0,width:p.clientWidth,height:p.clientHeight};const mr=media.getBoundingClientRect();return{left:Math.max(0,mr.left-pr.left),top:Math.max(0,mr.top-pr.top),width:Math.min(p.clientWidth, mr.width),height:Math.min(p.clientHeight,mr.height)};}
-function clampElementToPreview(el){const p=el?.closest(".video-preview");if(!p||getComputedStyle(el).display==="none")return;const b=rcBounds(p),er=el.getBoundingClientRect(),pr=p.getBoundingClientRect(),x=Math.min(Math.max(er.left-pr.left-b.left,0),Math.max(0,b.width-er.width)),y=Math.min(Math.max(er.top-pr.top-b.top,0),Math.max(0,b.height-er.height));el.style.position="absolute";el.style.right="auto";el.style.bottom="auto";el.style.transform="none";el.style.left=`${b.left+x}px`;el.style.top=`${b.top+y}px`;}
-function makeDraggable(el){const p=el?.closest(".video-preview");if(!p)return;el.style.touchAction="none";el.style.cursor="move";let d=null;el.onpointerdown=e=>{if(e.pointerType==="mouse"&&e.button!==0)return;if(el.id.startsWith("caption-wrapper-")&&!rcSurface(el.id.replace("caption-wrapper-","")))return;e.preventDefault();clampElementToPreview(el);const r=el.getBoundingClientRect();d={id:e.pointerId,ox:e.clientX-r.left,oy:e.clientY-r.top};el.classList.add("is-dragging");try{el.setPointerCapture(e.pointerId);}catch(_){} };el.onpointermove=e=>{if(!d||e.pointerId!==d.id)return;e.preventDefault();const pr=p.getBoundingClientRect(),b=rcBounds(p),mx=Math.max(0,b.width-el.offsetWidth),my=Math.max(0,b.height-el.offsetHeight),x=Math.min(Math.max(e.clientX-pr.left-b.left-d.ox,0),mx),y=Math.min(Math.max(e.clientY-pr.top-b.top-d.oy,0),my);el.style.left=`${b.left+x}px`;el.style.top=`${b.top+y}px`;if(el.id.startsWith("caption-wrapper-")){const t=el.id.replace("caption-wrapper-","");rcSave(t,{xPct:mx?x/mx:.5,yPct:my?y/my:.5,preset:"custom"});rcUpdatePreset(t,"custom");}};const end=e=>{if(!d||e.pointerId!==d.id)return;d=null;el.classList.remove("is-dragging");try{el.releasePointerCapture(e.pointerId);}catch(_){}};el.onpointerup=end;el.onpointercancel=end;}
-function rcRestoreCaption(t){const el=document.getElementById(`caption-wrapper-${t}`),p=rcSurface(t);if(!el||!p)return;const q=rcPosition(t);rcSave(t,q);requestAnimationFrame(()=>{const b=rcBounds(p),mx=Math.max(0,b.width-el.offsetWidth),my=Math.max(0,b.height-el.offsetHeight);el.style.display=document.getElementById(`toggle-${t}-caption`)?.checked?"block":"none";el.style.left=`${b.left+q.xPct*mx}px`;el.style.top=`${b.top+q.yPct*my}px`;el.style.bottom="auto";el.style.right="auto";el.style.transform="none";clampElementToPreview(el);});}
+function rcSetCaptionPositionVars(el,x,y){if(!el||!el.id||!el.id.startsWith("caption-wrapper-"))return;el.style.setProperty("--rc-caption-left",`${x}px`);el.style.setProperty("--rc-caption-top",`${y}px`);}
+function clampElementToPreview(el){const p=el?.closest(".video-preview");if(!p||getComputedStyle(el).display==="none")return;const b=rcBounds(p),er=el.getBoundingClientRect(),pr=p.getBoundingClientRect(),x=Math.min(Math.max(er.left-pr.left-b.left,0),Math.max(0,b.width-er.width)),y=Math.min(Math.max(er.top-pr.top-b.top,0),Math.max(0,b.height-er.height));el.style.position="absolute";el.style.right="auto";el.style.bottom="auto";el.style.transform="none";el.style.left=`${b.left+x}px`;el.style.top=`${b.top+y}px`;rcSetCaptionPositionVars(el,b.left+x,b.top+y);}
+function makeDraggable(el){const p=el?.closest(".video-preview");if(!p)return;el.style.touchAction="none";el.style.cursor="move";let d=null;el.onpointerdown=e=>{if(e.pointerType==="mouse"&&e.button!==0)return;if(el.id.startsWith("caption-wrapper-")&&!rcSurface(el.id.replace("caption-wrapper-","")))return;e.preventDefault();clampElementToPreview(el);const r=el.getBoundingClientRect();d={id:e.pointerId,ox:e.clientX-r.left,oy:e.clientY-r.top};el.classList.add("is-dragging");try{el.setPointerCapture(e.pointerId);}catch(_){} };el.onpointermove=e=>{if(!d||e.pointerId!==d.id)return;e.preventDefault();const pr=p.getBoundingClientRect(),b=rcBounds(p),mx=Math.max(0,b.width-el.offsetWidth),my=Math.max(0,b.height-el.offsetHeight),x=Math.min(Math.max(e.clientX-pr.left-b.left-d.ox,0),mx),y=Math.min(Math.max(e.clientY-pr.top-b.top-d.oy,0),my);el.style.left=`${b.left+x}px`;el.style.top=`${b.top+y}px`;rcSetCaptionPositionVars(el,b.left+x,b.top+y);if(el.id.startsWith("caption-wrapper-")){const t=el.id.replace("caption-wrapper-","");rcSave(t,{xPct:mx?x/mx:.5,yPct:my?y/my:.5,preset:"custom"});rcUpdatePreset(t,"custom");}};const end=e=>{if(!d||e.pointerId!==d.id)return;d=null;el.classList.remove("is-dragging");try{el.releasePointerCapture(e.pointerId);}catch(_){}};el.onpointerup=end;el.onpointercancel=end;}
+function rcRestoreCaption(t){const el=document.getElementById(`caption-wrapper-${t}`),p=rcSurface(t);if(!el||!p)return;const q=rcPosition(t);rcSave(t,q);requestAnimationFrame(()=>{const b=rcBounds(p),mx=Math.max(0,b.width-el.offsetWidth),my=Math.max(0,b.height-el.offsetHeight);el.style.display=document.getElementById(`toggle-${t}-caption`)?.checked?"block":"none";el.style.left=`${b.left+q.xPct*mx}px`;el.style.top=`${b.top+q.yPct*my}px`;rcSetCaptionPositionVars(el,b.left+q.xPct*mx,b.top+q.yPct*my);el.style.bottom="auto";el.style.right="auto";el.style.transform="none";clampElementToPreview(el);});}
 function rcUpdatePreset(t,p){const root=document.getElementById(`${t==="dash"?"dashboard":t==="auto"?"auto-studio":"commentary-studio"}-caption-settings`);root?.querySelectorAll("[data-caption-preset]").forEach(b=>{const a=b.dataset.captionPreset===p;b.classList.toggle("active",a);b.setAttribute("aria-pressed",String(a));});}
 function setCaptionPositionPreset(t,p){const el=document.getElementById(`caption-wrapper-${t}`);if(!el||!rcSurface(t))return;const xy=RC_PRESET_PCT[p];const q=xy?{xPct:xy[0],yPct:xy[1],preset:p}:rcPosition(t);rcSave(t,q);rcUpdatePreset(t,q.preset);rcRestoreCaption(t);}
 function toggleCaption(t,on){if(on&&!rcSurface(t)){const i=document.getElementById(`toggle-${t}-caption`);if(i)i.checked=false;return;}document.getElementById(`caption-overlay-${t}`)?.style.setProperty("display",on?"block":"none");document.getElementById(`${t}-caption-settings`)?.style.setProperty("display",on?"block":"none");rcRestoreCaption(t);}

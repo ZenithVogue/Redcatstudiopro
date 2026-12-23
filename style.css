@@ -7405,3 +7405,326 @@ body.dark-mode .auth-card::before { opacity: .35; }
 .voice-controls-note[hidden] {
   display: none;
 }
+
+/* ==========================================================================
+   Studio workspace layout: large centered preview + compact settings panel
+   The three studios share one workspace model:
+     left  = preview stage (flex-grow, aspect-ratio driven)
+     right = 340px settings panel with its own scroll
+   ========================================================================== */
+
+/* Height model: main content is a flex column and the active studio section
+   fills the viewport height that is left under the header. */
+.main-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.main-content > .top-header {
+  flex: 0 0 auto;
+}
+
+#dashboard.page-section.active,
+#auto-studio.page-section.active,
+#commentary-studio.page-section.active {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Two-column workspace. */
+#dashboard > .dashboard-grid,
+#auto-studio > .dashboard-grid,
+#commentary-studio > .commentary-grid {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: calc(100vh - 132px);
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+}
+
+#dashboard .workflow-steps {
+  flex: 0 0 auto;
+}
+
+#dashboard .left-column,
+#auto-studio .left-column,
+#commentary-studio .left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Compact settings panel: fixed width, independent vertical scroll. */
+#dashboard .right-column,
+#auto-studio .right-column,
+#commentary-studio .right-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+#dashboard .right-column > .card,
+#auto-studio .right-column > .card,
+#commentary-studio .right-column > .card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  max-height: calc(100vh - 112px);
+  min-height: 0;
+  margin-bottom: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* The preview card grows so the stage can fill the workspace. */
+.studio-preview-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+#dashboard .studio-preview-card,
+#auto-studio .studio-preview-card,
+#commentary-studio .studio-preview-card {
+  flex: 1 1 auto;
+}
+
+/* Dark preview stage shared by Dashboard and Auto Studio. */
+#dashboard .preview-container,
+#auto-studio .preview-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(380px, 56vh, 660px);
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: #0b0f14;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+
+/* Commentary keeps its preview inside the source card; that area becomes the
+   same dark stage. */
+#commentary-studio .commentary-preview-area {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(340px, 52vh, 600px);
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: #0b0f14;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+#commentary-studio .preview-center-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Aspect-ratio driven preview canvas: never a fixed 280px box. */
+#dashboard #preview-dashboard,
+#auto-studio #preview-autostudio,
+#commentary-studio #preview-commentary {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+#dashboard #preview-dashboard.ratio-9-16,
+#auto-studio #preview-autostudio.ratio-9-16,
+#commentary-studio #preview-commentary.ratio-9-16 {
+  width: min(360px, 100%);
+  max-width: 360px;
+  aspect-ratio: 9 / 16;
+}
+#dashboard #preview-dashboard.ratio-1-1,
+#auto-studio #preview-autostudio.ratio-1-1,
+#commentary-studio #preview-commentary.ratio-1-1 {
+  width: min(480px, 100%);
+  max-width: 480px;
+  aspect-ratio: 1 / 1;
+}
+#preview-dashboard img,
+#preview-dashboard video,
+#preview-autostudio img,
+#preview-autostudio video,
+#preview-commentary img,
+#preview-commentary video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Captions stay inside the real video area, scale with the preview and
+   remain draggable (position comes from --rc-caption-left/top in px). */
+#dashboard #preview-dashboard .caption-wrapper,
+#auto-studio #preview-autostudio .caption-wrapper,
+#commentary-studio #preview-commentary .caption-wrapper {
+  width: max-content !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  top: var(--rc-caption-top, 50%) !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: var(--rc-caption-left, 50%) !important;
+  transform: translate(-50%, -50%) !important;
+  cursor: move !important;
+}
+.caption-text,
+#commentary-studio #caption-text-commentary {
+  font-size: calc(var(--cap-px, 18px) * var(--cap-scale, 1));
+}
+
+/* Fullscreen keeps the preview filling the screen instead of the column. */
+#dashboard #preview-dashboard:fullscreen,
+#auto-studio #preview-autostudio:fullscreen,
+#commentary-studio #preview-commentary:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  aspect-ratio: auto;
+}
+#dashboard #preview-dashboard.ratio-9-16:fullscreen,
+#auto-studio #preview-autostudio.ratio-9-16:fullscreen,
+#commentary-studio #preview-commentary.ratio-9-16:fullscreen {
+  width: min(56.25vh, 100vw);
+  height: min(100vh, 177.78vw);
+  aspect-ratio: 9 / 16;
+}
+#dashboard #preview-dashboard.ratio-1-1:fullscreen,
+#auto-studio #preview-autostudio.ratio-1-1:fullscreen,
+#commentary-studio #preview-commentary.ratio-1-1:fullscreen {
+  width: min(100vw, 100vh);
+  height: min(100vw, 100vh);
+  aspect-ratio: 1 / 1;
+}
+
+/* Cards inside the preview column use the flex gap instead of card margins. */
+#dashboard .left-column > .card,
+#auto-studio .left-column > .card,
+#commentary-studio .left-column > .card {
+  margin-bottom: 0;
+}
+.caption-wrapper {
+  padding: calc(var(--box-pad-y, 6px) * var(--cap-scale, 1)) calc(var(--box-pad-x, 12px) * var(--cap-scale, 1));
+}
+#commentary-studio #caption-wrapper-commentary {
+  padding: calc(var(--box-pad-y, 6px) * var(--cap-scale, 1)) calc(var(--box-pad-x, 12px) * var(--cap-scale, 1));
+}
+
+/* --- Responsive --------------------------------------------------------- */
+
+/* Narrow desktop / small laptop: keep two columns with a tighter panel. */
+@media (max-width: 1199px) {
+  #dashboard > .dashboard-grid,
+  #auto-studio > .dashboard-grid,
+  #commentary-studio > .commentary-grid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 16px;
+  }
+}
+
+/* Tablet and below: stack the settings panel under the preview. */
+@media (max-width: 1024px) {
+  #dashboard > .dashboard-grid,
+  #auto-studio > .dashboard-grid,
+  #commentary-studio > .commentary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 16px;
+  }
+  #dashboard .studio-preview-card,
+  #auto-studio .studio-preview-card,
+  #commentary-studio .studio-preview-card {
+    flex: 0 0 auto;
+  }
+  #dashboard .right-column > .card,
+  #auto-studio .right-column > .card,
+  #commentary-studio .right-column > .card {
+    max-width: none;
+    max-height: none;
+    overflow-y: visible;
+  }
+  #dashboard .preview-container,
+  #auto-studio .preview-container {
+    min-height: clamp(320px, 46vh, 520px);
+  }
+  #commentary-studio .commentary-preview-area {
+    min-height: clamp(300px, 44vh, 480px);
+  }
+}
+
+/* Phone: preview full width on top, settings below. */
+@media (max-width: 767px) {
+  #dashboard > .dashboard-grid,
+  #auto-studio > .dashboard-grid,
+  #commentary-studio > .commentary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  #dashboard .left-column,
+  #auto-studio .left-column,
+  #commentary-studio .left-column {
+    gap: 14px;
+  }
+  #dashboard .preview-container,
+  #auto-studio .preview-container {
+    min-height: 0;
+    padding: 8px;
+    border-radius: 14px;
+  }
+  #commentary-studio .commentary-preview-area {
+    min-height: 0;
+    padding: 8px;
+    border-radius: 14px;
+  }
+  #dashboard #preview-dashboard,
+  #auto-studio #preview-autostudio,
+  #commentary-studio #preview-commentary {
+    width: 100%;
+    max-width: 100%;
+  }
+  #dashboard #preview-dashboard.ratio-9-16,
+  #auto-studio #preview-autostudio.ratio-9-16,
+  #commentary-studio #preview-commentary.ratio-9-16 {
+    width: min(100%, 300px);
+    max-width: 300px;
+  }
+  #dashboard #preview-dashboard.ratio-1-1,
+  #auto-studio #preview-autostudio.ratio-1-1,
+  #commentary-studio #preview-commentary.ratio-1-1 {
+    width: min(100%, 340px);
+    max-width: 340px;
+  }
+}
