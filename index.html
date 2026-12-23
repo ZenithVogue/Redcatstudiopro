@@ -500,7 +500,7 @@
                         </div>
                       </div>
                     </div>
-                    <div class="tts-generator voice-script-section">
+                    <div class="voice-control-row commentary-volume-control"><label class="voice-control-label" for="voice-volume-slider-dash" data-en="Volume" data-mm="အသံအတိုးအကျယ်">Volume</label><div class="voice-control-inputs"><input class="voice-range" id="voice-volume-slider-dash" type="range" min="0" max="100" step="1" value="100" oninput="updateVoiceValue('volume', this.value, 'dash')"><output class="voice-control-value" id="voice-volume-val-dash">100%</output></div></div><div class="tts-generator voice-script-section">
                       <label class="voice-script-label" for="tts-script" data-en="Script" data-mm="ဇာတ်ညွှန်း">Script</label>
                       <textarea id="tts-script" class="input-field voice-script-input" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..." rows="4" data-en="Script for text-to-speech" data-mm="အသံအတွက် ဇာတ်ညွှန်း" data-en-placeholder="Enter script for TTS" data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..."></textarea>
                       <button id="tts-generate-dash" class="btn-generate voice-generate-button" type="button" onclick="generateVoice('dash')">
@@ -970,7 +970,7 @@
                         </div>
                       </div>
                     </div>
-                    <div class="tts-generator voice-script-section">
+                    <div class="voice-control-row commentary-volume-control"><label class="voice-control-label" for="voice-volume-slider-auto" data-en="Volume" data-mm="အသံအတိုးအကျယ်">Volume</label><div class="voice-control-inputs"><input class="voice-range" id="voice-volume-slider-auto" type="range" min="0" max="100" step="1" value="100" oninput="updateVoiceValue('volume', this.value, 'auto')"><output class="voice-control-value" id="voice-volume-val-auto">100%</output></div></div><div class="tts-generator voice-script-section">
                       <label class="voice-script-label" for="tts-script-auto" data-en="Script" data-mm="ဇာတ်ညွှန်း">Script</label>
                       <textarea id="tts-script-auto" class="input-field voice-script-input" placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..." rows="4" data-en="Script for text-to-speech" data-mm="အသံအတွက် ဇာတ်ညွှန်း" data-en-placeholder="Enter script for TTS" data-mm-placeholder="သင့်ဇာတ်ညွှန်းကို ဒီနေရာမှာ ရိုက်ထည့်ပါ..."></textarea>
                       <button id="tts-generate-auto" class="btn-generate voice-generate-button" type="button" onclick="generateVoice('auto')">
