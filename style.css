@@ -7299,14 +7299,16 @@ body.dark-mode .auth-card::before { opacity: .35; }
 .caption-wrapper { pointer-events: auto; transform: translate(-50%, -50%); }
 .caption-wrapper:active, .caption-wrapper:focus, .caption-wrapper:focus-visible { outline: none !important; box-shadow: none !important; }
 
-/* The older centered-caption rule uses !important; these variables keep drag/preset state authoritative. */
+/* The older centered-caption rule uses !important; these variables keep drag/preset state authoritative.
+   The caption is capped at the inner video area and wraps, so a long line can
+   never spill out of the frame it belongs to. */
 #preview-dashboard .caption-wrapper,
 #preview-autostudio .caption-wrapper,
 #preview-commentary .caption-wrapper {
   width: max-content !important;
-  max-width: none !important;
-  white-space: nowrap !important;
-  overflow-wrap: normal !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
   word-break: normal !important;
   top: var(--rc-caption-top, 50%) !important;
   right: auto !important;
@@ -7490,8 +7492,10 @@ body.dark-mode .auth-card::before { opacity: .35; }
   flex: 0 0 auto;
 }
 
-/* Dark preview stage. It wraps the canvas and centres it; it never forces a
-   height of its own, so the canvas aspect ratio decides the size. */
+/* Outer preview container: FIXED size and position. It is a plain flow box
+   (no fixed/absolute positioning, no z-index) that always fills the left
+   column and keeps the same 480px height, so switching ratio never moves it
+   or the blocks around it. Only the inner video frame changes. */
 #dashboard .preview-container,
 #auto-studio .preview-container,
 #commentary-studio .preview-center-wrap {
@@ -7502,11 +7506,16 @@ body.dark-mode .auth-card::before { opacity: .35; }
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  height: 480px;
+  max-height: 480px;
+  min-height: 0;
   padding: 12px;
   border: 1px solid var(--color-border);
   border-radius: 16px;
   background: #0b0f14;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  container-type: size;
 }
 /* Commentary keeps its actions row below the stage, never beside it. */
 #commentary-studio .commentary-preview-area {
@@ -7515,21 +7524,25 @@ body.dark-mode .auth-card::before { opacity: .35; }
   min-width: 0;
   margin-top: 0;
 }
-#commentary-studio .preview-center-wrap {
-  min-height: 0;
-}
 
-/* Aspect-ratio canvas: width 100% of the left column, centred, no fixed
-   height and no max-height cap. */
+/* Inner video frame. It keeps the selected aspect ratio and fits inside the
+   fixed container, centred on both axes. The plain rules below are the
+   no-container-query fallback (they fill one axis); the @supports block then
+   fits both axes exactly so the frame never overflows or distorts. */
 #dashboard #preview-dashboard,
 #auto-studio #preview-autostudio,
 #commentary-studio #preview-commentary {
   position: relative; /* containing block for the caption overlay only */
+  flex: 0 0 auto;
   width: 100%;
-  max-width: 960px;
   height: auto;
-  max-height: none;
-  margin-inline: auto;
+  max-width: 100%;
+  max-height: 100%;
+  /* Auto margins centre the frame on both axes. align-items/justify-content
+     on the container are kept as a fallback, but a flex line's cross size is
+     mis-computed for a height:auto + aspect-ratio item, which offsets
+     align-items:center by a few pixels. */
+  margin: auto;
   aspect-ratio: 16 / 9;
   border: 0;
   border-radius: 12px;
@@ -7539,16 +7552,36 @@ body.dark-mode .auth-card::before { opacity: .35; }
 #dashboard #preview-dashboard.ratio-9-16,
 #auto-studio #preview-autostudio.ratio-9-16,
 #commentary-studio #preview-commentary.ratio-9-16 {
-  width: min(360px, 100%);
-  max-width: 360px;
+  width: auto;
+  height: 100%;
   aspect-ratio: 9 / 16;
 }
 #dashboard #preview-dashboard.ratio-1-1,
 #auto-studio #preview-autostudio.ratio-1-1,
 #commentary-studio #preview-commentary.ratio-1-1 {
-  width: min(480px, 100%);
-  max-width: 480px;
+  width: auto;
+  height: 100%;
   aspect-ratio: 1 / 1;
+}
+@supports (width: 1cqw) {
+  #dashboard #preview-dashboard.ratio-16-9,
+  #auto-studio #preview-autostudio.ratio-16-9,
+  #commentary-studio #preview-commentary.ratio-16-9 {
+    width: min(100cqw, calc(100cqh * 16 / 9));
+    height: auto;
+  }
+  #dashboard #preview-dashboard.ratio-9-16,
+  #auto-studio #preview-autostudio.ratio-9-16,
+  #commentary-studio #preview-commentary.ratio-9-16 {
+    width: auto;
+    height: min(100cqh, calc(100cqw * 16 / 9));
+  }
+  #dashboard #preview-dashboard.ratio-1-1,
+  #auto-studio #preview-autostudio.ratio-1-1,
+  #commentary-studio #preview-commentary.ratio-1-1 {
+    width: min(100cqw, 100cqh);
+    height: auto;
+  }
 }
 #preview-dashboard img,
 #preview-dashboard video,
@@ -7561,14 +7594,16 @@ body.dark-mode .auth-card::before { opacity: .35; }
   object-fit: contain;
 }
 
-/* Captions live inside the preview and scale with its rendered width. */
+/* Captions live inside the inner video frame and scale with its rendered
+   width; max-width keeps a long line inside the frame instead of letting it
+   overflow and get clipped. */
 #dashboard #preview-dashboard .caption-wrapper,
 #auto-studio #preview-autostudio .caption-wrapper,
 #commentary-studio #preview-commentary .caption-wrapper {
   width: max-content !important;
-  max-width: none !important;
-  white-space: nowrap !important;
-  overflow-wrap: normal !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
   word-break: normal !important;
   top: var(--rc-caption-top, 50%) !important;
   right: auto !important;
@@ -7650,32 +7685,32 @@ body.dark-mode .auth-card::before { opacity: .35; }
     flex-direction: column;
     gap: 14px;
   }
+  /* Phone: the container keeps the full width but its height follows the
+     selected ratio, capped so it never overflows the viewport. The 16:9
+     default keeps the container usable where :has() is unavailable. */
   #dashboard .preview-container,
   #auto-studio .preview-container,
-  #commentary-studio .commentary-preview-area {
+  #commentary-studio .preview-center-wrap {
+    height: auto;
+    max-height: none;
     padding: 8px;
     border-radius: 14px;
+    aspect-ratio: 16 / 9;
   }
   #auto-studio .auto-studio-preview-container,
   #auto-studio .auto-studio-preview-container.preview-center-wrap {
     min-height: 0;
   }
-  #dashboard #preview-dashboard,
-  #auto-studio #preview-autostudio,
-  #commentary-studio #preview-commentary {
-    width: 100%;
-    max-width: 100%;
+  #dashboard .preview-container:has(.ratio-9-16),
+  #auto-studio .preview-container:has(.ratio-9-16),
+  #commentary-studio .preview-center-wrap:has(.ratio-9-16) {
+    aspect-ratio: 9 / 16;
+    max-height: 62vh;
   }
-  #dashboard #preview-dashboard.ratio-9-16,
-  #auto-studio #preview-autostudio.ratio-9-16,
-  #commentary-studio #preview-commentary.ratio-9-16 {
-    width: min(100%, 300px);
-    max-width: 300px;
-  }
-  #dashboard #preview-dashboard.ratio-1-1,
-  #auto-studio #preview-autostudio.ratio-1-1,
-  #commentary-studio #preview-commentary.ratio-1-1 {
-    width: min(100%, 340px);
-    max-width: 340px;
+  #dashboard .preview-container:has(.ratio-1-1),
+  #auto-studio .preview-container:has(.ratio-1-1),
+  #commentary-studio .preview-center-wrap:has(.ratio-1-1) {
+    aspect-ratio: 1 / 1;
+    max-height: 62vh;
   }
 }
