@@ -7714,3 +7714,86 @@ body.dark-mode .auth-card::before { opacity: .35; }
     max-height: 62vh;
   }
 }
+
+/* Settings panel tabs: keep navigation outside the independently scrolling pane.
+   The panel is a bounded flex column; only .tabs-content scrolls. */
+#dashboard .right-column > .card,
+#auto-studio .right-column > .card,
+#commentary-studio .right-column > .card,
+#commentary-studio .right-column > .commentary-settings-card {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 132px);
+  max-height: none;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#dashboard .right-column > .card > .tabs-nav,
+#auto-studio .right-column > .card > .tabs-nav,
+#commentary-studio .right-column > .card > .tabs-nav,
+#commentary-studio .right-column > .commentary-settings-card > .tabs-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex: 0 0 auto;
+  min-height: 0;
+  margin-top: 0;
+  transform: none;
+  background: var(--card-bg);
+  pointer-events: auto;
+}
+
+#dashboard .right-column > .card > .tabs-content,
+#auto-studio .right-column > .card > .tabs-content,
+#commentary-studio .right-column > .card > .tabs-content,
+#commentary-studio .right-column > .commentary-settings-card > .tabs-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: 8px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+#dashboard .right-column > .card > .tabs-nav .tab-btn,
+#auto-studio .right-column > .card > .tabs-nav .tab-btn,
+#commentary-studio .right-column > .card > .tabs-nav .tab-btn {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
+@media (max-width: 1100px) {
+  #dashboard .right-column > .card,
+  #auto-studio .right-column > .card,
+  #commentary-studio .right-column > .card,
+  #commentary-studio .right-column > .commentary-settings-card {
+    height: calc(100vh - 132px);
+    max-height: none;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 767px) {
+  #dashboard .right-column > .card,
+  #auto-studio .right-column > .card,
+  #commentary-studio .right-column > .card,
+  #commentary-studio .right-column > .commentary-settings-card {
+    height: calc(100vh - 132px);
+    max-height: none;
+    min-height: 0;
+  }
+
+  #dashboard .right-column > .card > .tabs-nav,
+  #auto-studio .right-column > .card > .tabs-nav,
+  #commentary-studio .right-column > .card > .tabs-nav {
+    width: 100%;
+    max-width: 100%;
+  }
+}
