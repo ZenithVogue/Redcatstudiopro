@@ -7793,3 +7793,138 @@ body.dark-mode .auth-card::before { opacity: .35; }
     max-width: 100%;
   }
 }
+
+/* Shared premium voice picker — one visual system for all three studios. */
+.voice-panel {
+  --voice-accent: var(--color-primary, #7657f5);
+  color: var(--text-color);
+  font-family: "Noto Sans Myanmar", "Inter", sans-serif;
+}
+.voice-picker-header { align-items: center; }
+.voice-language-select {
+  min-height: 44px;
+  min-width: 112px;
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 0.84rem;
+}
+.voice-picker-premium { display: grid; gap: 10px; min-width: 0; }
+.voice-selected-card {
+  min-height: 72px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--card-bg);
+}
+.voice-main-toggle { min-height: 48px; gap: 12px; }
+.voice-main-toggle:focus-visible,
+.voice-preview-button:focus-visible,
+.voice-filter-button:focus-visible,
+.voice-language-select:focus-visible,
+.voice-search-input:focus-visible,
+.voice-step-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--voice-accent) 38%, transparent);
+  outline-offset: 2px;
+}
+.voice-selected-preview {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.voice-browser {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-bg);
+}
+.voice-browser[hidden] { display: none; }
+.voice-search-wrap { position: relative; display: block; }
+.voice-search-wrap > i {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 13px;
+  color: var(--text-muted);
+  transform: translateY(-50%);
+}
+.voice-search-input { width: 100%; min-height: 44px; padding-left: 38px !important; }
+.voice-filter-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.voice-filter-button {
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--input-bg);
+  color: var(--text-color);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.voice-filter-button.active {
+  border-color: var(--voice-accent);
+  background: color-mix(in srgb, var(--voice-accent) 13%, var(--card-bg));
+  color: var(--text-color);
+}
+.voice-list {
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+.voice-group-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 7px 8px;
+  background: var(--card-bg);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+}
+.voice-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+.voice-option.selected {
+  border-color: var(--voice-accent);
+  background: color-mix(in srgb, var(--voice-accent) 12%, var(--card-bg));
+}
+.voice-option-select { min-height: 52px; }
+.voice-option-select, .voice-option .voice-preview-button { min-width: 44px; min-height: 44px; }
+.voice-controls { display: grid; gap: 12px; }
+.voice-control-row { min-width: 0; }
+.voice-control-inputs { min-width: 0; gap: 8px; }
+.voice-range { width: 100%; min-width: 60px; accent-color: var(--voice-accent); }
+.voice-step-button { min-width: 44px; min-height: 44px; }
+.voice-control-value { color: var(--text-color); }
+body.dark-mode .voice-browser,
+body.dark-mode .voice-selected-card,
+body.dark-mode .voice-language-select { background: var(--card-bg); color: var(--text-color); }
+body.dark-mode .voice-option.selected {
+  border-color: #a995ff;
+  background: rgba(118, 87, 245, 0.2);
+}
+@media (max-width: 520px) {
+  .voice-panel-header { align-items: stretch; flex-direction: column; gap: 10px; }
+  .voice-language-control, .voice-language-select { width: 100%; }
+  .voice-selected-card { gap: 8px; padding: 9px; }
+  .voice-main-toggle { gap: 9px; }
+  .voice-controls { width: 100%; }
+  .voice-control-inputs { width: 100%; }
+  .voice-range { flex: 1 1 100%; }
+  .voice-browser { padding: 9px; }
+}
