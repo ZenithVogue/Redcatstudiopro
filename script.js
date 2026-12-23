@@ -1854,6 +1854,26 @@ const voicePanelState = {
   commentary: { language: "my", selectedVoice: "thiha", filter: "all", search: "", expanded: false },
 };
 
+const VOICE_SELECTION_KEY = "redcat.voiceSelection.v1";
+try {
+  const saved = JSON.parse(localStorage.getItem(VOICE_SELECTION_KEY) || "{}");
+  Object.keys(voicePanelState).forEach((studio) => {
+    const choice = saved[studio];
+    if (choice && voiceData[choice.language]?.some((voice) => voice.id === choice.voiceId)) {
+      voicePanelState[studio].language = choice.language;
+      voicePanelState[studio].selectedVoice = choice.voiceId;
+    }
+  });
+} catch (_) {}
+function persistVoiceSelection(studio) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(VOICE_SELECTION_KEY) || "{}");
+    const state = getVoicePanelState(studio);
+    saved[studio] = { language: state.language, voiceId: state.selectedVoice };
+    localStorage.setItem(VOICE_SELECTION_KEY, JSON.stringify(saved));
+  } catch (_) {}
+}
+
 function getVoicePanelState(studio) {
   return voicePanelState[studio === "dash" ? "dash" : studio === "commentary" ? "commentary" : "auto"];
 }
@@ -1910,7 +1930,10 @@ function selectVoiceLanguage(studio, language) {
   const menu = document.getElementById(`voice-language-menu-${studio}`);
   const toggle = document.getElementById(`voice-language-button-${studio}`);
   if (label) label.textContent = labels[language];
+  const languageSelect = document.getElementById(`voice-language-select-${studio}`);
+  if (languageSelect) languageSelect.value = language;
   const commentaryLanguage = document.getElementById("voice-language-commentary"); if (commentaryLanguage) commentaryLanguage.value = language;
+  persistVoiceSelection(studio);
   if (search) search.value = "";
   document.querySelectorAll(`[data-voice-panel="${studio}"] [data-voice-filter]`).forEach((item) => {
     const active = item.dataset.voiceFilter === "all";
@@ -1983,6 +2006,7 @@ function selectVoice(studio, voiceId) {
   );
   if (language) state.language = language;
   state.selectedVoice = voiceId;
+  persistVoiceSelection(studio);
   renderVoicePanel(studio);
   if (studio === "dash") {
     showDraftSaved();
@@ -1998,7 +2022,9 @@ function renderVoicePanel(studio) {
   const name = document.getElementById(`voice-name-${studio}`);
   const description = document.getElementById(`voice-desc-${studio}`);
   const languageMenu = document.getElementById(`voice-language-menu-${studio}`);
+  const languageSelect = document.getElementById(`voice-language-select-${studio}`);
   const mainPreview = document.querySelector(`[data-voice-panel="${studio}"] .voice-selected-card > .voice-preview-button`);
+  if (languageSelect) languageSelect.value = state.language;
   if (avatar) avatar.textContent = voice.letter;
   if (name) name.textContent = voice.name;
   if (description) description.textContent = voiceDescription(voice);
@@ -2031,6 +2057,10 @@ function renderVoiceList(studio) {
     list.appendChild(empty);
     return;
   }
+  const groupHeading = document.createElement("div");
+  groupHeading.className = "voice-group-heading";
+  groupHeading.textContent = ({ my: "မြန်မာ", en: "English", th: "ไทย" })[state.language] || state.language;
+  list.appendChild(groupHeading);
   voices.forEach((voice) => {
     const row = document.createElement("div");
     row.className = `voice-option${voice.id === state.selectedVoice ? " selected" : ""}`;
