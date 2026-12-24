@@ -5993,3 +5993,105 @@ function rcBindFinalCaptionInteractions() {
   });
 }
 document.addEventListener("DOMContentLoaded", rcBindFinalCaptionInteractions);
+
+
+// Platform preview placement and per-studio state (frontend-only).
+document.addEventListener("DOMContentLoaded", () => {
+  const studios = [
+    { key: "dashboard", root: "#dashboard", preview: "#preview-dashboard", source: "dashboard" },
+    { key: "auto", root: "#auto-studio", preview: "#preview-autostudio", source: "auto" },
+    { key: "commentary", root: "#commentary-studio", preview: "#preview-commentary", source: "commentary" }
+  ];
+  const original = document.querySelector("#dashboard .platform-preview");
+  const originalSelector = document.querySelector("#dashboard .platform-selector");
+  if (!original || !originalSelector) return;
+
+  studios.forEach((studio) => {
+    const preview = document.querySelector(studio.preview);
+    const stage = preview?.closest(".preview-container, .preview-center-wrap");
+    if (!preview || !stage) return;
+
+    let mock = studio.key === "dashboard" ? original : original.cloneNode(true);
+    let selector = studio.key === "dashboard" ? originalSelector : originalSelector.cloneNode(true);
+    if (studio.key !== "dashboard") {
+      mock.id = "platform-preview-" + studio.key;
+      mock.querySelectorAll("[data-platform-media]").forEach((slot) => slot.replaceChildren());
+    }
+    const oldLabel = stage.querySelector(".platform-preview-controls");
+    oldLabel?.remove();
+
+    const controls = document.createElement("div");
+    controls.className = "platform-preview-controls";
+    controls.innerHTML = '<div class="platform-preview-toolbar"><span class="platform-preview-heading" data-en="Platform Preview" data-mm="ပလက်ဖောင်း အစမ်းကြည့်ရှုမှု">Platform Preview</span><label class="platform-preview-switch"><input type="checkbox" class="platform-preview-enabled" aria-label="Enable Platform Preview"><span class="platform-preview-switch-track"></span><span class="platform-preview-switch-label">OFF</span></label></div>';
+    const selectorClone = selector.cloneNode(true);
+    selectorClone.querySelectorAll(".platform-option").forEach((button) => {
+      button.addEventListener("click", () => {
+        mock.dataset.platform = button.dataset.platform || "youtube";
+        selectorClone.querySelectorAll(".platform-option").forEach((option) => {
+          const active = option === button;
+          option.classList.toggle("active", active);
+          option.setAttribute("aria-pressed", String(active));
+        });
+        try { localStorage.setItem("redcat.platform." + studio.key, mock.dataset.platform); } catch (_) {}
+        syncStudioMedia();
+      });
+    });
+    controls.append(selectorClone, mock);
+    stage.appendChild(controls);
+
+    const toggle = controls.querySelector(".platform-preview-enabled");
+    const label = controls.querySelector(".platform-preview-switch-label");
+    let enabled = false;
+    let selected = "youtube";
+    try {
+      enabled = localStorage.getItem("redcat.platform.enabled." + studio.key) === "true";
+      selected = localStorage.getItem("redcat.platform." + studio.key) || "youtube";
+    } catch (_) {}
+    mock.dataset.platform = selected;
+    selectorClone.querySelectorAll(".platform-option").forEach((button) => {
+      const active = button.dataset.platform === selected;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    toggle.checked = enabled;
+    controls.classList.toggle("is-enabled", enabled);
+    label.textContent = enabled ? "ON" : "OFF";
+    toggle.addEventListener("change", () => {
+      controls.classList.toggle("is-enabled", toggle.checked);
+      label.textContent = toggle.checked ? "ON" : "OFF";
+      try { localStorage.setItem("redcat.platform.enabled." + studio.key, String(toggle.checked)); } catch (_) {}
+    });
+
+    function syncStudioMedia() {
+      const source = preview.querySelector(".generated-output-video, .uploaded-visual");
+      controls.querySelectorAll("[data-platform-media]").forEach((slot) => {
+        slot.replaceChildren();
+        if (!source) {
+          const empty = document.createElement("i");
+          empty.className = "fa-solid fa-film platform-media-empty";
+          empty.setAttribute("aria-hidden", "true");
+          slot.appendChild(empty);
+          return;
+        }
+        const mirror = source.cloneNode(false);
+        mirror.removeAttribute("id");
+        mirror.removeAttribute("controls");
+        mirror.classList.remove("uploaded-visual", "generated-output-video");
+        mirror.style.cssText = "width:100%;height:100%;object-fit:cover;position:static;";
+        if (mirror.tagName === "VIDEO") {
+          mirror.muted = true; mirror.loop = true; mirror.autoplay = false;
+          mirror.preload = "metadata"; mirror.setAttribute("playsinline", "");
+        }
+        slot.appendChild(mirror);
+      });
+    }
+    preview.addEventListener("DOMNodeInserted", syncStudioMedia);
+    syncStudioMedia();
+    if (studio.key === "dashboard") {
+      const legacyLabel = document.querySelector("#dashboard .platform-preview-label");
+      const legacySelector = document.querySelector("#dashboard .right-column .platform-selector");
+      const legacyMock = document.querySelector("#dashboard .right-column .platform-preview");
+      legacyLabel?.remove(); legacySelector?.remove(); legacyMock?.remove();
+    }
+  });
+});
