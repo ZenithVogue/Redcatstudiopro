@@ -8260,3 +8260,20 @@ body:not(.dark-mode) #commentary-studio .preview-center-wrap .preview-fullscreen
   height: 100%;
   aspect-ratio: auto;
 }
+
+body:not(.dark-mode) #dashboard #preview-dashboard,
+body:not(.dark-mode) #auto-studio #preview-autostudio,
+body:not(.dark-mode) #commentary-studio #preview-commentary {
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+body:not(.dark-mode) #dashboard #preview-dashboard .preview-empty-state,
+body:not(.dark-mode) #auto-studio #preview-autostudio .preview-empty-state,
+body:not(.dark-mode) #commentary-studio #preview-commentary .preview-empty-state,
+body:not(.dark-mode) #dashboard #preview-dashboard .preview-empty-state > i,
+body:not(.dark-mode) #auto-studio #preview-autostudio .preview-empty-state > i,
+body:not(.dark-mode) #commentary-studio #preview-commentary .preview-empty-state > i {
+  color: var(--color-text);
+}
