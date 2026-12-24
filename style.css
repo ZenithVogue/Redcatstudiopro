@@ -8200,3 +8200,39 @@ body.dark-mode #commentary-studio .preview-center-wrap {
   .platform-preview-live { width: 100%; padding: 8px; }
   .platform-frame-host { overflow: visible; }
 }
+
+.platform-youtube-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  max-width: 100%;
+  margin: 10px auto 0;
+  color: var(--color-text-muted);
+  font-size: .7rem;
+}
+.platform-youtube-actions span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.platform-preview-live .facebook-square-media {
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--color-surface-3);
+}
+.platform-preview-live .facebook-post-header,
+.platform-preview-live .facebook-post-copy,
+.platform-preview-live .facebook-post-actions { max-width: 100%; }
+.platform-preview-live .facebook-post-actions { font-size: .72rem; }
+.platform-preview-live .facebook-post-actions span { display: inline-flex; align-items: center; gap: 5px; }
+body:not(.dark-mode) #dashboard .preview-container .preview-crop-button,
+body:not(.dark-mode) #auto-studio .preview-container .preview-crop-button,
+body:not(.dark-mode) #commentary-studio .preview-center-wrap .preview-crop-button,
+body:not(.dark-mode) #dashboard .preview-container .preview-fullscreen-button,
+body:not(.dark-mode) #auto-studio .preview-container .preview-fullscreen-button,
+body:not(.dark-mode) #commentary-studio .preview-center-wrap .preview-fullscreen-button {
+  color: var(--color-text);
+  background: var(--color-surface-1);
+  border-color: var(--color-border);
+}
+.platform-preview-live .platform-shorts-media,
+.platform-preview-live .platform-tiktok-media,
+.platform-preview-live .facebook-square-media { flex: 0 0 auto; }
