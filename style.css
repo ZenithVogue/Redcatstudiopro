@@ -8005,3 +8005,6 @@ body.dark-mode #commentary-studio .preview-center-wrap {
   .platform-preview-toolbar { font-size: .7rem; }
   .platform-preview-controls .platform-preview { width: min(100%, 300px); }
 }
+
+.platform-preview-controls { position: absolute; }
+#dashboard .preview-container, #auto-studio .preview-container, #commentary-studio .preview-center-wrap { position: relative; }
