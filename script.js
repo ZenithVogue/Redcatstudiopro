@@ -5995,103 +5995,124 @@ function rcBindFinalCaptionInteractions() {
 document.addEventListener("DOMContentLoaded", rcBindFinalCaptionInteractions);
 
 
-// Platform preview placement and per-studio state (frontend-only).
+// Platform preview: settings live in each Video tab; the live preview is moved
+// into the selected platform frame so captions, overlays and media stay in sync.
 document.addEventListener("DOMContentLoaded", () => {
   const studios = [
-    { key: "dashboard", root: "#dashboard", preview: "#preview-dashboard", source: "dashboard" },
-    { key: "auto", root: "#auto-studio", preview: "#preview-autostudio", source: "auto" },
-    { key: "commentary", root: "#commentary-studio", preview: "#preview-commentary", source: "commentary" }
+    { key: "dashboard", pane: "#dash-video", preview: "#preview-dashboard", stage: "#dashboard .preview-container" },
+    { key: "auto", pane: "#auto-video", preview: "#preview-autostudio", stage: "#auto-studio .preview-container" },
+    { key: "commentary", pane: "#comm-video-tab", preview: "#preview-commentary", stage: "#commentary-studio .preview-center-wrap" }
   ];
-  const original = document.querySelector("#dashboard .platform-preview");
-  const originalSelector = document.querySelector("#dashboard .platform-selector");
-  if (!original || !originalSelector) return;
+  const template = document.querySelector("#dashboard .platform-preview");
+  const templateSelector = document.querySelector("#dashboard .platform-selector");
+  if (!template || !templateSelector) return;
+
+  const platformClass = {
+    youtube: "youtube-mock",
+    "youtube-shorts": "youtube-shorts-mock",
+    tiktok: "tiktok-mock",
+    facebook: "facebook-mock"
+  };
 
   studios.forEach((studio) => {
+    const pane = document.querySelector(studio.pane);
     const preview = document.querySelector(studio.preview);
-    const stage = preview?.closest(".preview-container, .preview-center-wrap");
-    if (!preview || !stage) return;
+    const stage = document.querySelector(studio.stage);
+    if (!pane || !preview || !stage) return;
 
-    let mock = studio.key === "dashboard" ? original : original.cloneNode(true);
-    let selector = studio.key === "dashboard" ? originalSelector : originalSelector.cloneNode(true);
-    if (studio.key !== "dashboard") {
-      mock.id = "platform-preview-" + studio.key;
-      mock.querySelectorAll("[data-platform-media]").forEach((slot) => slot.replaceChildren());
-    }
-    const oldLabel = stage.querySelector(".platform-preview-controls");
-    oldLabel?.remove();
+    const settings = document.createElement("section");
+    settings.className = "platform-preview-settings";
+    settings.innerHTML = '<div class="platform-preview-toolbar"><strong data-en="Platform Preview" data-mm="ပလက်ဖောင်း အစမ်းကြည့်ရှုမှု">Platform Preview</strong><label class="platform-preview-switch"><input type="checkbox" class="platform-preview-enabled" aria-label="Enable Platform Preview"><span class="platform-preview-switch-track"></span><span class="platform-preview-switch-label">OFF</span></label></div>';
 
-    const controls = document.createElement("div");
-    controls.className = "platform-preview-controls";
-    controls.innerHTML = '<div class="platform-preview-toolbar"><span class="platform-preview-heading" data-en="Platform Preview" data-mm="ပလက်ဖောင်း အစမ်းကြည့်ရှုမှု">Platform Preview</span><label class="platform-preview-switch"><input type="checkbox" class="platform-preview-enabled" aria-label="Enable Platform Preview"><span class="platform-preview-switch-track"></span><span class="platform-preview-switch-label">OFF</span></label></div>';
-    const selectorClone = selector.cloneNode(true);
-    selectorClone.querySelectorAll(".platform-option").forEach((button) => {
+    const selector = studio.key === "dashboard" ? templateSelector : templateSelector.cloneNode(true);
+    selector.setAttribute("aria-label", "Choose a platform");
+    selector.querySelectorAll(".platform-option").forEach((button) => {
       button.addEventListener("click", () => {
-        mock.dataset.platform = button.dataset.platform || "youtube";
-        selectorClone.querySelectorAll(".platform-option").forEach((option) => {
-          const active = option === button;
-          option.classList.toggle("active", active);
-          option.setAttribute("aria-pressed", String(active));
-        });
-        try { localStorage.setItem("redcat.platform." + studio.key, mock.dataset.platform); } catch (_) {}
-        syncStudioMedia();
+        selected = button.dataset.platform || "youtube";
+        try { localStorage.setItem("redcat.platform." + studio.key, selected); } catch (_) {}
+        updateSelection();
+        if (enabled) showPlatform();
       });
     });
-    controls.append(selectorClone, mock);
-    stage.appendChild(controls);
+    settings.appendChild(selector);
+    pane.appendChild(settings);
 
-    const toggle = controls.querySelector(".platform-preview-enabled");
-    const label = controls.querySelector(".platform-preview-switch-label");
+    const frame = template.cloneNode(true);
+    frame.removeAttribute("id");
+    frame.classList.add("platform-preview-live");
+    frame.querySelectorAll("[data-platform-media]").forEach((slot) => slot.replaceChildren());
+    frame.querySelectorAll(".platform-shorts-subscribe").forEach((button) => button.setAttribute("type", "button"));
+
+    // The old dashboard mock lived in the settings pane; replace it with the
+    // stage-hosted frame. Auto and Commentary receive the same shared template.
+    if (studio.key === "dashboard") {
+      template.remove();
+      document.querySelector("#dashboard .platform-preview-label")?.remove();
+    }
+
+    const host = document.createElement("div");
+    host.className = "platform-frame-host";
+    host.hidden = true;
+    host.appendChild(frame);
+    stage.appendChild(host);
+
+    const toggle = settings.querySelector(".platform-preview-enabled");
+    const toggleLabel = settings.querySelector(".platform-preview-switch-label");
     let enabled = false;
     let selected = "youtube";
     try {
       enabled = localStorage.getItem("redcat.platform.enabled." + studio.key) === "true";
       selected = localStorage.getItem("redcat.platform." + studio.key) || "youtube";
     } catch (_) {}
-    mock.dataset.platform = selected;
-    selectorClone.querySelectorAll(".platform-option").forEach((button) => {
-      const active = button.dataset.platform === selected;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", String(active));
-    });
-    toggle.checked = enabled;
-    controls.classList.toggle("is-enabled", enabled);
-    label.textContent = enabled ? "ON" : "OFF";
-    toggle.addEventListener("change", () => {
-      controls.classList.toggle("is-enabled", toggle.checked);
-      label.textContent = toggle.checked ? "ON" : "OFF";
-      try { localStorage.setItem("redcat.platform.enabled." + studio.key, String(toggle.checked)); } catch (_) {}
-    });
+    if (!platformClass[selected]) selected = "youtube";
 
-    function syncStudioMedia() {
-      const source = preview.querySelector(".generated-output-video, .uploaded-visual");
-      controls.querySelectorAll("[data-platform-media]").forEach((slot) => {
-        slot.replaceChildren();
-        if (!source) {
-          const empty = document.createElement("i");
-          empty.className = "fa-solid fa-film platform-media-empty";
-          empty.setAttribute("aria-hidden", "true");
-          slot.appendChild(empty);
-          return;
-        }
-        const mirror = source.cloneNode(false);
-        mirror.removeAttribute("id");
-        mirror.removeAttribute("controls");
-        mirror.classList.remove("uploaded-visual", "generated-output-video");
-        mirror.style.cssText = "width:100%;height:100%;object-fit:cover;position:static;";
-        if (mirror.tagName === "VIDEO") {
-          mirror.muted = true; mirror.loop = true; mirror.autoplay = false;
-          mirror.preload = "metadata"; mirror.setAttribute("playsinline", "");
-        }
-        slot.appendChild(mirror);
+    function updateSelection() {
+      frame.dataset.platform = selected;
+      selector.querySelectorAll(".platform-option").forEach((button) => {
+        const active = button.dataset.platform === selected;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
       });
     }
-    preview.addEventListener("DOMNodeInserted", syncStudioMedia);
-    syncStudioMedia();
-    if (studio.key === "dashboard") {
-      const legacyLabel = document.querySelector("#dashboard .platform-preview-label");
-      const legacySelector = document.querySelector("#dashboard .right-column .platform-selector");
-      const legacyMock = document.querySelector("#dashboard .right-column .platform-preview");
-      legacyLabel?.remove(); legacySelector?.remove(); legacyMock?.remove();
+
+    function restorePreview() {
+      const oldSlot = frame.querySelector(".platform-media-slot");
+      if (oldSlot?.contains(preview)) oldSlot.replaceChildren();
+      host.hidden = true;
+      stage.insertBefore(preview, host);
+      preview.classList.remove("platform-live-video");
     }
+
+    function showPlatform() {
+      const mock = frame.querySelector("." + platformClass[selected]);
+      const slot = mock?.querySelector("[data-platform-media]");
+      if (!slot) return;
+      const allSlots = frame.querySelectorAll("[data-platform-media]");
+      allSlots.forEach((item) => { if (item !== slot && item.contains(preview)) item.replaceChildren(); });
+      slot.replaceChildren(preview);
+      preview.classList.add("platform-live-video");
+      host.hidden = false;
+      // Keep the selected frame centered while preserving the original preview
+      // element and all of its live media/caption/drag handlers.
+    }
+
+    toggle.checked = enabled;
+    settings.classList.toggle("is-enabled", enabled);
+    toggleLabel.textContent = enabled ? "ON" : "OFF";
+    updateSelection();
+    if (enabled) showPlatform();
+    else restorePreview();
+
+    toggle.addEventListener("change", () => {
+      enabled = toggle.checked;
+      settings.classList.toggle("is-enabled", enabled);
+      toggleLabel.textContent = enabled ? "ON" : "OFF";
+      try { localStorage.setItem("redcat.platform.enabled." + studio.key, String(enabled)); } catch (_) {}
+      if (enabled) showPlatform();
+      else restorePreview();
+    });
+
+    // Preserve the live preview's home position for the OFF state.
+    if (!enabled) restorePreview();
   });
 });
