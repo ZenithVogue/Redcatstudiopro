@@ -8008,3 +8008,195 @@ body.dark-mode #commentary-studio .preview-center-wrap {
 
 .platform-preview-controls { position: absolute; }
 #dashboard .preview-container, #auto-studio .preview-container, #commentary-studio .preview-center-wrap { position: relative; }
+
+
+/* Platform preview controls belong to the Video settings pane. */
+.platform-preview-settings {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+.platform-preview-settings .platform-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--color-text);
+  font-size: .88rem;
+}
+.platform-preview-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: .76rem;
+  font-weight: 700;
+}
+.platform-preview-switch input { width: 1px; height: 1px; opacity: 0; position: absolute; }
+.platform-preview-switch-track {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--color-border-strong);
+  transition: background .18s ease;
+}
+.platform-preview-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-surface-1);
+  box-shadow: var(--shadow-md);
+  transition: transform .18s ease;
+}
+.platform-preview-enabled:checked + .platform-preview-switch-track { background: var(--color-primary); }
+.platform-preview-enabled:checked + .platform-preview-switch-track::after { transform: translateX(16px); }
+.platform-preview-switch input:focus-visible + .platform-preview-switch-track { outline: 3px solid var(--color-primary-surface); outline-offset: 2px; }
+.platform-preview-settings .platform-selector { display: none; flex-wrap: wrap; gap: 6px; margin: 0; }
+.platform-preview-settings.is-enabled .platform-selector { display: flex; }
+.platform-preview-settings .platform-option { min-width: 0; min-height: 36px; padding: 7px 9px; font-size: .72rem; }
+.platform-frame-host[hidden] { display: none !important; }
+.platform-frame-host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+  container-type: inline-size;
+}
+.platform-preview-live {
+  display: block;
+  width: min(100%, 620px);
+  max-width: 620px;
+  min-height: 0;
+  max-height: none;
+  margin: 0 auto;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+}
+.platform-preview-live .platform-mock { display: none; }
+.platform-preview-live[data-platform="youtube"] .youtube-mock,
+.platform-preview-live[data-platform="youtube-shorts"] .youtube-shorts-mock,
+.platform-preview-live[data-platform="tiktok"] .tiktok-mock,
+.platform-preview-live[data-platform="facebook"] .facebook-mock { display: block; }
+.platform-preview-live .platform-youtube-media { max-width: 100%; }
+.platform-preview-live .platform-youtube-meta { max-width: 100%; }
+.platform-preview-live .platform-media-slot { width: 100%; height: 100%; }
+.platform-preview-live .platform-media-slot > #preview-dashboard,
+.platform-preview-live .platform-media-slot > #preview-autostudio,
+.platform-preview-live .platform-media-slot > #preview-commentary {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.platform-preview-live .platform-youtube-media > .platform-media-slot { aspect-ratio: 16 / 9; }
+.platform-preview-live .youtube-shorts-mock,
+.platform-preview-live .tiktok-mock { width: min(100%, 280px); margin: 0 auto; }
+.platform-preview-live .platform-shorts-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  max-height: 420px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--color-surface-3);
+}
+.platform-preview-live .platform-shorts-media > .platform-media-slot,
+.platform-preview-live .platform-tiktok-media > .platform-media-slot,
+.platform-preview-live .facebook-reels-media > .platform-media-slot {
+  position: absolute;
+  inset: 0;
+}
+.platform-preview-live .platform-shorts-media > .platform-media-slot > #preview-dashboard,
+.platform-preview-live .platform-shorts-media > .platform-media-slot > #preview-autostudio,
+.platform-preview-live .platform-shorts-media > .platform-media-slot > #preview-commentary,
+.platform-preview-live .platform-tiktok-media > .platform-media-slot > #preview-dashboard,
+.platform-preview-live .platform-tiktok-media > .platform-media-slot > #preview-autostudio,
+.platform-preview-live .platform-tiktok-media > .platform-media-slot > #preview-commentary {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.platform-preview-live .platform-tiktok-media { width: min(100%, 260px); height: auto; aspect-ratio: 9 / 16; }
+.platform-preview-live .facebook-mock { max-width: 100%; }
+.platform-preview-live .facebook-reels-media { position: relative; width: min(100%, 300px); aspect-ratio: 9 / 16; margin: 0 auto; overflow: hidden; background: var(--color-surface-3); }
+.platform-preview-live .facebook-reels-media > .platform-media-slot > #preview-dashboard,
+.platform-preview-live .facebook-reels-media > .platform-media-slot > #preview-autostudio,
+.platform-preview-live .facebook-reels-media > .platform-media-slot > #preview-commentary {
+  width: 100%; height: 100%; aspect-ratio: auto;
+}
+.platform-preview-live .platform-media-slot > .video-preview .preview-empty-state { color: var(--color-text-muted); }
+.platform-preview-live .platform-media-slot > .video-preview .preview-empty-state > i { color: var(--color-text-muted); }
+.platform-preview-live .video-preview .preview-fullscreen-button { z-index: 15; }
+.platform-preview-live .video-preview .caption-wrapper { z-index: 10; }
+.platform-preview-live .platform-shorts-actions,
+.platform-preview-live .platform-social-icons,
+.platform-preview-live .facebook-reels-actions { z-index: 8; }
+.platform-preview-live .platform-youtube-media .platform-media-slot { background: var(--color-surface-3); }
+.platform-preview-live .platform-media-empty { color: var(--color-text-muted); }
+
+#dashboard .preview-container,
+#auto-studio .preview-container,
+#commentary-studio .preview-center-wrap {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-md);
+}
+body:not(.dark-mode) #dashboard .preview-container,
+body:not(.dark-mode) #auto-studio .preview-container,
+body:not(.dark-mode) #commentary-studio .preview-center-wrap {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+body:not(.dark-mode) #dashboard .preview-container .preview-text,
+body:not(.dark-mode) #auto-studio .preview-container .preview-text,
+body:not(.dark-mode) #commentary-studio .preview-center-wrap .preview-text,
+body:not(.dark-mode) #dashboard .preview-container .preview-fullscreen-button,
+body:not(.dark-mode) #auto-studio .preview-container .preview-fullscreen-button,
+body:not(.dark-mode) #commentary-studio .preview-center-wrap .preview-fullscreen-button {
+  color: var(--color-text);
+}
+body:not(.dark-mode) #dashboard .preview-container .preview-fullscreen-button,
+body:not(.dark-mode) #auto-studio .preview-container .preview-fullscreen-button,
+body:not(.dark-mode) #commentary-studio .preview-center-wrap .preview-fullscreen-button {
+  background: var(--color-surface-1);
+  border-color: var(--color-border);
+}
+#dashboard #preview-dashboard,
+#auto-studio #preview-autostudio,
+#commentary-studio #preview-commentary {
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+body.dark-mode #dashboard .preview-container,
+body.dark-mode #auto-studio .preview-container,
+body.dark-mode #commentary-studio .preview-center-wrap {
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+@media (max-width: 767px) {
+  .platform-preview-settings .platform-option { flex: 1 1 calc(50% - 6px); }
+  .platform-preview-live { width: 100%; padding: 8px; }
+  .platform-frame-host { overflow: visible; }
+}
