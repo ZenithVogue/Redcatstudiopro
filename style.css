@@ -8236,3 +8236,6 @@ body:not(.dark-mode) #commentary-studio .preview-center-wrap .preview-fullscreen
 .platform-preview-live .platform-shorts-media,
 .platform-preview-live .platform-tiktok-media,
 .platform-preview-live .facebook-square-media { flex: 0 0 auto; }
+
+.platform-preview-live .platform-shorts-media { height: auto; }
+.platform-preview-live .platform-shorts-media > .platform-media-slot { height: 100%; }
