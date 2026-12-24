@@ -6024,8 +6024,9 @@ document.addEventListener("DOMContentLoaded", () => {
     settings.className = "platform-preview-settings";
     settings.innerHTML = '<div class="platform-preview-toolbar"><strong data-en="Platform Preview" data-mm="ပလက်ဖောင်း အစမ်းကြည့်ရှုမှု">Platform Preview</strong><label class="platform-preview-switch"><input type="checkbox" class="platform-preview-enabled" aria-label="Enable Platform Preview"><span class="platform-preview-switch-track"></span><span class="platform-preview-switch-label">OFF</span></label></div>';
 
-    const selector = studio.key === "dashboard" ? templateSelector : templateSelector.cloneNode(true);
+    const selector = templateSelector.cloneNode(true);
     selector.setAttribute("aria-label", "Choose a platform");
+    if (studio.key === "dashboard") templateSelector.remove();
     selector.querySelectorAll(".platform-option").forEach((button) => {
       button.addEventListener("click", () => {
         selected = button.dataset.platform || "youtube";
@@ -6042,6 +6043,14 @@ document.addEventListener("DOMContentLoaded", () => {
     frame.classList.add("platform-preview-live");
     frame.querySelectorAll("[data-platform-media]").forEach((slot) => slot.replaceChildren());
     frame.querySelectorAll(".platform-shorts-subscribe").forEach((button) => button.setAttribute("type", "button"));
+    const youtubeMock = frame.querySelector(".youtube-mock");
+    if (youtubeMock && !youtubeMock.querySelector(".platform-youtube-actions")) {
+      youtubeMock.insertAdjacentHTML("beforeend", '<div class="platform-youtube-actions"><span><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i> Like</span><span><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i></span><span><i class="fa-solid fa-share" aria-hidden="true"></i> Share</span></div>');
+    }
+    const facebookMock = frame.querySelector(".facebook-mock");
+    if (facebookMock) {
+      facebookMock.innerHTML = '<div class="facebook-post-header"><span class="platform-channel-avatar"><i class="fa-solid fa-cat" aria-hidden="true"></i></span><div><strong>Red Cat Studio</strong><small>Just now · <i class="fa-solid fa-earth-americas" aria-hidden="true"></i></small></div><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></div><div class="facebook-post-copy">A new video from Red Cat Studio</div><div class="facebook-square-media"><div class="platform-media-slot" data-platform-media></div></div><div class="facebook-post-actions"><span><i class="fa-regular fa-thumbs-up" aria-hidden="true"></i> Like</span><span><i class="fa-regular fa-comment" aria-hidden="true"></i> Comment</span><span><i class="fa-solid fa-share" aria-hidden="true"></i> Share</span></div>';
+    }
 
     // The old dashboard mock lived in the settings pane; replace it with the
     // stage-hosted frame. Auto and Commentary receive the same shared template.
