@@ -6089,7 +6089,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (oldSlot?.contains(preview)) oldSlot.replaceChildren();
       host.hidden = true;
       stage.insertBefore(preview, host);
-      preview.classList.remove("platform-live-video");
+      preview.classList.remove("platform-live-video", "platform-embedded-frame", "platform-vertical-frame");
     }
 
     function showPlatform() {
@@ -6099,7 +6099,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const allSlots = frame.querySelectorAll("[data-platform-media]");
       allSlots.forEach((item) => { if (item !== slot && item.contains(preview)) item.replaceChildren(); });
       slot.replaceChildren(preview);
-      preview.classList.add("platform-live-video");
+      preview.classList.add("platform-live-video", "platform-embedded-frame");
+      preview.classList.toggle("platform-vertical-frame", selected === "youtube-shorts" || selected === "tiktok");
       host.hidden = false;
       // Keep the selected frame centered while preserving the original preview
       // element and all of its live media/caption/drag handlers.
