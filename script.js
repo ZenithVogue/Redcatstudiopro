@@ -5995,134 +5995,270 @@ function rcBindFinalCaptionInteractions() {
 document.addEventListener("DOMContentLoaded", rcBindFinalCaptionInteractions);
 
 
-// Platform preview: settings live in each Video tab; the live preview is moved
-// into the selected platform frame so captions, overlays and media stay in sync.
+// Platform Preview v2: a separate, ratio-aware final-upload mock.
+// The original Video Preview DOM is never moved, wrapped, or restyled here.
+function syncPlatformPreviewMedia() {
+  document.querySelectorAll("[data-platform-preview-section]").forEach((section) => {
+    if (section.dataset.enabled === "true") renderPlatformPreviewSection(section);
+  });
+}
+
+function renderPlatformPreviewSection(section) {
+  const studio = section.dataset.platformPreviewSection;
+  const previewId = studio === "dashboard" ? "preview-dashboard" : studio === "auto" ? "preview-autostudio" : "preview-commentary";
+  const preview = document.getElementById(previewId);
+  const mockRoot = section.querySelector(".platform-preview-render");
+  const selected = section.dataset.selectedPlatform || "";
+  if (!preview || !mockRoot || !selected) return;
+
+  const title = studio === "auto"
+    ? (document.getElementById("auto-title-preview-text")?.textContent || document.getElementById("my-script-title")?.value || document.getElementById("auto-category-title")?.value || "Your video title")
+    : studio === "commentary"
+      ? (document.getElementById("comm-video-url")?.value || "Your video")
+      : (document.getElementById("dashboard-video-title")?.value || document.getElementById("dash-video-title")?.value || "Your video title");
+  const channel = document.getElementById(studio === "auto" ? "auto-channel-name" : studio === "commentary" ? "commentary-channel-name" : "dashboard-channel-name")?.value?.trim() || "Red Cat Studio";
+  const source = preview.querySelector(".generated-output-video, .uploaded-visual, video:not(.overlay-element), img:not(.overlay-element)");
+  const sourceTag = source?.tagName?.toLowerCase();
+  const visual = source && (sourceTag === "video" || sourceTag === "img") ? source.cloneNode(false) : null;
+
+  const makeMedia = (ratioClass) => {
+    const media = document.createElement("div");
+    media.className = "platform-preview-media " + ratioClass;
+    if (visual) {
+      visual.removeAttribute("id");
+      visual.removeAttribute("controls");
+      visual.removeAttribute("autoplay");
+      visual.removeAttribute("loop");
+      visual.style.cssText = "display:block;width:100%;height:100%;object-fit:cover;position:static;inset:auto;transform:none;";
+      if (visual.tagName === "VIDEO") {
+        visual.muted = true;
+        visual.autoplay = false;
+        visual.loop = false;
+        visual.controls = false;
+        visual.playsInline = true;
+        visual.preload = "metadata";
+      }
+      media.appendChild(visual);
+    } else {
+      const empty = document.createElement("div");
+      empty.className = "platform-preview-placeholder";
+      empty.innerHTML = '<i class="fa-solid fa-film" aria-hidden="true"></i><span>Video preview</span>';
+      media.appendChild(empty);
+    }
+    return media;
+  };
+
+  const card = document.createElement("article");
+  card.className = "platform-preview-result platform-preview-result-" + selected;
+  const addHeader = (label, avatar = true) => {
+    const header = document.createElement("div");
+    header.className = "platform-result-header";
+    if (avatar) {
+      const icon = document.createElement("span");
+      icon.className = "platform-result-avatar";
+      icon.innerHTML = '<i class="fa-solid fa-cat" aria-hidden="true"></i>';
+      header.appendChild(icon);
+    }
+    const copy = document.createElement("div");
+    copy.className = "platform-result-heading";
+    const name = document.createElement("strong");
+    name.textContent = channel;
+    const meta = document.createElement("small");
+    meta.textContent = "0 views · Just now";
+    copy.append(name, meta);
+    header.appendChild(copy);
+    card.appendChild(header);
+  };
+  const addCaption = (text) => {
+    const caption = document.createElement("p");
+    caption.className = "platform-result-caption";
+    caption.textContent = text;
+    card.appendChild(caption);
+  };
+  const addActions = (items) => {
+    const actions = document.createElement("div");
+    actions.className = "platform-result-actions";
+    items.forEach(([icon, label]) => {
+      const item = document.createElement("span");
+      item.innerHTML = '<i class="' + icon + '" aria-hidden="true"></i> ';
+      item.append(document.createTextNode(label));
+      actions.appendChild(item);
+    });
+    card.appendChild(actions);
+  };
+
+  if (selected === "youtube") {
+    card.classList.add("platform-result-landscape");
+    card.appendChild(makeMedia("ratio-16-9"));
+    const heading = document.createElement("h3");
+    heading.className = "platform-result-title";
+    heading.textContent = title;
+    card.appendChild(heading);
+    addHeader("YouTube");
+    addActions([["fa-solid fa-thumbs-up", "Like"], ["fa-solid fa-thumbs-down", "Dislike"], ["fa-solid fa-share", "Share"]]);
+  } else if (selected === "youtube-shorts" || selected === "tiktok" || selected === "facebook-reels") {
+    card.classList.add("platform-result-vertical");
+    const phone = document.createElement("div");
+    phone.className = "platform-result-phone";
+    phone.appendChild(makeMedia("ratio-9-16"));
+    const top = document.createElement("div");
+    top.className = "platform-result-topline";
+    top.textContent = selected === "youtube-shorts" ? "Shorts" : selected === "tiktok" ? "For You" : "Reels";
+    phone.appendChild(top);
+    const social = document.createElement("div");
+    social.className = "platform-result-social";
+    social.innerHTML = '<span><i class="fa-solid fa-heart" aria-hidden="true"></i><small>12.4K</small></span><span><i class="fa-solid fa-comment-dots" aria-hidden="true"></i><small>328</small></span><span><i class="fa-solid fa-share" aria-hidden="true"></i><small>Share</small></span>';
+    phone.appendChild(social);
+    const copy = document.createElement("div");
+    copy.className = "platform-result-vertical-copy";
+    const name = document.createElement("strong");
+    name.textContent = "@" + channel.replace(/\s+/g, "").toLowerCase();
+    const caption = document.createElement("span");
+    caption.textContent = title;
+    copy.append(name, caption);
+    phone.appendChild(copy);
+    card.appendChild(phone);
+  } else {
+    card.classList.add("platform-result-feed");
+    addHeader();
+    addCaption(title);
+    card.appendChild(makeMedia(selected === "facebook-square" || selected === "instagram" ? "ratio-1-1" : "ratio-16-9"));
+    addActions([["fa-regular fa-thumbs-up", "Like"], ["fa-regular fa-comment", "Comment"], ["fa-solid fa-share", "Share"]]);
+    if (selected === "instagram") card.classList.add("platform-result-instagram");
+  }
+  mockRoot.replaceChildren(card);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const studios = [
-    { key: "dashboard", pane: "#dash-video", preview: "#preview-dashboard", stage: "#dashboard .preview-container" },
-    { key: "auto", pane: "#auto-video", preview: "#preview-autostudio", stage: "#auto-studio .preview-container" },
-    { key: "commentary", pane: "#comm-video-tab", preview: "#preview-commentary", stage: "#commentary-studio .preview-center-wrap" }
+    { key: "dashboard", pane: "#dash-video", ratio: "#dashboard .video-ratio-group", preview: "#preview-dashboard" },
+    { key: "auto", pane: "#auto-video", ratio: "#auto-studio .video-ratio-group", preview: "#preview-autostudio" },
+    { key: "commentary", pane: "#comm-video-tab", ratio: "#commentary-studio .video-ratio-group", preview: "#preview-commentary" }
   ];
-  const template = document.querySelector("#dashboard .platform-preview");
-  const templateSelector = document.querySelector("#dashboard .platform-selector");
-  if (!template || !templateSelector) return;
-
-  const platformClass = {
-    youtube: "youtube-mock",
-    "youtube-shorts": "youtube-shorts-mock",
-    tiktok: "tiktok-mock",
-    facebook: "facebook-mock"
+  const ratioPlatforms = {
+    "16-9": [
+      ["youtube", "YouTube", "fa-brands fa-youtube"],
+      ["facebook", "Facebook", "fa-brands fa-facebook"]
+    ],
+    "9-16": [
+      ["youtube-shorts", "YouTube Shorts", "fa-brands fa-youtube"],
+      ["tiktok", "TikTok", "fa-brands fa-tiktok"],
+      ["facebook-reels", "Facebook Reels", "fa-brands fa-facebook"]
+    ],
+    "1-1": [
+      ["facebook-square", "Facebook", "fa-brands fa-facebook"],
+      ["instagram", "Instagram", "fa-brands fa-instagram"]
+    ]
   };
+  const key = (studio, suffix) => "redcat.platformPreview." + studio + "." + suffix;
 
   studios.forEach((studio) => {
     const pane = document.querySelector(studio.pane);
+    const ratioGroup = document.querySelector(studio.ratio);
     const preview = document.querySelector(studio.preview);
-    const stage = document.querySelector(studio.stage);
-    if (!pane || !preview || !stage) return;
+    if (!pane || !ratioGroup || !preview) return;
 
-    const settings = document.createElement("section");
-    settings.className = "platform-preview-settings";
-    settings.innerHTML = '<div class="platform-preview-toolbar"><strong data-en="Platform Preview" data-mm="ပလက်ဖောင်း အစမ်းကြည့်ရှုမှု">Platform Preview</strong><label class="platform-preview-switch"><input type="checkbox" class="platform-preview-enabled" aria-label="Enable Platform Preview"><span class="platform-preview-switch-track"></span><span class="platform-preview-switch-label">OFF</span></label></div>';
-
-    const selector = templateSelector.cloneNode(true);
-    selector.setAttribute("aria-label", "Choose a platform");
-    if (studio.key === "dashboard") templateSelector.remove();
-    selector.querySelectorAll(".platform-option").forEach((button) => {
-      button.addEventListener("click", () => {
-        selected = button.dataset.platform || "youtube";
-        try { localStorage.setItem("redcat.platform." + studio.key, selected); } catch (_) {}
-        updateSelection();
-        if (enabled) showPlatform();
-      });
-    });
-    settings.appendChild(selector);
-    pane.appendChild(settings);
-
-    const frame = template.cloneNode(true);
-    frame.removeAttribute("id");
-    frame.classList.add("platform-preview-live");
-    frame.querySelectorAll("[data-platform-media]").forEach((slot) => slot.replaceChildren());
-    frame.querySelectorAll(".platform-shorts-subscribe").forEach((button) => button.setAttribute("type", "button"));
-    const youtubeMock = frame.querySelector(".youtube-mock");
-    if (youtubeMock && !youtubeMock.querySelector(".platform-youtube-actions")) {
-      youtubeMock.insertAdjacentHTML("beforeend", '<div class="platform-youtube-actions"><span><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i> Like</span><span><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i></span><span><i class="fa-solid fa-share" aria-hidden="true"></i> Share</span></div>');
-    }
-    const facebookMock = frame.querySelector(".facebook-mock");
-    if (facebookMock) {
-      facebookMock.innerHTML = '<div class="facebook-post-header"><span class="platform-channel-avatar"><i class="fa-solid fa-cat" aria-hidden="true"></i></span><div><strong>Red Cat Studio</strong><small>Just now · <i class="fa-solid fa-earth-americas" aria-hidden="true"></i></small></div><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></div><div class="facebook-post-copy">A new video from Red Cat Studio</div><div class="facebook-square-media"><div class="platform-media-slot" data-platform-media></div></div><div class="facebook-post-actions"><span><i class="fa-regular fa-thumbs-up" aria-hidden="true"></i> Like</span><span><i class="fa-regular fa-comment" aria-hidden="true"></i> Comment</span><span><i class="fa-solid fa-share" aria-hidden="true"></i> Share</span></div>';
-    }
-
-    // The old dashboard mock lived in the settings pane; replace it with the
-    // stage-hosted frame. Auto and Commentary receive the same shared template.
+    // Remove the former dashboard-only selector/mock. The main preview remains
+    // in its original stage with its original classes, size and event handlers.
     if (studio.key === "dashboard") {
-      template.remove();
-      document.querySelector("#dashboard .platform-preview-label")?.remove();
+      pane.querySelector(".platform-preview-label")?.remove();
+      pane.querySelector(".platform-selector")?.remove();
+      pane.querySelector("#platform-preview")?.remove();
     }
 
-    const host = document.createElement("div");
-    host.className = "platform-frame-host";
-    host.hidden = true;
-    host.appendChild(frame);
-    stage.appendChild(host);
+    const section = document.createElement("section");
+    section.className = "platform-preview-settings platform-preview-independent";
+    section.dataset.platformPreviewSection = studio.key;
+    section.innerHTML = '<div class="platform-preview-toolbar"><strong data-en="Platform Preview" data-mm="ပလက်ဖောင်း အစမ်းကြည့်ရှုမှု">Platform Preview</strong><label class="platform-preview-switch"><input type="checkbox" class="platform-preview-enabled" aria-label="Enable Platform Preview"><span class="platform-preview-switch-track"></span><span class="platform-preview-switch-label">OFF</span></label></div><div class="platform-preview-platforms" role="group" aria-label="Choose a platform"></div><div class="platform-preview-render" aria-live="polite"></div>';
+    pane.appendChild(section);
 
-    const toggle = settings.querySelector(".platform-preview-enabled");
-    const toggleLabel = settings.querySelector(".platform-preview-switch-label");
+    const toggle = section.querySelector(".platform-preview-enabled");
+    const label = section.querySelector(".platform-preview-switch-label");
+    const buttons = section.querySelector(".platform-preview-platforms");
+    let ratio = ratioGroup.querySelector(".btn-option.active")?.dataset.ratio || "16-9";
+    let selected = "";
     let enabled = false;
-    let selected = "youtube";
     try {
-      enabled = localStorage.getItem("redcat.platform.enabled." + studio.key) === "true";
-      selected = localStorage.getItem("redcat.platform." + studio.key) || "youtube";
+      enabled = localStorage.getItem(key(studio.key, "enabled")) === "true";
+      const storedRatio = localStorage.getItem(key(studio.key, "ratio"));
+      if (storedRatio && ratioPlatforms[storedRatio]) ratio = storedRatio;
+      selected = localStorage.getItem(key(studio.key, "platform")) || "";
     } catch (_) {}
-    if (!platformClass[selected]) selected = "youtube";
 
-    function updateSelection() {
-      frame.dataset.platform = selected;
-      selector.querySelectorAll(".platform-option").forEach((button) => {
-        const active = button.dataset.platform === selected;
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-pressed", String(active));
+    const activeRatio = ratioGroup.querySelector('.btn-option[data-ratio="' + ratio + '"]');
+    if (activeRatio) {
+      ratioGroup.querySelectorAll(".btn-option").forEach((button) => {
+        button.classList.toggle("active", button === activeRatio);
+        button.setAttribute("aria-pressed", String(button === activeRatio));
       });
+      const target = document.querySelector(studio.preview);
+      if (target) {
+        ["16-9", "9-16", "1-1"].forEach((value) => target.classList.toggle("ratio-" + value, value === ratio));
+      }
     }
 
-    function restorePreview() {
-      const oldSlot = frame.querySelector(".platform-media-slot");
-      if (oldSlot?.contains(preview)) oldSlot.replaceChildren();
-      host.hidden = true;
-      stage.insertBefore(preview, host);
-      preview.classList.remove("platform-live-video", "platform-embedded-frame", "platform-vertical-frame");
+    function persist() {
+      try {
+        localStorage.setItem(key(studio.key, "enabled"), String(enabled));
+        localStorage.setItem(key(studio.key, "ratio"), ratio);
+        localStorage.setItem(key(studio.key, "platform"), selected);
+        localStorage.setItem(key(studio.key, "allowed"), JSON.stringify((ratioPlatforms[ratio] || []).map((item) => item[0])));
+      } catch (_) {}
     }
 
-    function showPlatform() {
-      const mock = frame.querySelector("." + platformClass[selected]);
-      const slot = mock?.querySelector("[data-platform-media]");
-      if (!slot) return;
-      const allSlots = frame.querySelectorAll("[data-platform-media]");
-      allSlots.forEach((item) => { if (item !== slot && item.contains(preview)) item.replaceChildren(); });
-      slot.replaceChildren(preview);
-      preview.classList.add("platform-live-video", "platform-embedded-frame");
-      preview.classList.toggle("platform-vertical-frame", selected === "youtube-shorts" || selected === "tiktok");
-      host.hidden = false;
-      // Keep the selected frame centered while preserving the original preview
-      // element and all of its live media/caption/drag handlers.
+    function update() {
+      const allowed = ratioPlatforms[ratio] || ratioPlatforms["16-9"];
+      if (!allowed.some((item) => item[0] === selected)) selected = allowed[0][0];
+      buttons.replaceChildren();
+      allowed.forEach(([value, name, icon]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "platform-option" + (selected === value ? " active" : "");
+        button.dataset.platform = value;
+        button.setAttribute("aria-pressed", String(selected === value));
+        const brand = document.createElement("i");
+        brand.className = icon;
+        brand.setAttribute("aria-hidden", "true");
+        button.append(brand, document.createTextNode(" " + name));
+        button.addEventListener("click", () => {
+          selected = value;
+          persist();
+          update();
+        });
+        buttons.appendChild(button);
+      });
+      section.classList.toggle("is-enabled", enabled);
+      section.dataset.enabled = String(enabled);
+      section.dataset.selectedPlatform = selected;
+      toggle.checked = enabled;
+      label.textContent = enabled ? "ON" : "OFF";
+      buttons.hidden = !enabled;
+      section.querySelector(".platform-preview-render").hidden = !enabled;
+      if (enabled) renderPlatformPreviewSection(section);
+      else section.querySelector(".platform-preview-render").replaceChildren();
+      persist();
     }
-
-    toggle.checked = enabled;
-    settings.classList.toggle("is-enabled", enabled);
-    toggleLabel.textContent = enabled ? "ON" : "OFF";
-    updateSelection();
-    if (enabled) showPlatform();
-    else restorePreview();
 
     toggle.addEventListener("change", () => {
       enabled = toggle.checked;
-      settings.classList.toggle("is-enabled", enabled);
-      toggleLabel.textContent = enabled ? "ON" : "OFF";
-      try { localStorage.setItem("redcat.platform.enabled." + studio.key, String(enabled)); } catch (_) {}
-      if (enabled) showPlatform();
-      else restorePreview();
+      update();
     });
 
-    // Preserve the live preview's home position for the OFF state.
-    if (!enabled) restorePreview();
+    ratioGroup.addEventListener("click", (event) => {
+      const button = event.target.closest(".btn-option[data-ratio]");
+      if (!button) return;
+      ratio = button.dataset.ratio || "16-9";
+      update();
+    });
+
+    // Keep the separate mock fresh as media, title or channel settings change.
+    const observer = new MutationObserver(() => {
+      if (enabled) renderPlatformPreviewSection(section);
+    });
+    observer.observe(preview, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "poster"] });
+    pane.addEventListener("input", (event) => {
+      if (enabled && event.target.matches("input, textarea, select")) renderPlatformPreviewSection(section);
+    });
+    update();
   });
 });
