@@ -8517,3 +8517,14 @@ body:not(.dark-mode) #commentary-studio #preview-commentary .preview-empty-state
   .platform-watch-subscribe { padding:8px 12px; }
   .platform-preview-platforms .platform-option { flex:1 1 calc(50% - 6px); }
 }
+
+/* Keep the embedded source preview's selected ratio authoritative. */
+.platform-watch-player > .video-preview.ratio-16-9,
+.platform-watch-player > .video-preview.ratio-9-16,
+.platform-watch-player > .video-preview.ratio-1-1 {
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: none !important;
+  box-sizing: border-box;
+}
