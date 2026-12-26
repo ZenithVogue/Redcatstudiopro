@@ -6191,7 +6191,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const brand = document.createElement("i");
         brand.className = icon;
         brand.setAttribute("aria-hidden","true");
-        button.append(brand, document.createTextNode(" " + name));
+        const labelText = document.createElement("span");
+        const translations = {
+          youtube: ["YouTube", "YouTube"],
+          facebook: ["Facebook landscape", "Facebook (အလျားလိုက်)"],
+          "youtube-shorts": ["YouTube Shorts", "YouTube Shorts"],
+          tiktok: ["TikTok", "TikTok"],
+          "facebook-reels": ["Facebook Reels", "Facebook Reels"],
+          "facebook-square": ["Facebook square", "Facebook (စတုရန်း)"],
+          instagram: ["Instagram", "Instagram"]
+        };
+        labelText.dataset.en = translations[value][0];
+        labelText.dataset.mm = translations[value][1];
+        labelText.textContent = " " + name;
+        button.append(brand, labelText);
         button.addEventListener("click", () => { selected = value; persist(); update(); });
         buttons.appendChild(button);
       });
