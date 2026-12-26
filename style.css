@@ -8460,3 +8460,60 @@ body:not(.dark-mode) #commentary-studio #preview-commentary .preview-empty-state
   .platform-preview-independent .platform-option { flex: 1 1 calc(50% - 7px); }
   .platform-result-vertical { max-width: min(100%, 280px); }
 }
+
+
+/* Platform Preview v3 — the real stage is embedded in the platform watch mock. */
+.platform-preview-settings { display:grid; gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid var(--color-border); }
+.platform-preview-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--color-text); font-size:.88rem; }
+.platform-preview-switch { display:inline-flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-text-muted); font-size:.76rem; font-weight:700; }
+.platform-preview-switch input { width:1px; height:1px; opacity:0; position:absolute; }
+.platform-preview-switch-track { position:relative; width:38px; height:22px; border-radius:999px; background:var(--color-border-strong); transition:background .18s ease; }
+.platform-preview-switch-track::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:var(--color-surface-1); box-shadow:var(--shadow-md); transition:transform .18s ease; }
+.platform-preview-enabled:checked + .platform-preview-switch-track { background:var(--color-primary); }
+.platform-preview-enabled:checked + .platform-preview-switch-track::after { transform:translateX(16px); }
+.platform-preview-settings .platform-preview-platforms { display:none; flex-wrap:wrap; gap:6px; }
+.platform-preview-settings.is-enabled .platform-preview-platforms { display:flex; }
+.platform-preview-platforms .platform-option { min-height:36px; padding:7px 10px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-surface-2); color:var(--color-text); font-size:.74rem; cursor:pointer; }
+.platform-preview-platforms .platform-option.active { border-color:var(--color-primary); background:var(--color-primary-surface); color:var(--color-primary); }
+.platform-watch-shell { width:100%; max-width:100%; min-width:0; margin:0 auto; padding:clamp(8px,1.5vw,16px); border:1px solid var(--color-border); border-radius:14px; background:var(--color-surface-1); color:var(--color-text); box-shadow:var(--shadow-md); }
+.platform-watch-player { position:relative; width:100%; min-width:0; overflow:hidden; border-radius:10px; background:#000; }
+.platform-watch-player > .video-preview { display:block; width:100%; max-width:100%; margin:0; }
+.platform-watch-player > .video-preview.ratio-16-9 { aspect-ratio:16/9; }
+.platform-watch-player > .video-preview.ratio-9-16 { aspect-ratio:9/16; }
+.platform-watch-player > .video-preview.ratio-1-1 { aspect-ratio:1/1; }
+.platform-watch-controls { position:absolute; z-index:25; right:0; bottom:0; left:0; display:flex; align-items:center; gap:clamp(6px,1.4vw,14px); min-height:42px; padding:8px 12px; color:#fff; background:linear-gradient(transparent,rgba(0,0,0,.88)); pointer-events:none; }
+.platform-watch-controls button { padding:0; border:0; background:transparent; color:inherit; font-size:.85rem; pointer-events:auto; }
+.platform-watch-controls small { font-size:.68rem; white-space:nowrap; }
+.platform-watch-progress { flex:1; height:3px; border-radius:5px; background:rgba(255,255,255,.42); }
+.platform-watch-progress i { display:block; width:28%; height:100%; background:#f33; }
+.platform-watch-details { display:grid; gap:10px; padding:12px 2px 2px; }
+.platform-watch-title { margin:0; color:var(--color-text); font-size:clamp(.95rem,2vw,1.15rem); line-height:1.35; font-weight:750; }
+.platform-watch-channel { display:flex; align-items:center; gap:10px; min-width:0; }
+.platform-watch-avatar { display:grid; flex:0 0 40px; width:40px; height:40px; place-items:center; border-radius:50%; background:var(--color-primary); color:white; }
+.platform-watch-identity { display:grid; flex:1; min-width:0; gap:2px; }
+.platform-watch-identity strong { overflow:hidden; color:var(--color-text); font-size:.82rem; text-overflow:ellipsis; white-space:nowrap; }
+.platform-watch-identity small { color:var(--color-text-muted); font-size:.68rem; }
+.platform-watch-subscribe { padding:9px 15px; border:0; border-radius:999px; background:var(--color-text); color:var(--color-surface-1); font-size:.72rem; font-weight:750; cursor:pointer; }
+.platform-watch-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; color:var(--color-text-muted); font-size:.72rem; }
+.platform-watch-actions { display:flex; flex-wrap:wrap; align-items:center; gap:clamp(10px,2vw,20px); }
+.platform-watch-action { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.platform-watch-action i { font-size:.9rem; }
+.platform-watch-action small { font-size:.68rem; }
+.platform-watch-shell[data-platform="youtube-shorts"],
+.platform-watch-shell[data-platform="tiktok"],
+.platform-watch-shell[data-platform="facebook-reels"] { max-width:440px; }
+.platform-watch-shell[data-platform="facebook-square"],
+.platform-watch-shell[data-platform="instagram"] { max-width:720px; }
+.platform-watch-shell[data-platform="youtube"] .platform-watch-details { max-width:100%; }
+.platform-watch-shell[data-platform="facebook"],
+.platform-watch-shell[data-platform="facebook-square"],
+.platform-watch-shell[data-platform="instagram"],
+.platform-watch-shell[data-platform="facebook-reels"] { border-radius:10px; }
+@media(max-width:600px) {
+  .platform-watch-shell { padding:7px; border-radius:10px; }
+  .platform-watch-details { gap:8px; padding-top:9px; }
+  .platform-watch-meta { align-items:flex-start; flex-direction:column; }
+  .platform-watch-actions { justify-content:space-between; width:100%; }
+  .platform-watch-subscribe { padding:8px 12px; }
+  .platform-preview-platforms .platform-option { flex:1 1 calc(50% - 6px); }
+}
