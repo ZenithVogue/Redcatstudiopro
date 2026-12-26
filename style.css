@@ -8573,3 +8573,155 @@ body:not(.dark-mode) #commentary-studio #preview-commentary .preview-empty-state
 .platform-watch-shell[data-platform="facebook-reels"] { max-width:440px; }
 .platform-watch-shell[data-platform="facebook-square"],
 .platform-watch-shell[data-platform="instagram"] { max-width:720px; }
+
+
+/* Fixed-size stage: ratio affects only the centered inner video frame. */
+.platform-watch-shell {
+  height: 390px;
+  min-height: 390px;
+  max-height: 390px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+.platform-watch-player {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 0;
+}
+.platform-watch-player > .video-preview {
+  position: relative;
+  flex: 0 1 auto;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+.platform-watch-player > .video-preview.ratio-16-9 {
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: 16 / 9;
+}
+.platform-watch-player > .video-preview.ratio-9-16 {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: 9 / 16;
+}
+.platform-watch-player > .video-preview.ratio-1-1 {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: 1 / 1;
+}
+.platform-watch-player > .video-preview > img,
+.platform-watch-player > .video-preview > video,
+.platform-watch-player > .video-preview > .uploaded-visual {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+}
+.platform-watch-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  display: block;
+  padding: 12px 10px;
+  color: #fff;
+  pointer-events: none;
+  background: linear-gradient(180deg,rgba(0,0,0,.28),transparent 22%,transparent 48%,rgba(0,0,0,.72));
+  text-shadow: 0 1px 3px rgba(0,0,0,.85);
+}
+.platform-watch-overlay-top {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  padding-right: 22px;
+  font-size: .68rem;
+  color: rgba(255,255,255,.82);
+}
+.platform-watch-overlay-top strong { color: #fff; font-size: .76rem; }
+.platform-watch-overlay-top i { position: absolute; top: 13px; right: 12px; }
+.platform-watch-overlay-actions {
+  position: absolute;
+  right: 9px;
+  bottom: 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  color: #fff;
+}
+.platform-watch-overlay-action {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 32px;
+}
+.platform-watch-overlay-action i { font-size: 1.28rem; filter: drop-shadow(0 1px 2px #000); }
+.platform-watch-overlay-action small { color: #fff; font-size: .58rem; font-weight: 650; }
+.platform-watch-profile { position: relative; margin-bottom: 2px; }
+.platform-watch-profile-avatar {
+  display: grid;
+  width: 37px;
+  height: 37px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#f45b69,#7b61a8);
+  color: #fff;
+  font-size: .65rem;
+  font-weight: 800;
+}
+.platform-watch-profile b {
+  position: absolute;
+  right: 9px;
+  bottom: -7px;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fe2c55;
+  color: #fff;
+  font-size: .85rem;
+  line-height: 1;
+}
+.platform-watch-overlay-caption {
+  position: absolute;
+  right: 55px;
+  bottom: 12px;
+  left: 11px;
+  display: grid;
+  gap: 5px;
+  max-width: none;
+  padding: 0;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.platform-watch-overlay-caption strong { color: #fff; font-size: .76rem; }
+.platform-watch-overlay-caption span { color: #fff; font-size: .68rem; line-height: 1.32; }
+.platform-watch-overlay-caption .platform-watch-sound {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: .62rem;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .platform-watch-shell { height: 340px; min-height: 340px; max-height: 340px; }
+  .platform-watch-overlay-actions { right: 7px; bottom: 78px; gap: 12px; }
+  .platform-watch-overlay-caption { right: 49px; bottom: 9px; left: 8px; }
+  .platform-watch-profile-avatar { width: 32px; height: 32px; }
+}
