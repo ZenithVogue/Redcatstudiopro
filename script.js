@@ -3360,7 +3360,7 @@ function showAutoStudioGenerationStatus(preview, mode) {
   const note = overlay.querySelector("p");
   note.dataset.i18n = "autoStudio.generationNote";
   note.textContent = autoStudioText(note.dataset.i18n);
-  preview.appendChild(overlay);
+  player.appendChild(overlay);
   const stageText = overlay.querySelector(".auto-generation-stage");
   let stageIndex = 0;
   const updateStage = () => {
