@@ -6060,12 +6060,11 @@ function rcPlatformRenderDetails(section, shell) {
   shell.dataset.platform = platform;
   const player = shell.querySelector(".platform-watch-player");
   if (!player) return;
-
-  // Every format is a clean video frame. Only vertical short-form formats
-  // receive viewer-facing controls/caption layered over the actual video.
   shell.querySelector(".platform-watch-details")?.remove();
   shell.querySelector(".platform-watch-controls")?.remove();
   player.querySelector(".platform-watch-overlay")?.remove();
+  const preview = player.querySelector(".video-preview");
+  if (!preview) return;
 
   if (platform === "youtube" || platform === "facebook") {
     const controls = rcPlatformCreate("div", "platform-watch-controls");
@@ -6077,23 +6076,44 @@ function rcPlatformRenderDetails(section, shell) {
   if (platform === "youtube-shorts" || platform === "tiktok" || platform === "facebook-reels") {
     const overlay = rcPlatformCreate("div", "platform-watch-overlay");
     overlay.setAttribute("aria-label", "Short-form video controls");
+    const top = rcPlatformCreate("div", "platform-watch-overlay-top");
+    top.innerHTML = '<span data-en="Following" data-mm="လိုက်ကြည့်ရန်">Following</span><strong data-en="For You" data-mm="သင့်အတွက်">For You</strong><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>';
     const actions = rcPlatformCreate("div", "platform-watch-overlay-actions");
-    [
-      ["fa-solid fa-heart", "Like"],
-      ["fa-solid fa-comment-dots", "Comment"],
-      ["fa-solid fa-share", "Share"]
-    ].forEach(([icon, label]) => {
-      const item = rcPlatformCreate("span", "platform-watch-overlay-action");
-      item.innerHTML = '<i class="' + icon + '" aria-hidden="true"></i><small></small>';
-      item.querySelector("small").textContent = label;
+    const actionSets = {
+      tiktok: [
+        ["fa-solid fa-heart","48.4K","Like"],["fa-solid fa-comment-dots","1,244","Comment"],
+        ["fa-solid fa-bookmark","24.5K","Save"],["fa-solid fa-share","10.4K","Share"]
+      ],
+      "youtube-shorts": [
+        ["fa-solid fa-thumbs-up","12K","Like"],["fa-solid fa-comment","824","Comment"],
+        ["fa-solid fa-share","Share","Share"]
+      ],
+      "facebook-reels": [
+        ["fa-solid fa-thumbs-up","8.2K","Like"],["fa-solid fa-comment-dots","642","Comment"],
+        ["fa-solid fa-share","1.1K","Share"]
+      ]
+    };
+    if (platform === "tiktok") {
+      const profile = rcPlatformCreate("div","platform-watch-profile");
+      profile.innerHTML = '<span class="platform-watch-profile-avatar">RC</span><b aria-hidden="true">+</b>';
+      actions.appendChild(profile);
+    }
+    actionSets[platform].forEach(([icon,count,label]) => {
+      const item = rcPlatformCreate("div","platform-watch-overlay-action");
+      item.innerHTML = '<i class="'+icon+'" aria-hidden="true"></i><small></small>';
+      item.querySelector("small").textContent = count;
+      item.setAttribute("aria-label",label+" "+count);
       actions.appendChild(item);
     });
-    const caption = rcPlatformCreate("div", "platform-watch-overlay-caption");
-    const channel = rcPlatformCreate("strong", "", "@" + rcPlatformChannel(section.dataset.platformPreviewSection).replace(/\\s+/g, "").toLowerCase());
-    const text = rcPlatformCreate("span", "", rcPlatformText(section.dataset.platformPreviewSection));
-    caption.append(channel, text);
-    overlay.append(caption, actions);
-    player.appendChild(overlay);
+    const caption = rcPlatformCreate("div","platform-watch-overlay-caption");
+    const username = rcPlatformCreate("strong","", "@"+rcPlatformChannel(section.dataset.platformPreviewSection).replace(/\\s+/g,"").toLowerCase());
+    const text = rcPlatformCreate("span","",rcPlatformText(section.dataset.platformPreviewSection)+"  #fyp #creator");
+    const sound = rcPlatformCreate("small","platform-watch-sound");
+    sound.innerHTML = '<i class="fa-solid fa-music" aria-hidden="true"></i> ';
+    sound.append(document.createTextNode("Original sound · Red Cat Studio"));
+    caption.append(username,text,sound);
+    overlay.append(top,actions,caption);
+    preview.appendChild(overlay);
   }
 }
 function rcPlatformUnwrap(section) {
@@ -6218,6 +6238,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!button) return;
       ratio = button.dataset.ratio || "16-9";
       update();
+      const captionStudio = studio.key === "dashboard" ? "dash" : studio.key;
+      requestAnimationFrame(() => {
+        if (typeof rcRestoreCaption === "function") rcRestoreCaption(captionStudio);
+      });
     });
     const observer = new MutationObserver(() => {
       if (enabled) renderPlatformPreviewSection(section);
