@@ -6039,6 +6039,7 @@ function renderPlatformPreviewSection(section) {
         visual.preload = "metadata";
       }
       media.appendChild(visual);
+      if (visual.tagName === "VIDEO") visual.load();
     } else {
       const empty = document.createElement("div");
       empty.className = "platform-preview-placeholder";
@@ -6205,6 +6206,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const brand = document.createElement("i");
         brand.className = icon;
         brand.setAttribute("aria-hidden", "true");
+        button.dataset.en = name;
+        button.dataset.mm = value === "youtube" ? "YouTube" : value === "youtube-shorts" ? "YouTube Shorts" : value === "tiktok" ? "TikTok" : value === "facebook-reels" ? "Facebook Reels" : value === "facebook-square" ? "Facebook" : value === "instagram" ? "Instagram" : "Facebook";
         button.append(brand, document.createTextNode(" " + name));
         button.addEventListener("click", () => {
           selected = value;
@@ -6242,7 +6245,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (enabled) renderPlatformPreviewSection(section);
     });
     observer.observe(preview, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "poster"] });
-    pane.addEventListener("input", (event) => {
+    document.getElementById(studio.key === "dashboard" ? "dashboard" : studio.key === "auto" ? "auto-studio" : "commentary-studio")?.addEventListener("input", (event) => {
       if (enabled && event.target.matches("input, textarea, select")) renderPlatformPreviewSection(section);
     });
     update();
