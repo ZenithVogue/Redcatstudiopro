@@ -6113,7 +6113,7 @@ function rcPlatformRenderDetails(section, shell) {
     sound.append(document.createTextNode("Original sound · Red Cat Studio"));
     caption.append(username,text,sound);
     overlay.append(top,actions,caption);
-    preview.appendChild(overlay);
+    player.appendChild(overlay);
   }
 }
 function rcPlatformUnwrap(section) {
