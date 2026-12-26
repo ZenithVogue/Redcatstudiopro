@@ -6180,22 +6180,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let enabled = false;
     try {
       enabled = localStorage.getItem(key(studio.key, "enabled")) === "true";
-      const storedRatio = localStorage.getItem(key(studio.key, "ratio"));
-      if (storedRatio && ratioPlatforms[storedRatio]) ratio = storedRatio;
       selected = localStorage.getItem(key(studio.key, "platform")) || "";
     } catch (_) {}
-
-    const activeRatio = ratioGroup.querySelector('.btn-option[data-ratio="' + ratio + '"]');
-    if (activeRatio) {
-      ratioGroup.querySelectorAll(".btn-option").forEach((button) => {
-        button.classList.toggle("active", button === activeRatio);
-        button.setAttribute("aria-pressed", String(button === activeRatio));
-      });
-      const target = document.querySelector(studio.preview);
-      if (target) {
-        ["16-9", "9-16", "1-1"].forEach((value) => target.classList.toggle("ratio-" + value, value === ratio));
-      }
-    }
 
     function persist() {
       try {
