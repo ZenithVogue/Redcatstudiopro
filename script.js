@@ -6056,50 +6056,45 @@ function rcPlatformWrap(section) {
   rcPlatformRenderDetails(section, shell);
 }
 function rcPlatformRenderDetails(section, shell) {
-  const studio = section.dataset.platformPreviewSection;
   const platform = section.dataset.selectedPlatform || "youtube";
-  const title = rcPlatformText(studio);
-  const channel = rcPlatformChannel(studio);
   shell.dataset.platform = platform;
+  const player = shell.querySelector(".platform-watch-player");
+  if (!player) return;
+
+  // Every format is a clean video frame. Only vertical short-form formats
+  // receive viewer-facing controls/caption layered over the actual video.
   shell.querySelector(".platform-watch-details")?.remove();
   shell.querySelector(".platform-watch-controls")?.remove();
-  if (platform === "youtube") {
+  player.querySelector(".platform-watch-overlay")?.remove();
+
+  if (platform === "youtube" || platform === "facebook") {
     const controls = rcPlatformCreate("div", "platform-watch-controls");
     controls.innerHTML = '<button type="button" aria-label="Play preview"><i class="fa-solid fa-play"></i></button><span class="platform-watch-progress"><i></i></span><small>0:00 / 0:00</small><button type="button" aria-label="Volume"><i class="fa-solid fa-volume-high"></i></button><button type="button" aria-label="Settings"><i class="fa-solid fa-gear"></i></button><button type="button" aria-label="Fullscreen"><i class="fa-solid fa-expand"></i></button>';
-    shell.querySelector(".platform-watch-player")?.appendChild(controls);
+    player.appendChild(controls);
+    return;
   }
-  const details = rcPlatformCreate("div", "platform-watch-details");
-  const heading = rcPlatformCreate("h3", "platform-watch-title", title);
-  details.appendChild(heading);
-  const channelRow = rcPlatformCreate("div", "platform-watch-channel");
-  const avatar = rcPlatformCreate("span", "platform-watch-avatar");
-  avatar.innerHTML = '<i class="fa-solid fa-cat" aria-hidden="true"></i>';
-  const identity = rcPlatformCreate("div", "platform-watch-identity");
-  identity.append(rcPlatformCreate("strong", "", channel), rcPlatformCreate("small", "", "12.8K subscribers"));
-  channelRow.append(avatar, identity);
-  if (platform === "youtube") channelRow.appendChild(rcPlatformCreate("button", "platform-watch-subscribe", "Subscribe"));
-  details.appendChild(channelRow);
-  const meta = rcPlatformCreate("div", "platform-watch-meta");
-  meta.appendChild(rcPlatformCreate("span", "", "1,759 views • 3 days ago"));
-  const actions = rcPlatformCreate("div", "platform-watch-actions");
-  const actionItems = platform === "youtube"
-    ? [["fa-solid fa-thumbs-up","2.4K"],["fa-solid fa-thumbs-down","Dislike"],["fa-solid fa-share","Share"],["fa-solid fa-bookmark","Save"],["fa-solid fa-ellipsis","More"]]
-    : platform === "youtube-shorts" || platform === "tiktok" || platform === "facebook-reels"
-      ? [["fa-solid fa-heart","Like"],["fa-solid fa-comment","Comment"],["fa-solid fa-share","Share"]]
-      : [["fa-solid fa-thumbs-up","Like"],["fa-regular fa-comment","Comment"],["fa-solid fa-share","Share"]];
-  actionItems.forEach(([icon,label]) => {
-    const item = rcPlatformCreate("span", "platform-watch-action");
-    item.innerHTML = '<i class="' + icon + '" aria-hidden="true"></i><small></small>';
-    item.querySelector("small").textContent = label;
-    actions.appendChild(item);
-  });
-  if (platform === "youtube") {
-    meta.appendChild(actions);
-    details.append(meta);
-  } else {
-    details.appendChild(actions);
+
+  if (platform === "youtube-shorts" || platform === "tiktok" || platform === "facebook-reels") {
+    const overlay = rcPlatformCreate("div", "platform-watch-overlay");
+    overlay.setAttribute("aria-label", "Short-form video controls");
+    const actions = rcPlatformCreate("div", "platform-watch-overlay-actions");
+    [
+      ["fa-solid fa-heart", "Like"],
+      ["fa-solid fa-comment-dots", "Comment"],
+      ["fa-solid fa-share", "Share"]
+    ].forEach(([icon, label]) => {
+      const item = rcPlatformCreate("span", "platform-watch-overlay-action");
+      item.innerHTML = '<i class="' + icon + '" aria-hidden="true"></i><small></small>';
+      item.querySelector("small").textContent = label;
+      actions.appendChild(item);
+    });
+    const caption = rcPlatformCreate("div", "platform-watch-overlay-caption");
+    const channel = rcPlatformCreate("strong", "", "@" + rcPlatformChannel(section.dataset.platformPreviewSection).replace(/\\s+/g, "").toLowerCase());
+    const text = rcPlatformCreate("span", "", rcPlatformText(section.dataset.platformPreviewSection));
+    caption.append(channel, text);
+    overlay.append(caption, actions);
+    player.appendChild(overlay);
   }
-  shell.appendChild(details);
 }
 function rcPlatformUnwrap(section) {
   const studio = section.dataset.platformPreviewSection;
