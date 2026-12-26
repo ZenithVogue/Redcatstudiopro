@@ -5995,209 +5995,194 @@ function rcBindFinalCaptionInteractions() {
 document.addEventListener("DOMContentLoaded", rcBindFinalCaptionInteractions);
 
 
-// Platform Preview v2: a separate, ratio-aware final-upload mock.
-// The original Video Preview DOM is never moved, wrapped, or restyled here.
-function syncPlatformPreviewMedia() {
-  document.querySelectorAll("[data-platform-preview-section]").forEach((section) => {
-    if (section.dataset.enabled === "true") renderPlatformPreviewSection(section);
-  });
-}
+// Platform Preview v3: render the selected platform around the real Video Preview element.
+const RC_PLATFORM_RATIOS = {
+  "16-9": [["youtube","YouTube","fa-brands fa-youtube"],["facebook","Facebook landscape","fa-brands fa-facebook"]],
+  "9-16": [["youtube-shorts","YouTube Shorts","fa-brands fa-youtube"],["tiktok","TikTok","fa-brands fa-tiktok"],["facebook-reels","Facebook Reels","fa-brands fa-facebook"]],
+  "1-1": [["facebook-square","Facebook square","fa-brands fa-facebook"],["instagram","Instagram","fa-brands fa-instagram"]]
+};
+const rcPlatformOriginals = new WeakMap();
 
+function rcPlatformRatio(studio, group) {
+  return group.querySelector(".btn-option.active[data-ratio]")?.dataset.ratio || "16-9";
+}
+function rcPlatformText(studio) {
+  const get = (ids, fallback) => {
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      const value = el?.value?.trim() || el?.textContent?.trim();
+      if (value) return value;
+    }
+    return fallback;
+  };
+  if (studio === "auto") return get(["auto-title-preview-text","my-script-title","auto-category-title"], "Your video title");
+  if (studio === "commentary") return get(["commentary-video-title","comm-video-title","comm-video-url"], "Your video title");
+  return get(["dashboard-video-title","dash-video-title"], "Your video title");
+}
+function rcPlatformChannel(studio) {
+  const ids = studio === "auto" ? ["auto-channel-name"] : studio === "commentary" ? ["commentary-channel-name"] : ["dashboard-channel-name"];
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (el?.value?.trim()) return el.value.trim();
+  }
+  return "Red Cat Studio";
+}
+function rcPlatformCreate(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+function rcPlatformWrap(section) {
+  const studio = section.dataset.platformPreviewSection;
+  const previewId = studio === "dashboard" ? "preview-dashboard" : studio === "auto" ? "preview-autostudio" : "preview-commentary";
+  const preview = document.getElementById(previewId);
+  if (!preview || rcPlatformOriginals.has(preview)) return;
+  const parent = preview.parentNode;
+  if (!parent) return;
+  const shell = rcPlatformCreate("section", "platform-watch-shell");
+  shell.dataset.platform = section.dataset.selectedPlatform || "youtube";
+  shell.setAttribute("aria-label", "Platform preview");
+  const player = rcPlatformCreate("div", "platform-watch-player");
+  parent.insertBefore(shell, preview);
+  shell.appendChild(player);
+  player.appendChild(preview);
+  rcPlatformOriginals.set(preview, { parent, next: shell.nextSibling, shell, player });
+  if (section.dataset.selectedPlatform === "youtube") {
+    const controls = rcPlatformCreate("div", "platform-watch-controls");
+    controls.innerHTML = '<button type="button" aria-label="Play preview"><i class="fa-solid fa-play"></i></button><span class="platform-watch-progress"><i></i></span><small>0:00 / 0:00</small><button type="button" aria-label="Volume"><i class="fa-solid fa-volume-high"></i></button><button type="button" aria-label="Settings"><i class="fa-solid fa-gear"></i></button><button type="button" aria-label="Fullscreen"><i class="fa-solid fa-expand"></i></button>';
+    player.appendChild(controls);
+  }
+  rcPlatformRenderDetails(section, shell);
+}
+function rcPlatformRenderDetails(section, shell) {
+  const studio = section.dataset.platformPreviewSection;
+  const platform = section.dataset.selectedPlatform || "youtube";
+  const title = rcPlatformText(studio);
+  const channel = rcPlatformChannel(studio);
+  shell.dataset.platform = platform;
+  shell.querySelector(".platform-watch-details")?.remove();
+  shell.querySelector(".platform-watch-controls")?.remove();
+  if (platform === "youtube") {
+    const controls = rcPlatformCreate("div", "platform-watch-controls");
+    controls.innerHTML = '<button type="button" aria-label="Play preview"><i class="fa-solid fa-play"></i></button><span class="platform-watch-progress"><i></i></span><small>0:00 / 0:00</small><button type="button" aria-label="Volume"><i class="fa-solid fa-volume-high"></i></button><button type="button" aria-label="Settings"><i class="fa-solid fa-gear"></i></button><button type="button" aria-label="Fullscreen"><i class="fa-solid fa-expand"></i></button>';
+    shell.querySelector(".platform-watch-player")?.appendChild(controls);
+  }
+  const details = rcPlatformCreate("div", "platform-watch-details");
+  const heading = rcPlatformCreate("h3", "platform-watch-title", title);
+  details.appendChild(heading);
+  const channelRow = rcPlatformCreate("div", "platform-watch-channel");
+  const avatar = rcPlatformCreate("span", "platform-watch-avatar");
+  avatar.innerHTML = '<i class="fa-solid fa-cat" aria-hidden="true"></i>';
+  const identity = rcPlatformCreate("div", "platform-watch-identity");
+  identity.append(rcPlatformCreate("strong", "", channel), rcPlatformCreate("small", "", "12.8K subscribers"));
+  channelRow.append(avatar, identity);
+  if (platform === "youtube") channelRow.appendChild(rcPlatformCreate("button", "platform-watch-subscribe", "Subscribe"));
+  details.appendChild(channelRow);
+  const meta = rcPlatformCreate("div", "platform-watch-meta");
+  meta.appendChild(rcPlatformCreate("span", "", "1,759 views • 3 days ago"));
+  const actions = rcPlatformCreate("div", "platform-watch-actions");
+  const actionItems = platform === "youtube"
+    ? [["fa-solid fa-thumbs-up","2.4K"],["fa-solid fa-thumbs-down","Dislike"],["fa-solid fa-share","Share"],["fa-solid fa-bookmark","Save"],["fa-solid fa-ellipsis","More"]]
+    : platform === "youtube-shorts" || platform === "tiktok" || platform === "facebook-reels"
+      ? [["fa-solid fa-heart","Like"],["fa-solid fa-comment","Comment"],["fa-solid fa-share","Share"]]
+      : [["fa-solid fa-thumbs-up","Like"],["fa-regular fa-comment","Comment"],["fa-solid fa-share","Share"]];
+  actionItems.forEach(([icon,label]) => {
+    const item = rcPlatformCreate("span", "platform-watch-action");
+    item.innerHTML = '<i class="' + icon + '" aria-hidden="true"></i><small></small>';
+    item.querySelector("small").textContent = label;
+    actions.appendChild(item);
+  });
+  if (platform === "youtube") {
+    meta.appendChild(actions);
+    details.append(meta);
+  } else {
+    details.appendChild(actions);
+  }
+  shell.appendChild(details);
+}
+function rcPlatformUnwrap(section) {
+  const studio = section.dataset.platformPreviewSection;
+  const previewId = studio === "dashboard" ? "preview-dashboard" : studio === "auto" ? "preview-autostudio" : "preview-commentary";
+  const preview = document.getElementById(previewId);
+  const saved = preview && rcPlatformOriginals.get(preview);
+  if (!saved) return;
+  if (saved.shell.parentNode) saved.shell.parentNode.insertBefore(preview, saved.shell);
+  else saved.parent.insertBefore(preview, saved.next);
+  saved.shell.remove();
+  rcPlatformOriginals.delete(preview);
+}
 function renderPlatformPreviewSection(section) {
   const studio = section.dataset.platformPreviewSection;
   const previewId = studio === "dashboard" ? "preview-dashboard" : studio === "auto" ? "preview-autostudio" : "preview-commentary";
   const preview = document.getElementById(previewId);
-  const mockRoot = section.querySelector(".platform-preview-render");
-  const selected = section.dataset.selectedPlatform || "";
-  if (!preview || !mockRoot || !selected) return;
-
-  const title = studio === "auto"
-    ? (document.getElementById("auto-title-preview-text")?.textContent || document.getElementById("my-script-title")?.value || document.getElementById("auto-category-title")?.value || "Your video title")
-    : studio === "commentary"
-      ? (document.getElementById("comm-video-url")?.value || "Your video")
-      : (document.getElementById("dashboard-video-title")?.value || document.getElementById("dash-video-title")?.value || "Your video title");
-  const channel = document.getElementById(studio === "auto" ? "auto-channel-name" : studio === "commentary" ? "commentary-channel-name" : "dashboard-channel-name")?.value?.trim() || "Red Cat Studio";
-  const source = preview.querySelector(".generated-output-video, .uploaded-visual, video:not(.overlay-element), img:not(.overlay-element)");
-  const sourceTag = source?.tagName?.toLowerCase();
-  const visual = source && (sourceTag === "video" || sourceTag === "img") ? source.cloneNode(false) : null;
-
-  const makeMedia = (ratioClass) => {
-    const media = document.createElement("div");
-    media.className = "platform-preview-media " + ratioClass;
-    if (visual) {
-      visual.removeAttribute("id");
-      visual.removeAttribute("controls");
-      visual.removeAttribute("autoplay");
-      visual.removeAttribute("loop");
-      visual.style.cssText = "display:block;width:100%;height:100%;object-fit:cover;position:static;inset:auto;transform:none;";
-      if (visual.tagName === "VIDEO") {
-        visual.muted = true;
-        visual.autoplay = false;
-        visual.loop = false;
-        visual.controls = false;
-        visual.playsInline = true;
-        visual.preload = "metadata";
-      }
-      media.appendChild(visual);
-      if (visual.tagName === "VIDEO") visual.load();
-    } else {
-      const empty = document.createElement("div");
-      empty.className = "platform-preview-placeholder";
-      empty.innerHTML = '<i class="fa-solid fa-film" aria-hidden="true"></i><span>Video preview</span>';
-      media.appendChild(empty);
-    }
-    return media;
-  };
-
-  const card = document.createElement("article");
-  card.className = "platform-preview-result platform-preview-result-" + selected;
-  const addHeader = (label, avatar = true) => {
-    const header = document.createElement("div");
-    header.className = "platform-result-header";
-    if (avatar) {
-      const icon = document.createElement("span");
-      icon.className = "platform-result-avatar";
-      icon.innerHTML = '<i class="fa-solid fa-cat" aria-hidden="true"></i>';
-      header.appendChild(icon);
-    }
-    const copy = document.createElement("div");
-    copy.className = "platform-result-heading";
-    const name = document.createElement("strong");
-    name.textContent = channel;
-    const meta = document.createElement("small");
-    meta.textContent = "0 views · Just now";
-    copy.append(name, meta);
-    header.appendChild(copy);
-    card.appendChild(header);
-  };
-  const addCaption = (text) => {
-    const caption = document.createElement("p");
-    caption.className = "platform-result-caption";
-    caption.textContent = text;
-    card.appendChild(caption);
-  };
-  const addActions = (items) => {
-    const actions = document.createElement("div");
-    actions.className = "platform-result-actions";
-    items.forEach(([icon, label]) => {
-      const item = document.createElement("span");
-      item.innerHTML = '<i class="' + icon + '" aria-hidden="true"></i> ';
-      item.append(document.createTextNode(label));
-      actions.appendChild(item);
-    });
-    card.appendChild(actions);
-  };
-
-  if (selected === "youtube") {
-    card.classList.add("platform-result-landscape");
-    card.appendChild(makeMedia("ratio-16-9"));
-    const heading = document.createElement("h3");
-    heading.className = "platform-result-title";
-    heading.textContent = title;
-    card.appendChild(heading);
-    addHeader("YouTube");
-    addActions([["fa-solid fa-thumbs-up", "Like"], ["fa-solid fa-thumbs-down", "Dislike"], ["fa-solid fa-share", "Share"]]);
-  } else if (selected === "youtube-shorts" || selected === "tiktok" || selected === "facebook-reels") {
-    card.classList.add("platform-result-vertical");
-    const phone = document.createElement("div");
-    phone.className = "platform-result-phone";
-    phone.appendChild(makeMedia("ratio-9-16"));
-    const top = document.createElement("div");
-    top.className = "platform-result-topline";
-    top.textContent = selected === "youtube-shorts" ? "Shorts" : selected === "tiktok" ? "For You" : "Reels";
-    phone.appendChild(top);
-    const social = document.createElement("div");
-    social.className = "platform-result-social";
-    social.innerHTML = '<span><i class="fa-solid fa-heart" aria-hidden="true"></i><small>12.4K</small></span><span><i class="fa-solid fa-comment-dots" aria-hidden="true"></i><small>328</small></span><span><i class="fa-solid fa-share" aria-hidden="true"></i><small>Share</small></span>';
-    phone.appendChild(social);
-    const copy = document.createElement("div");
-    copy.className = "platform-result-vertical-copy";
-    const name = document.createElement("strong");
-    name.textContent = "@" + channel.replace(/\s+/g, "").toLowerCase();
-    const caption = document.createElement("span");
-    caption.textContent = title;
-    copy.append(name, caption);
-    phone.appendChild(copy);
-    card.appendChild(phone);
-  } else {
-    card.classList.add("platform-result-feed");
-    addHeader();
-    addCaption(title);
-    card.appendChild(makeMedia(selected === "facebook-square" || selected === "instagram" ? "ratio-1-1" : "ratio-16-9"));
-    addActions([["fa-regular fa-thumbs-up", "Like"], ["fa-regular fa-comment", "Comment"], ["fa-solid fa-share", "Share"]]);
-    if (selected === "instagram") card.classList.add("platform-result-instagram");
-  }
-  mockRoot.replaceChildren(card);
+  if (!preview) return;
+  if (section.dataset.enabled !== "true") { rcPlatformUnwrap(section); return; }
+  if (!rcPlatformOriginals.has(preview)) rcPlatformWrap(section);
+  const saved = rcPlatformOriginals.get(preview);
+  if (saved) rcPlatformRenderDetails(section, saved.shell);
+}
+function syncPlatformPreviewMedia() {
+  document.querySelectorAll("[data-platform-preview-section]").forEach(section => {
+    if (section.dataset.enabled === "true") renderPlatformPreviewSection(section);
+  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   const studios = [
-    { key: "dashboard", pane: "#dash-video", ratio: "#dashboard .video-ratio-group", preview: "#preview-dashboard" },
-    { key: "auto", pane: "#auto-video", ratio: "#auto-studio .video-ratio-group", preview: "#preview-autostudio" },
-    { key: "commentary", pane: "#comm-video-tab", ratio: "#commentary-studio .video-ratio-group", preview: "#preview-commentary" }
+    { key:"dashboard", pane:"#dash-video", ratio:"#dashboard .video-ratio-group", preview:"#preview-dashboard", section:"#dashboard" },
+    { key:"auto", pane:"#auto-video", ratio:"#auto-studio .video-ratio-group", preview:"#preview-autostudio", section:"#auto-studio" },
+    { key:"commentary", pane:"#comm-video-tab", ratio:"#commentary-studio .video-ratio-group", preview:"#preview-commentary", section:"#commentary-studio" }
   ];
-  const ratioPlatforms = {
-    "16-9": [
-      ["youtube", "YouTube", "fa-brands fa-youtube"],
-      ["facebook", "Facebook", "fa-brands fa-facebook"]
-    ],
-    "9-16": [
-      ["youtube-shorts", "YouTube Shorts", "fa-brands fa-youtube"],
-      ["tiktok", "TikTok", "fa-brands fa-tiktok"],
-      ["facebook-reels", "Facebook Reels", "fa-brands fa-facebook"]
-    ],
-    "1-1": [
-      ["facebook-square", "Facebook", "fa-brands fa-facebook"],
-      ["instagram", "Instagram", "fa-brands fa-instagram"]
-    ]
-  };
-  const key = (studio, suffix) => "redcat.platformPreview." + studio + "." + suffix;
-
-  studios.forEach((studio) => {
+  const storageKey = (studio, name) => "redcat.platformPreview." + studio + "." + name;
+  studios.forEach(studio => {
     const pane = document.querySelector(studio.pane);
     const ratioGroup = document.querySelector(studio.ratio);
     const preview = document.querySelector(studio.preview);
     if (!pane || !ratioGroup || !preview) return;
-
-    // Remove the former dashboard-only selector/mock. The main preview remains
-    // in its original stage with its original classes, size and event handlers.
     if (studio.key === "dashboard") {
       pane.querySelector(".platform-preview-label")?.remove();
       pane.querySelector(".platform-selector")?.remove();
       pane.querySelector("#platform-preview")?.remove();
     }
-
     const section = document.createElement("section");
-    section.className = "platform-preview-settings platform-preview-independent";
+    section.className = "platform-preview-settings";
     section.dataset.platformPreviewSection = studio.key;
-    section.innerHTML = '<div class="platform-preview-toolbar"><strong data-en="Platform Preview" data-mm="ပလက်ဖောင်း အစမ်းကြည့်ရှုမှု">Platform Preview</strong><label class="platform-preview-switch"><input type="checkbox" class="platform-preview-enabled" aria-label="Enable Platform Preview"><span class="platform-preview-switch-track"></span><span class="platform-preview-switch-label">OFF</span></label></div><div class="platform-preview-platforms" role="group" aria-label="Choose a platform"></div><div class="platform-preview-render" aria-live="polite"></div>';
+    section.innerHTML = '<div class="platform-preview-toolbar"><strong data-en="Platform Preview" data-mm="ပလက်ဖောင်း အစမ်းကြည့်ရှုမှု">Platform Preview</strong><label class="platform-preview-switch"><input type="checkbox" class="platform-preview-enabled" aria-label="Enable Platform Preview"><span class="platform-preview-switch-track"></span><span class="platform-preview-switch-label">OFF</span></label></div><div class="platform-preview-platforms" role="group" aria-label="Choose a platform"></div>';
     pane.appendChild(section);
-
     const toggle = section.querySelector(".platform-preview-enabled");
     const label = section.querySelector(".platform-preview-switch-label");
     const buttons = section.querySelector(".platform-preview-platforms");
-    let ratio = ratioGroup.querySelector(".btn-option.active")?.dataset.ratio || "16-9";
+    let ratio = rcPlatformRatio(studio.key, ratioGroup);
     let selected = "";
     let enabled = false;
     try {
-      enabled = localStorage.getItem(key(studio.key, "enabled")) === "true";
-      selected = localStorage.getItem(key(studio.key, "platform")) || "";
+      const savedRatio = localStorage.getItem(storageKey(studio.key,"ratio"));
+      if (savedRatio && RC_PLATFORM_RATIOS[savedRatio]) {
+        ratio = savedRatio;
+        ratioGroup.querySelectorAll(".btn-option[data-ratio]").forEach(button => {
+          const active = button.dataset.ratio === ratio;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+        preview.classList.remove("ratio-16-9","ratio-9-16","ratio-1-1");
+        preview.classList.add("ratio-" + ratio);
+      }
+      enabled = localStorage.getItem(storageKey(studio.key,"enabled")) === "true";
+      selected = localStorage.getItem(storageKey(studio.key,"platform")) || "";
     } catch (_) {}
-
-    function persist() {
+    const persist = () => {
       try {
-        localStorage.setItem(key(studio.key, "enabled"), String(enabled));
-        localStorage.setItem(key(studio.key, "ratio"), ratio);
-        localStorage.setItem(key(studio.key, "platform"), selected);
-        localStorage.setItem(key(studio.key, "allowed"), JSON.stringify((ratioPlatforms[ratio] || []).map((item) => item[0])));
+        localStorage.setItem(storageKey(studio.key,"enabled"), String(enabled));
+        localStorage.setItem(storageKey(studio.key,"ratio"), ratio);
+        localStorage.setItem(storageKey(studio.key,"platform"), selected);
       } catch (_) {}
-    }
-
-    function update() {
-      const allowed = ratioPlatforms[ratio] || ratioPlatforms["16-9"];
-      if (!allowed.some((item) => item[0] === selected)) selected = allowed[0][0];
+    };
+    const update = () => {
+      const allowed = RC_PLATFORM_RATIOS[ratio] || RC_PLATFORM_RATIOS["16-9"];
+      if (!allowed.some(item => item[0] === selected)) selected = allowed[0][0];
       buttons.replaceChildren();
-      allowed.forEach(([value, name, icon]) => {
+      allowed.forEach(([value,name,icon]) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "platform-option" + (selected === value ? " active" : "");
@@ -6205,15 +6190,9 @@ document.addEventListener("DOMContentLoaded", () => {
         button.setAttribute("aria-pressed", String(selected === value));
         const brand = document.createElement("i");
         brand.className = icon;
-        brand.setAttribute("aria-hidden", "true");
-        button.dataset.en = name;
-        button.dataset.mm = value === "youtube" ? "YouTube" : value === "youtube-shorts" ? "YouTube Shorts" : value === "tiktok" ? "TikTok" : value === "facebook-reels" ? "Facebook Reels" : value === "facebook-square" ? "Facebook" : value === "instagram" ? "Instagram" : "Facebook";
+        brand.setAttribute("aria-hidden","true");
         button.append(brand, document.createTextNode(" " + name));
-        button.addEventListener("click", () => {
-          selected = value;
-          persist();
-          update();
-        });
+        button.addEventListener("click", () => { selected = value; persist(); update(); });
         buttons.appendChild(button);
       });
       section.classList.toggle("is-enabled", enabled);
@@ -6222,32 +6201,29 @@ document.addEventListener("DOMContentLoaded", () => {
       toggle.checked = enabled;
       label.textContent = enabled ? "ON" : "OFF";
       buttons.hidden = !enabled;
-      section.querySelector(".platform-preview-render").hidden = !enabled;
-      if (enabled) renderPlatformPreviewSection(section);
-      else section.querySelector(".platform-preview-render").replaceChildren();
+      renderPlatformPreviewSection(section);
       persist();
-    }
-
-    toggle.addEventListener("change", () => {
-      enabled = toggle.checked;
-      update();
-    });
-
-    ratioGroup.addEventListener("click", (event) => {
+    };
+    toggle.addEventListener("change", () => { enabled = toggle.checked; update(); });
+    ratioGroup.addEventListener("click", event => {
       const button = event.target.closest(".btn-option[data-ratio]");
       if (!button) return;
       ratio = button.dataset.ratio || "16-9";
       update();
     });
-
-    // Keep the separate mock fresh as media, title or channel settings change.
     const observer = new MutationObserver(() => {
       if (enabled) renderPlatformPreviewSection(section);
     });
-    observer.observe(preview, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "poster"] });
-    document.getElementById(studio.key === "dashboard" ? "dashboard" : studio.key === "auto" ? "auto-studio" : "commentary-studio")?.addEventListener("input", (event) => {
-      if (enabled && event.target.matches("input, textarea, select")) renderPlatformPreviewSection(section);
+    observer.observe(preview, { childList:true, subtree:true, attributes:true, attributeFilter:["src","poster"] });
+    document.querySelector(studio.section)?.addEventListener("input", event => {
+      if (enabled && event.target.matches("input,textarea,select")) renderPlatformPreviewSection(section);
     });
     update();
+  });
+  window.addEventListener("resize", () => {
+    ["dashboard","auto","commentary"].forEach(type => {
+      const el = document.getElementById(type === "dashboard" ? "preview-dashboard" : type === "auto" ? "preview-autostudio" : "preview-commentary");
+      if (el && rcPlatformOriginals.has(el) && typeof rcRestoreCaption === "function") rcRestoreCaption(type === "dashboard" ? "dash" : type);
+    });
   });
 });
