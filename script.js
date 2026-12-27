@@ -3311,7 +3311,10 @@ function toggleAutoStudioMode(mode, options = {}) {
     button.setAttribute("aria-pressed", String(selected));
   });
   document.querySelectorAll("#auto-studio .auto-studio-field-wrapper[data-mode]").forEach((wrapper) => {
-    if (wrapper.dataset.contentGated === "true") return;
+    if (wrapper.dataset.contentGated === "true") {
+      if (wrapper.dataset.mode !== selectedMode) wrapper.classList.add("is-hidden");
+      return;
+    }
     wrapper.classList.toggle("is-hidden", wrapper.dataset.mode !== selectedMode);
   });
   updateAutoStudioTitlePreview();
