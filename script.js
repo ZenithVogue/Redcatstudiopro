@@ -3108,8 +3108,14 @@ function updateAutoStudioGenerateState() {
   const generatedTitle = document.getElementById("auto-category-title")?.value.trim() || "";
   const generatedScript = document.getElementById("auto-category-script-preview-text")?.value.trim() || "";
   const categoryHint = document.getElementById("auto-category-hint");
+  const ideasHint = document.getElementById("auto-studio-ideas-hint");
   const generateHint = document.getElementById("auto-studio-generate-hint");
   if (ideasButton) ideasButton.disabled = mode !== "category" || !category || !hasDuration || ideasButton.dataset.loading === "true";
+  if (ideasHint) {
+    const missingIdeas = !category ? uiText("Choose a category to generate title ideas.", "ခေါင်းစဉ်အကြံပြုချက်များအတွက် အမျိုးအစားရွေးပါ။") : !hasDuration ? uiText("Choose a video duration to continue.", "ဆက်လက်ရန် ဗီဒီယိုကြာချိန်ရွေးပါ။") : "";
+    ideasHint.textContent = missingIdeas;
+    ideasHint.classList.toggle("is-hidden", !missingIdeas);
+  }
   if (scriptButton) scriptButton.disabled = mode !== "category" || !generatedTitle || scriptButton.dataset.loading === "true";
   const canGenerate = mode === "script" ? Boolean(script) : Boolean(category && hasDuration && generatedTitle && generatedScript);
   if (generateButton) generateButton.disabled = !canGenerate;
