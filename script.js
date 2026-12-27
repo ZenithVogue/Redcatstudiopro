@@ -3280,7 +3280,8 @@ function updateAutoStudioGenerateState() {
 function clearAutoStudioIdeaWorkflow() {
   autoStudioSelectedIdea = "";
   autoStudioGeneratedIdeas = [];
-  try { localStorage.removeItem("redcat.auto.selectedTitle"); } catch (_) {}
+  document.getElementById("auto-studio-context-warning")?.remove();
+  try { localStorage.removeItem(AUTO_STUDIO_SELECTED_TITLE_KEY); } catch (_) {}
   autoIdeaRequestController?.abort();
   autoScriptRequestController?.abort();
   document.getElementById("auto-idea-items")?.replaceChildren();
@@ -3337,13 +3338,66 @@ function selectAutoStudioDuration(duration, persist = true) {
       console.warn("Could not save Auto Studio duration:", error);
     }
   }
-  clearAutoStudioIdeaWorkflow();
+  // A duration change invalidates the generated script, but not the chosen title.
+  clearAutoStudioGeneratedScript();
+  if (autoStudioSelectedIdea) showAutoStudioContextChangeWarning();
+  updateAutoStudioGenerateState();
   void refreshCaptionContent("auto");
 }
 
+const AUTO_STUDIO_SELECTED_TITLE_KEY = "redcat.auto.selectedTitle";
+function clearAutoStudioGeneratedScript() {
+  autoScriptRequestController?.abort();
+  const output = document.getElementById("auto-category-script-preview-text");
+  if (output) output.value = "";
+  document.getElementById("auto-category-script-preview")?.classList.add("is-hidden");
+  const videoButton = document.getElementById("auto-generate-ai-video");
+  if (videoButton) videoButton.disabled = true;
+}
+function showAutoStudioContextChangeWarning() {
+  const parent = document.getElementById("auto-generate-ideas-group") || document.getElementById("auto-idea-list")?.parentElement;
+  if (!parent) return;
+  let warning = document.getElementById("auto-studio-context-warning");
+  if (!warning) {
+    warning = document.createElement("div");
+    warning.id = "auto-studio-context-warning";
+    warning.className = "auto-studio-context-warning";
+    warning.setAttribute("role", "status");
+    warning.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;margin-top:10px;border:1px solid var(--border-color, #777);border-radius:10px;";
+    const message = document.createElement("span");
+    message.className = "auto-studio-context-warning-message";
+    message.style.flex = "1 1 100%";
+    const keep = document.createElement("button");
+    keep.type = "button";
+    keep.className = "btn btn-secondary";
+    keep.dataset.warningAction = "keep";
+    const regenerate = document.createElement("button");
+    regenerate.type = "button";
+    regenerate.className = "btn btn-primary";
+    regenerate.dataset.warningAction = "regenerate";
+    warning.append(message, keep, regenerate);
+    parent.appendChild(warning);
+    warning.addEventListener("click", (event) => {
+      const action = event.target.closest("[data-warning-action]")?.dataset.warningAction;
+      if (!action) return;
+      warning.remove();
+      if (action === "regenerate") {
+        clearAutoStudioIdeaWorkflow();
+        void generateAutoStudioIdeas();
+      }
+    });
+  }
+  const english = getUiLanguage() === "en";
+  warning.querySelector(".auto-studio-context-warning-message").textContent = english
+    ? "Duration/style changed — would you like to choose the title again?"
+    : "ကြာချိန် ပြောင်းထားသည် — ခေါင်းစဉ်ကို ပြန်ရွေးချင်ပါသလား?";
+  warning.querySelector('[data-warning-action="keep"]').textContent = english ? "Keep current title" : "ဆက်သုံးမည်";
+  warning.querySelector('[data-warning-action="regenerate"]').textContent = english ? "Choose a new title" : "ခေါင်းစဉ်အသစ် ရွေးမည်";
+  warning.hidden = false;
+}
 function selectAutoStudioIdea(title, selectedButton) {
   autoStudioSelectedIdea = title;
-  try { localStorage.setItem("redcat.auto.selectedTitle", title); } catch (_) {}
+  try { localStorage.setItem(AUTO_STUDIO_SELECTED_TITLE_KEY, title); } catch (_) {}
   document.querySelectorAll("#auto-idea-items .idea-item").forEach((button) => {
     const selected = button === selectedButton;
     button.classList.toggle("selected", selected);
@@ -3351,10 +3405,9 @@ function selectAutoStudioIdea(title, selectedButton) {
   });
   const titleInput = document.getElementById("auto-category-title");
   if (titleInput) titleInput.value = title;
-  const scriptOutput = document.getElementById("auto-category-script-preview-text");
-  if (scriptOutput) scriptOutput.value = "";
-  document.getElementById("auto-category-script-preview")?.classList.add("is-hidden");
+  clearAutoStudioGeneratedScript();
   document.getElementById("btn-generate-script")?.removeAttribute("disabled");
+  document.getElementById("auto-studio-context-warning")?.remove();
   updateAutoStudioTitlePreview();
   updateAutoStudioGenerateState();
 }
@@ -3491,7 +3544,7 @@ function initializeAutoStudio() {
     console.warn("Could not restore Auto Studio duration:", error);
   }
   selectAutoStudioDuration(savedDuration, true);
-  try { const savedTitle = localStorage.getItem("redcat.auto.selectedTitle") || ""; if (savedTitle) { autoStudioSelectedIdea = savedTitle; const input = document.getElementById("auto-category-title"); if (input) input.value = savedTitle; } } catch (_) {}
+  try { const savedTitle = localStorage.getItem(AUTO_STUDIO_SELECTED_TITLE_KEY) || ""; if (savedTitle) { autoStudioSelectedIdea = savedTitle; const input = document.getElementById("auto-category-title"); if (input) input.value = savedTitle; } } catch (_) {}
   autoStudioMode = null;
   toggleAutoStudioMode("script", { initial: true });
   applyAutoStudioTranslations();
@@ -5158,7 +5211,7 @@ async function generateAutoStudioScriptMock() {
   const titleValue = document.getElementById("auto-category-title")?.value.trim() || autoStudioSelectedIdea;
   if (!titleValue) return;
   autoStudioSelectedIdea = titleValue;
-  try { localStorage.setItem("redcat.auto.selectedTitle", titleValue); } catch (_) {}
+  try { localStorage.setItem(AUTO_STUDIO_SELECTED_TITLE_KEY, titleValue); } catch (_) {}
   const button = document.getElementById("btn-generate-script");
   const output = document.getElementById("auto-category-script-preview-text");
   if (!button || !output) return;
@@ -5438,7 +5491,11 @@ function selectAutoStudioScriptStyle(id) {
   try { localStorage.setItem(AUTO_STUDIO_SCRIPT_STYLE_KEY, id); } catch (error) { console.warn("Could not save script style:", error); }
   renderAutoStudioScriptStyles();
   setAutoStudioResolvedStyle("", "");
-  clearAutoStudioIdeaWorkflow();
+  if (autoStudioSelectedIdea) {
+    clearAutoStudioGeneratedScript();
+    showAutoStudioContextChangeWarning();
+    updateAutoStudioGenerateState();
+  }
 }
 function initializeAutoStudioScriptStyle() {
   try {
@@ -5519,6 +5576,7 @@ generateAutoStudioScriptMock = async function() {
     showAutoStudioInlineNotice(uiText("Could not reach the script service. Showing an offline draft.", "ဇာတ်ညွှန်းဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။ အော့ဖ်လိုင်း မူကြမ်းကို ပြသထားပါသည်။"));
   } finally { button.disabled = false; button.innerHTML = original; applyAutoStudioTranslations(); }
   if (!script) return;
+  if (autoStudioSelectedIdea !== request.title || request.category !== getAutoStudioEffectiveCategory() || request.duration !== getAutoStudioDuration() || request.script_style !== getAutoStudioScriptStyle()) return;
   output.value = script; document.getElementById("auto-category-script-preview")?.classList.remove("is-hidden"); setAutoStudioResolvedStyle(request.script_style === "auto" ? resolved : "", "script"); updateAutoStudioGenerateState();
 };
 
