@@ -1108,6 +1108,7 @@ async function transcribeCaptionAudio(file, language) {
     form.append("language", language);
     const apiKey = typeof window.getApiKey === "function" ? window.getApiKey("assemblyai") : "";
     if (apiKey) form.append("assemblyai_api_key", apiKey);
+    logApiKeyAttachment("assemblyai", apiKey, "/transcribe-audio");
     const response = await fetch("https://redcatpro-backend.onrender.com/transcribe-audio", {
       method: "POST",
       body: form,
@@ -2456,9 +2457,32 @@ const GEMINI_API_URL = "https://redcatpro-backend.onrender.com/verify-api-key";
 function readApiKeys() { try { const value = JSON.parse(localStorage.getItem(API_KEYS_STORAGE_KEY) || "{}"); return value && typeof value === "object" ? value : {}; } catch (_) { return {}; } }
 window.getApiKey = function getApiKey(providerId) { return String(readApiKeys()[providerId] || "").trim(); };
 window.getGeminiKey = function getGeminiKey() { return window.getApiKey("gemini"); };
-function appendProviderKeys(formData, providers = ["gemini"]) { providers.forEach((id) => { const key = window.getApiKey(id); if (key) formData.append(`${id}_api_key`, key); }); return formData; }
-function appendGeminiKey(formData) { return appendProviderKeys(formData, ["gemini"]); }
-function geminiKeyPayload(payload = {}) { const key = window.getApiKey("gemini"); return key ? { ...payload, gemini_api_key: key } : payload; }
+function isApiKeyDebugEnabled() {
+  try {
+    return window.RED_CAT_DEBUG === true ||
+      localStorage.getItem("redcat.debug") === "true" ||
+      localStorage.getItem("redcat.debug") === "1";
+  } catch (_) { return window.RED_CAT_DEBUG === true; }
+}
+function logApiKeyAttachment(providerId, key, endpoint) {
+  if (!isApiKeyDebugEnabled()) return;
+  const attached = Boolean(key);
+  console.log(`[Red Cat API] ${endpoint}: ${providerId} key ${attached ? "attached" : "omitted"}${attached ? ` (last 4: ${key.slice(-4)})` : ""}`);
+}
+function appendProviderKeys(formData, providers = ["gemini"], endpoint = "AI request") {
+  providers.forEach((id) => {
+    const key = window.getApiKey(id);
+    if (key) formData.append(`${id}_api_key`, key);
+    logApiKeyAttachment(id, key, endpoint);
+  });
+  return formData;
+}
+function appendGeminiKey(formData, endpoint = "AI request") { return appendProviderKeys(formData, ["gemini"], endpoint); }
+function geminiKeyPayload(payload = {}, endpoint = "AI request") {
+  const key = window.getApiKey("gemini");
+  logApiKeyAttachment("gemini", key, endpoint);
+  return key ? { ...payload, gemini_api_key: key } : payload;
+}
 function maskedApiKey(key) { return key ? `••••••••${key.slice(-4)}` : ""; }
 function localizedApiVerificationReason(reason, networkFailure = false) {
   if (networkFailure) return uiText("Could not reach the verification service. Check your connection and try again.", "စစ်ဆေးရေးဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။ အင်တာနက်ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။");
@@ -2595,9 +2619,7 @@ function setupGeminiApiKeySettings() {
     });
 
     test.addEventListener("click", async () => {
-      const key = input.dataset.editing === "true"
-        ? input.value.trim()
-        : window.getApiKey(id);
+      const key = window.getApiKey(id) || (input.dataset.editing === "true" ? input.value.trim() : "");
       if (!key) {
         result.textContent = uiText("Enter or save a key first.", "Key ကို အရင်ထည့်ပါ သို့မဟုတ် သိမ်းပါ။");
         return;
@@ -2608,6 +2630,7 @@ function setupGeminiApiKeySettings() {
         const form = new FormData();
         form.append("provider", id);
         form.append(`${id}_api_key`, key);
+        logApiKeyAttachment(id, key, "/verify-api-key");
         const response = await fetch(GEMINI_API_URL, { method: "POST", body: form });
         let data = {};
         try { data = await response.json(); } catch (_) {}
@@ -4976,7 +4999,7 @@ async function orderDashboardVisuals() {
   if (button) { button.disabled = true; button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Arranging…", "အစီအစဉ်ချနေသည်…")}`; }
   showDashboardVisualError("");
   try {
-    const form = appendGeminiKey(new FormData());
+    const form = appendGeminiKey(new FormData(), "/order-visuals");
     form.append("audio_duration", String(duration));
     form.append("context", document.getElementById("tts-script")?.value || "");
     selected.forEach((item) => form.append("visuals", item.file, item.file.name));
@@ -5087,7 +5110,7 @@ async function generateAutoStudioIdeas() {
   try {
     const response = await fetch(IDEAS_API_URL, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(geminiKeyPayload({ category, custom_category: document.getElementById("custom-category")?.value.trim() || "", duration, language: getUiLanguage(), style: getAutoStudioScriptStyle() || "auto" })),
+      body: JSON.stringify(geminiKeyPayload({ category, custom_category: document.getElementById("custom-category")?.value.trim() || "", duration, language: getUiLanguage(), style: getAutoStudioScriptStyle() || "auto" }, "/generate-ideas")),
       signal: autoIdeaRequestController.signal,
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -5148,7 +5171,7 @@ async function generateAutoStudioScriptMock() {
   let script = "";
   const request = { title: titleValue, category: getAutoStudioEffectiveCategory(), duration: getAutoStudioDuration(), language: getUiLanguage(), style: getAutoStudioScriptStyle() || "auto" };
   try {
-    const response = await fetch(SCRIPT_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(geminiKeyPayload(request)), signal: autoScriptRequestController.signal });
+    const response = await fetch(SCRIPT_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(geminiKeyPayload(request, "/generate-script")), signal: autoScriptRequestController.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     script = String(data.script || "").trim();
@@ -5448,7 +5471,7 @@ generateAutoStudioIdeas = async function() {
   const requestedStyle = getAutoStudioScriptStyle();
   let ideas; let resolved = "";
   try {
-    const response = await fetch(IDEAS_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(geminiKeyPayload({ category, custom_category: document.getElementById("custom-category")?.value.trim() || "", duration, language: getUiLanguage(), script_style: requestedStyle })), signal: autoIdeaRequestController.signal });
+    const response = await fetch(IDEAS_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(geminiKeyPayload({ category, custom_category: document.getElementById("custom-category")?.value.trim() || "", duration, language: getUiLanguage(), script_style: requestedStyle }, "/generate-ideas")), signal: autoIdeaRequestController.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     if (!Array.isArray(data.ideas) || data.ideas.length < 1) throw new Error("No ideas returned");
