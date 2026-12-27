@@ -2721,7 +2721,7 @@ const AUTO_STUDIO_I18N = {
     "autoStudio.copyButton": "Copy",
     "autoStudio.promptCopied": "Copied ✓",
     "autoStudio.promptCopyFailed": "Could not copy. Please try again.",
-    "autoStudio.generateIdeas": "Generate Title Ideas",
+    "autoStudio.generateIdeas": "Generate Titles",
     "autoStudio.ideaListHeading": "10 title ideas — choose one",
     "autoStudio.generateScript": "Generate Script",
     "autoStudio.scriptPreviewLabel": "Script preview",
