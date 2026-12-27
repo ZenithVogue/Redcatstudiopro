@@ -869,6 +869,7 @@
                   <i class="fa-solid fa-rocket" aria-hidden="true"></i>
                   <span data-i18n="autoStudio.generateVideo">Generate Video</span>
                 </button>
+                <p id="auto-studio-generate-hint" class="auto-studio-state-hint" role="status" aria-live="polite" data-en="Enter a script to enable video generation." data-mm="ဗီဒီယိုဖန်တီးရန် ဇာတ်ညွှန်းထည့်ပါ။">Enter a script to enable video generation.</p>
               </div>
             </div>
           </div>
@@ -909,7 +910,7 @@
                       <input id="custom-category" class="input-field" type="text" placeholder="Type a category (e.g. history)" data-i18n="autoStudio.customCategoryPlaceholder" data-i18n-attr="placeholder" />
                       <p id="auto-category-hint" class="auto-studio-category-hint" data-i18n="autoStudio.categoryHint">Choose a category first</p>
                     </div>
-                    <div class="auto-studio-duration-group">
+                    <div id="auto-studio-duration-group" class="auto-studio-duration-group auto-studio-field-wrapper" data-mode="category">
                       <span class="section-label" data-i18n="autoStudio.durationLabel">Video duration</span>
                       <div id="auto-studio-duration-options" class="auto-studio-duration-options" role="group" aria-label="Video duration" data-i18n="autoStudio.durationLabel" data-i18n-attr="aria-label"></div>
                     </div>
