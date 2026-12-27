@@ -5491,11 +5491,9 @@ function selectAutoStudioScriptStyle(id) {
   try { localStorage.setItem(AUTO_STUDIO_SCRIPT_STYLE_KEY, id); } catch (error) { console.warn("Could not save script style:", error); }
   renderAutoStudioScriptStyles();
   setAutoStudioResolvedStyle("", "");
-  if (autoStudioSelectedIdea) {
-    clearAutoStudioGeneratedScript();
-    showAutoStudioContextChangeWarning();
-    updateAutoStudioGenerateState();
-  }
+  clearAutoStudioGeneratedScript();
+  if (autoStudioSelectedIdea) showAutoStudioContextChangeWarning();
+  updateAutoStudioGenerateState();
 }
 function initializeAutoStudioScriptStyle() {
   try {
