@@ -8735,3 +8735,29 @@ body:not(.dark-mode) #commentary-studio #preview-commentary .preview-empty-state
 /* Auto Studio generation guidance stays within the workflow card. */
 #auto-studio .auto-studio-state-hint { margin: 8px 0 0; color: var(--text-muted); font-size: .78rem; line-height: 1.45; }
 #auto-studio .auto-studio-state-hint.is-hidden { display: none !important; }
+
+
+/* Auto Studio AI title idea rows */
+.auto-studio-title-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.auto-studio-idea-title {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.auto-studio-idea-hook {
+  display: block;
+  width: 100%;
+  color: var(--muted-text, var(--text-color));
+  font-size: .78rem;
+  line-height: 1.4;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
