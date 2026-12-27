@@ -3099,19 +3099,34 @@ function updateAutoStudioGenerateState() {
   const mode = getAutoStudioMode();
   const category = getAutoStudioEffectiveCategory();
   const duration = getAutoStudioDuration();
+  const hasDuration = DURATION_OPTIONS.some((option) => option.value === duration);
   const ideasButton = document.getElementById("btn-generate-ideas");
   const scriptButton = document.getElementById("btn-generate-script");
   const generateButton = document.getElementById("auto-generate-ai-video");
   const script = document.getElementById("auto-script-input")?.value.trim() || "";
+  const generatedTitle = document.getElementById("auto-category-title")?.value.trim() || "";
   const generatedScript = document.getElementById("auto-category-script-preview-text")?.value.trim() || "";
-  const hint = document.getElementById("auto-category-hint");
-
-  if (ideasButton) ideasButton.disabled = !category || !DURATION_OPTIONS.some((option) => option.value === duration);
+  const categoryHint = document.getElementById("auto-category-hint");
+  const generateHint = document.getElementById("auto-studio-generate-hint");
+  if (ideasButton) ideasButton.disabled = !category || !hasDuration;
   if (scriptButton) scriptButton.disabled = !autoStudioSelectedIdea;
-  if (generateButton) generateButton.disabled = mode === "script" ? !script : !category || !generatedScript;
-  if (hint) hint.classList.toggle("is-hidden", Boolean(category));
+  const canGenerate = mode === "script" ? Boolean(script) : Boolean(category && hasDuration && generatedTitle && generatedScript);
+  if (generateButton) generateButton.disabled = !canGenerate;
+  if (categoryHint) {
+    categoryHint.classList.toggle("is-hidden", Boolean(category));
+    if (!category) categoryHint.textContent = uiText("Choose a category first", "အမျိုးအစားကို အရင်ရွေးချယ်ပါ။");
+  }
+  if (generateHint) {
+    const missing = mode === "script"
+      ? (!script ? uiText("Enter a script to enable video generation.", "ဗီဒီယိုဖန်တီးရန် ဇာတ်ညွှန်းထည့်ပါ။") : "")
+      : (!category ? uiText("Choose a niche/category first.", "အကြောင်းအရာအမျိုးအစားကို အရင်ရွေးပါ။")
+        : !hasDuration ? uiText("Choose a video duration.", "ဗီဒီယိုကြာချိန်ကို ရွေးပါ။")
+        : !generatedTitle ? uiText("Generate titles and select one.", "ခေါင်းစဉ်များဖန်တီးပြီး တစ်ခုရွေးပါ။")
+        : !generatedScript ? uiText("Generate the script before creating your video.", "ဗီဒီယိုမဖန်တီးမီ ဇာတ်ညွှန်းကို ဖန်တီးပါ။") : "");
+    generateHint.textContent = missing;
+    generateHint.classList.toggle("is-hidden", !missing);
+  }
 }
-
 function clearAutoStudioIdeaWorkflow() {
   autoStudioSelectedIdea = "";
   document.getElementById("auto-idea-items")?.replaceChildren();
@@ -3223,7 +3238,7 @@ function generateAutoStudioIdeas() {
 }
 
 function generateAutoStudioScriptMock() {
-  if (!autoStudioSelectedIdea) return;
+  if (getAutoStudioMode() !== "category" || !autoStudioSelectedIdea) return;
   const duration = getAutoStudioDuration();
   const count = DURATION_OPTIONS.find((option) => option.value === duration)?.mockLines || DURATION_OPTIONS[0].mockLines;
   const lines = [];
@@ -3281,7 +3296,6 @@ function toggleAutoStudioMode(mode, options = {}) {
     if (autoStudioGenerationController) autoStudioGenerationController.abort();
     autoStudioGenerationEpoch += 1;
     resetAutoStudioPreview();
-    clearAutoStudioIdeaWorkflow();
   }
 
   autoStudioMode = selectedMode;
@@ -3294,7 +3308,6 @@ function toggleAutoStudioMode(mode, options = {}) {
     if (wrapper.dataset.contentGated === "true") return;
     wrapper.classList.toggle("is-hidden", wrapper.dataset.mode !== selectedMode);
   });
-  updateAutoStudioCategorySelection(document.getElementById("auto-category-select")?.value || "");
   updateAutoStudioTitlePreview();
   updateAutoStudioGenerateState();
 
@@ -3534,7 +3547,8 @@ async function generateAutoStudioVideo() {
       if (workflowMode === "category" && categoryScript) formData.append("script", categoryScript);
       formData.append("voice", getEdgeTtsVoiceId(selectedVoice));
       formData.append("ratio", ratio);
-      formData.append("duration", duration);
+      // Script mode derives its audio duration from the submitted script.
+      if (workflowMode === "category") formData.append("duration", duration);
       formData.append("script_style", getAutoStudioScriptStyle());
       const autoSpeed = Number(document.getElementById("voice-speed-slider-auto")?.value || localStorage.getItem(AUDIO_SPEED_KEY) || 1);
       formData.append("speed", String(Math.min(2, Math.max(0.5, autoSpeed))));
