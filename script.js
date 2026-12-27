@@ -2477,8 +2477,8 @@ function renderApiProviderCards() {
     return `<article class="api-provider-card" data-provider="${provider.id}">
       <div class="api-provider-header"><div><h4>${apiI18n(provider.name, provider.nameMm)} <span class="api-optional-badge">${apiI18n("Optional", "ရွေးချယ်နိုင်သည်")}</span></h4><span id="${provider.id}-key-status" class="api-status-pill not-set">${apiI18n("Not set", "မသတ်မှတ်ရသေး")}</span></div><a href="${provider.getKeyUrl}" target="_blank" rel="noopener" class="api-link">${apiI18n(provider.getKeyLabelEn, provider.getKeyLabel)} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
       <span class="api-purpose-badge">${apiI18n(provider.purposeEn, provider.purpose)}</span>
-      <div class="api-key-input-row"><div class="api-key-input-wrap"><input id="${provider.id}-key-input" type="password" class="input-field api-key-input" autocomplete="off" spellcheck="false" placeholder="${provider.placeholderEn}" data-en-placeholder="${provider.placeholderEn}" data-mm-placeholder="${provider.placeholder}" aria-describedby="${provider.id}-key-helper"><button class="btn-icon api-key-toggle" data-provider="${provider.id}" type="button" aria-label="Show or hide key" data-en-aria-label="Show or hide key" data-mm-aria-label="Key ပြ/ဖျောက်ရန်"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div></div>
-      <div class="api-provider-actions"><button id="${provider.id}-key-save" class="btn-generate api-key-save" data-provider="${provider.id}" type="button">${apiI18n("Save", "သိမ်းရန်")}</button><button id="${provider.id}-key-test" class="btn-outline api-key-test" data-provider="${provider.id}" type="button">${apiI18n("Test", "စမ်းသပ်ရန်")}</button><button id="${provider.id}-key-clear" class="api-icon-button api-key-clear" data-provider="${provider.id}" type="button" aria-label="Clear saved API key" data-en-aria-label="Clear saved API key" data-mm-aria-label="သိမ်းထားသော API key ဖျက်ရန်"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div>
+      <div class="api-key-input-row"><div class="api-key-input-wrap"><input id="${provider.id}-key-input" type="text" class="input-field api-key-input" autocomplete="off" spellcheck="false" placeholder="${provider.placeholderEn}" data-en-placeholder="${provider.placeholderEn}" data-mm-placeholder="${provider.placeholder}" aria-describedby="${provider.id}-key-helper" autocapitalize="off" readonly><button class="btn-icon api-key-toggle" data-provider="${provider.id}" type="button" aria-label="Show or hide key" data-en-aria-label="Show or hide key" data-mm-aria-label="Key ပြ/ဖျောက်ရန်"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div></div>
+      <div class="api-provider-actions"><button id="${provider.id}-key-save" class="btn-generate api-key-save" data-provider="${provider.id}" type="button">${apiI18n("Save", "သိမ်းရန်")}</button><button id="${provider.id}-key-change" class="btn-outline api-key-change" data-provider="${provider.id}" type="button" hidden>${apiI18n("Change key", "ပြောင်းမည်")}</button><button id="${provider.id}-key-cancel" class="btn-outline api-key-cancel" data-provider="${provider.id}" type="button" hidden>${apiI18n("Cancel", "မလုပ်တော့ပါ")}</button><button id="${provider.id}-key-test" class="btn-outline api-key-test" data-provider="${provider.id}" type="button">${apiI18n("Test", "စမ်းသပ်ရန်")}</button><button id="${provider.id}-key-clear" class="api-icon-button api-key-clear" data-provider="${provider.id}" type="button" aria-label="Clear saved API key" data-en-aria-label="Clear saved API key" data-mm-aria-label="သိမ်းထားသော API key ဖျက်ရန်"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div>
       <p id="${provider.id}-key-helper" class="api-helper">${apiI18n("Stored in this browser and sent with matching requests. Optional.", "ဒီ browser ထဲမှာသာ သိမ်းပြီး သက်ဆိုင်ရာ request များနှင့်အတူ ပို့ပါမည်။ ရွေးချယ်နိုင်ပါသည်။")}</p><p id="${provider.id}-key-result" class="api-key-result" role="status" aria-live="polite"></p>
       <details class="api-how-to"><summary>${apiI18n(`How to get a ${provider.name} key`, `${provider.nameMm} key ရယူနည်း`)}</summary><ol>${steps}</ol><a href="${provider.getKeyUrl}" target="_blank" rel="noopener">${apiI18n(provider.getKeyLabelEn, provider.getKeyLabel)}</a><p>${apiI18n(provider.helpNoteEn, provider.helpNote)}</p></details>
     </article>`;
@@ -2487,35 +2487,155 @@ function renderApiProviderCards() {
 function setupGeminiApiKeySettings() {
   renderApiProviderCards();
   API_PROVIDERS.forEach((provider) => {
-    const id = provider.id, input = document.getElementById(`${id}-key-input`), status = document.getElementById(`${id}-key-status`), result = document.getElementById(`${id}-key-result`);
-    const save = document.getElementById(`${id}-key-save`), test = document.getElementById(`${id}-key-test`), clear = document.getElementById(`${id}-key-clear`);
-    const render = () => { const key = window.getApiKey(id); status.innerHTML = apiI18n(key ? "Saved ✓" : "Not set", key ? "သိမ်းပြီး ✓" : "မသတ်မှတ်ရသေး"); status.className = `api-status-pill ${key ? "saved" : "not-set"}`; input.value = key ? maskedApiKey(key) : ""; input.dataset.masked = key ? "true" : "false"; input.dataset.editingSavedKey = "false"; input.placeholder = key ? "" : (getUiLanguage() === "en" ? provider.placeholderEn : provider.placeholder); };
-    input.addEventListener("focus", () => { if (input.dataset.masked === "true") { input.value = ""; input.dataset.masked = "false"; input.dataset.editingSavedKey = "true"; } });
-    input.addEventListener("input", () => { input.dataset.masked = "false"; if (input.value.trim()) input.dataset.editingSavedKey = "false"; });
-    document.querySelector(`.api-key-toggle[data-provider="${id}"]`).addEventListener("click", (event) => { input.type = input.type === "password" ? "text" : "password"; event.currentTarget.innerHTML = `<i class="fa-solid fa-eye${input.type === "password" ? "" : "-slash"}" aria-hidden="true"></i>`; });
-    save.addEventListener("click", () => { const saved = window.getApiKey(id); const typed = input.value.trim(); const value = typed || ((input.dataset.masked === "true" || input.dataset.editingSavedKey === "true") ? saved : ""); if (!value) { result.textContent = uiText("Enter an API key before saving.", "သိမ်းဆည်းရန် API key ကို ထည့်ပါ။"); return; } const keys = readApiKeys(); keys[id] = value; keys.updatedAt = new Date().toISOString(); try { localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys)); } catch (_) { result.textContent = uiText("Could not save the key in this browser.", "ဤ browser ထဲတွင် key ကို သိမ်း၍မရပါ။"); return; } render(); result.textContent = ""; window.dispatchEvent(new Event("redcat:gemini-key-changed")); showApiKeyToast(uiText("Saved ✓", "သိမ်းဆည်းပြီးပါပြီ ✓")); });
-    clear.addEventListener("click", () => { const keys = readApiKeys(); delete keys[id]; keys.updatedAt = new Date().toISOString(); try { localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys)); } catch (_) { result.textContent = uiText("Could not clear the saved key in this browser.", "ဤ browser ထဲမှ သိမ်းထားသော key ကို ရှင်း၍မရပါ။"); return; } render(); result.textContent = ""; window.dispatchEvent(new Event("redcat:gemini-key-changed")); showApiKeyToast(uiText("Cleared", "ဖျက်ပြီးပါပြီ")); });
-    test.addEventListener("click", async () => {
-      const key = input.dataset.masked === "true" ? window.getApiKey(id) : input.value.trim() || window.getApiKey(id);
-      if (!key) { result.textContent = uiText("Enter or save a key first.", "Key ကို အရင်ထည့်ပါ သို့မဟုတ် သိမ်းပါ။"); return; }
-      test.disabled = true; result.textContent = uiText("Testing…", "စမ်းသပ်နေသည်…");
+    const id = provider.id;
+    const input = document.getElementById(`${id}-key-input`);
+    const status = document.getElementById(`${id}-key-status`);
+    const result = document.getElementById(`${id}-key-result`);
+    const save = document.getElementById(`${id}-key-save`);
+    const change = document.getElementById(`${id}-key-change`);
+    const cancel = document.getElementById(`${id}-key-cancel`);
+    const test = document.getElementById(`${id}-key-test`);
+    const clear = document.getElementById(`${id}-key-clear`);
+    const toggle = document.querySelector(`.api-key-toggle[data-provider="${id}"]`);
+
+    const render = () => {
+      const key = window.getApiKey(id);
+      const editing = input.dataset.editing === "true";
+      const revealed = input.dataset.revealed === "true";
+      status.innerHTML = apiI18n(key ? "Saved ✓" : "Not set", key ? "သိမ်းပြီး ✓" : "မသတ်မှတ်ရသေး");
+      status.className = `api-status-pill ${key ? "saved" : "not-set"}`;
+      input.readOnly = !!key && !editing;
+      input.type = "text";
+      input.value = editing ? input.value : (key ? (revealed ? key : maskedApiKey(key)) : "");
+      input.dataset.masked = key && !revealed && !editing ? "true" : "false";
+      input.placeholder = key && !editing ? "" : (getUiLanguage() === "en" ? provider.placeholderEn : provider.placeholder);
+      change.hidden = !key || editing;
+      cancel.hidden = !editing;
+      save.textContent = getUiLanguage() === "en" ? "Save" : "သိမ်းရန်";
+      toggle.innerHTML = `<i class="fa-solid fa-eye${revealed ? "-slash" : ""}" aria-hidden="true"></i>`;
+      toggle.setAttribute("aria-pressed", revealed ? "true" : "false");
+    };
+
+    input.addEventListener("focus", () => {
+      if (!input.readOnly) return;
+      // Keep the masked value in place; focusing must never clear a saved key.
+      input.select();
+    });
+    input.addEventListener("input", () => {
+      if (input.dataset.editing === "true") input.dataset.revealed = "false";
+    });
+
+    change.addEventListener("click", () => {
+      input.dataset.editing = "true";
+      input.dataset.revealed = "false";
+      input.value = "";
+      input.readOnly = false;
+      input.focus();
+      result.textContent = "";
+      render();
+      input.focus();
+    });
+    cancel.addEventListener("click", () => {
+      input.dataset.editing = "false";
+      input.dataset.revealed = "false";
+      result.textContent = "";
+      render();
+    });
+    toggle.addEventListener("click", () => {
+      const key = window.getApiKey(id);
+      if (key && input.dataset.editing !== "true") {
+        input.dataset.revealed = input.dataset.revealed === "true" ? "false" : "true";
+        render();
+      } else if (input.dataset.editing === "true") {
+        input.type = input.type === "password" ? "text" : "password";
+      }
+    });
+
+    save.addEventListener("click", () => {
+      const editing = input.dataset.editing === "true";
+      const existing = window.getApiKey(id);
+      const value = editing ? input.value.trim() : existing;
+      if (!value) {
+        result.textContent = uiText("Enter an API key before saving.", "သိမ်းဆည်းရန် API key ကို ထည့်ပါ။");
+        return;
+      }
+      const keys = readApiKeys();
+      keys[id] = value;
+      keys.updatedAt = new Date().toISOString();
       try {
-        const form = new FormData(); form.append("provider", id); form.append(`${id}_api_key`, key);
+        localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys));
+      } catch (_) {
+        result.textContent = uiText("Could not save the key in this browser.", "ဤ browser ထဲတွင် key ကို သိမ်း၍မရပါ။");
+        return;
+      }
+      input.dataset.editing = "false";
+      input.dataset.revealed = "false";
+      render();
+      result.textContent = "";
+      window.dispatchEvent(new Event("redcat:gemini-key-changed"));
+      showApiKeyToast(uiText("Saved ✓", "သိမ်းဆည်းပြီးပါပြီ ✓"));
+    });
+
+    clear.addEventListener("click", () => {
+      const keys = readApiKeys();
+      delete keys[id];
+      keys.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys));
+      } catch (_) {
+        result.textContent = uiText("Could not clear the saved key in this browser.", "ဤ browser ထဲမှ သိမ်းထားသော key ကို ရှင်း၍မရပါ။");
+        return;
+      }
+      input.dataset.editing = "false";
+      input.dataset.revealed = "false";
+      render();
+      result.textContent = "";
+      window.dispatchEvent(new Event("redcat:gemini-key-changed"));
+      showApiKeyToast(uiText("Cleared", "ဖျက်ပြီးပါပြီ"));
+    });
+
+    test.addEventListener("click", async () => {
+      const key = input.dataset.editing === "true"
+        ? input.value.trim()
+        : window.getApiKey(id);
+      if (!key) {
+        result.textContent = uiText("Enter or save a key first.", "Key ကို အရင်ထည့်ပါ သို့မဟုတ် သိမ်းပါ။");
+        return;
+      }
+      test.disabled = true;
+      result.textContent = uiText("Testing…", "စမ်းသပ်နေသည်…");
+      try {
+        const form = new FormData();
+        form.append("provider", id);
+        form.append(`${id}_api_key`, key);
         const response = await fetch(GEMINI_API_URL, { method: "POST", body: form });
-        let data = {}; try { data = await response.json(); } catch (_) {}
+        let data = {};
+        try { data = await response.json(); } catch (_) {}
         if (response.ok && data.ok === true) {
-          if (window.getApiKey(id)) { status.innerHTML = apiI18n("Saved ✓", "သိမ်းပြီး ✓"); status.className = "api-status-pill saved"; }
-          else { status.innerHTML = apiI18n("Not set", "မသတ်မှတ်ရသေး"); status.className = "api-status-pill not-set"; }
+          if (window.getApiKey(id)) {
+            status.innerHTML = apiI18n("Saved ✓", "သိမ်းပြီး ✓");
+            status.className = "api-status-pill saved";
+          } else {
+            status.innerHTML = apiI18n("Not set", "မသတ်မှတ်ရသေး");
+            status.className = "api-status-pill not-set";
+          }
           result.textContent = uiText("Valid — the key was accepted.", "မှန်ကန်ပါသည် — key ကို လက်ခံပြီးပါပြီ။");
         } else {
-          status.innerHTML = apiI18n("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid";
+          status.innerHTML = apiI18n("Invalid", "မမှန်ကန်ပါ");
+          status.className = "api-status-pill invalid";
           result.textContent = `${uiText("Invalid", "မမှန်ကန်ပါ")}: ${localizedApiVerificationReason(data.reason)}`;
         }
       } catch (_) {
-        status.innerHTML = apiI18n("Invalid", "မမှန်ကန်ပါ"); status.className = "api-status-pill invalid";
+        status.innerHTML = apiI18n("Invalid", "မမှန်ကန်ပါ");
+        status.className = "api-status-pill invalid";
         result.textContent = localizedApiVerificationReason("", true);
-      } finally { test.disabled = false; }
+      } finally {
+        test.disabled = false;
+      }
     });
+
+    input.dataset.editing = "false";
+    input.dataset.revealed = "false";
     render();
   });
 }
