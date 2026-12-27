@@ -2926,6 +2926,7 @@ let autoStudioGenerationController = null;
 let autoStudioGenerationEpoch = 0;
 let autoStudioMode = null;
 let autoStudioSelectedIdea = "";
+let autoStudioGeneratedIdeas = [];
 function getAutoStudioMode() {
   const selected = document.querySelector("#auto-studio .auto-studio-mode-option.selected");
   return selected?.dataset.mode === "category" ? "category" : "script";
@@ -3108,8 +3109,8 @@ function updateAutoStudioGenerateState() {
   const generatedScript = document.getElementById("auto-category-script-preview-text")?.value.trim() || "";
   const categoryHint = document.getElementById("auto-category-hint");
   const generateHint = document.getElementById("auto-studio-generate-hint");
-  if (ideasButton) ideasButton.disabled = !category || !hasDuration;
-  if (scriptButton) scriptButton.disabled = !autoStudioSelectedIdea;
+  if (ideasButton) ideasButton.disabled = mode !== "category" || !category || !hasDuration || ideasButton.dataset.loading === "true";
+  if (scriptButton) scriptButton.disabled = mode !== "category" || !generatedTitle || scriptButton.dataset.loading === "true";
   const canGenerate = mode === "script" ? Boolean(script) : Boolean(category && hasDuration && generatedTitle && generatedScript);
   if (generateButton) generateButton.disabled = !canGenerate;
   if (categoryHint) {
@@ -3129,6 +3130,10 @@ function updateAutoStudioGenerateState() {
 }
 function clearAutoStudioIdeaWorkflow() {
   autoStudioSelectedIdea = "";
+  autoStudioGeneratedIdeas = [];
+  try { localStorage.removeItem("redcat.auto.selectedTitle"); } catch (_) {}
+  autoIdeaRequestController?.abort();
+  autoScriptRequestController?.abort();
   document.getElementById("auto-idea-items")?.replaceChildren();
   document.getElementById("auto-idea-list")?.classList.add("is-hidden");
   const title = document.getElementById("auto-category-title");
@@ -3189,6 +3194,7 @@ function selectAutoStudioDuration(duration, persist = true) {
 
 function selectAutoStudioIdea(title, selectedButton) {
   autoStudioSelectedIdea = title;
+  try { localStorage.setItem("redcat.auto.selectedTitle", title); } catch (_) {}
   document.querySelectorAll("#auto-idea-items .idea-item").forEach((button) => {
     const selected = button === selectedButton;
     button.classList.toggle("selected", selected);
@@ -3331,6 +3337,7 @@ function initializeAutoStudio() {
     console.warn("Could not restore Auto Studio duration:", error);
   }
   selectAutoStudioDuration(savedDuration, true);
+  try { const savedTitle = localStorage.getItem("redcat.auto.selectedTitle") || ""; if (savedTitle) { autoStudioSelectedIdea = savedTitle; const input = document.getElementById("auto-category-title"); if (input) input.value = savedTitle; } } catch (_) {}
   autoStudioMode = null;
   toggleAutoStudioMode("script", { initial: true });
   applyAutoStudioTranslations();
@@ -3340,6 +3347,7 @@ function initializeAutoStudio() {
     if (event.target.id === "custom-category") updateAutoStudioCustomCategory();
     if (event.target.id === "auto-script-input") updateAutoStudioGenerateState();
     if (event.target.id === "my-script-title") updateAutoStudioTitlePreview();
+    if (event.target.id === "auto-category-title") { autoStudioSelectedIdea = event.target.value.trim(); try { if (autoStudioSelectedIdea) localStorage.setItem("redcat.auto.selectedTitle", autoStudioSelectedIdea); else localStorage.removeItem("redcat.auto.selectedTitle"); } catch (_) {} updateAutoStudioGenerateState(); updateAutoStudioTitlePreview(); }
   });
   root.addEventListener("click", (event) => {
     const categoryButton = event.target.closest(".auto-studio-category-button");
@@ -4929,6 +4937,7 @@ getCaptionExportData = function(prefix) {
 
 // AI-backed by default; deterministic local ideas/scripts remain a network-offline fallback only.
 async function generateAutoStudioIdeas() {
+  if (getAutoStudioMode() !== "category") return;
   const category = getAutoStudioEffectiveCategory();
   const duration = getAutoStudioDuration();
   if (!category || !DURATION_OPTIONS.some((option) => option.value === duration)) return;
@@ -4938,21 +4947,23 @@ async function generateAutoStudioIdeas() {
   if (!list || !wrapper || !button) return;
   clearAutoStudioIdeaWorkflow();
   const original = button.innerHTML;
+  button.dataset.loading = "true";
   button.disabled = true;
-  button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Generating ideas…", "အကြံဉာဏ်များ ဖန်တီးနေသည်…")}`;
+  button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Generating titles…", "ခေါင်းစဉ်များ ဖန်တီးနေသည်…")}`;
   autoIdeaRequestController?.abort();
   autoIdeaRequestController = new AbortController();
   let ideas;
   try {
     const response = await fetch(IDEAS_API_URL, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(geminiKeyPayload({ category, custom_category: document.getElementById("custom-category")?.value.trim() || "", duration, language: getUiLanguage() })),
+      body: JSON.stringify(geminiKeyPayload({ category, custom_category: document.getElementById("custom-category")?.value.trim() || "", duration, language: getUiLanguage(), style: getAutoStudioScriptStyle() || "auto" })),
       signal: autoIdeaRequestController.signal,
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     if (!Array.isArray(data.ideas) || data.ideas.length < 1) throw new Error("No ideas returned");
-    ideas = data.ideas.slice(0, 10).map((idea, index) => typeof idea === "string" ? { id: index, title: idea } : idea);
+    ideas = data.ideas.slice(0, 10).map((idea, index) => typeof idea === "string" ? { id: index + 1, title: idea, hook: "" } : idea);
+    if (ideas.length !== 10) throw new Error("Expected 10 title ideas");
   } catch (error) {
     if (error.name === "AbortError") return;
     console.warn("Ideas API unavailable; using offline fallback:", error.message);
@@ -4960,15 +4971,19 @@ async function generateAutoStudioIdeas() {
     ideas = Array.from({ length: 10 }, (_, index) => ({ id: index + 1, title: AUTO_STUDIO_I18N.my[`autoStudio.ideaTemplate${index + 1}`].replace(/\{\{category\}\}/g, categoryLabel) }));
     showAutoStudioInlineNotice(uiText("Could not reach the idea service. Showing offline suggestions.", "အကြံဉာဏ်ဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။ အော့ဖ်လိုင်း အကြံပြုချက်များကို ပြသထားပါသည်။"));
   } finally {
-    button.disabled = false; button.innerHTML = original; applyAutoStudioTranslations(); updateAutoStudioGenerateState();
+    button.dataset.loading = "false"; button.disabled = false; button.innerHTML = original; applyAutoStudioTranslations(); updateAutoStudioGenerateState();
   }
   if (!ideas) return;
+  autoStudioGeneratedIdeas = ideas;
   const cards = ideas.map((idea, index) => {
     const title = String(idea.title || idea.headline || "").trim();
     const card = document.createElement("button");
     card.type = "button"; card.className = "auto-studio-title-option idea-item";
     card.dataset.ideaId = String(idea.id ?? index + 1); card.setAttribute("role", "listitem"); card.setAttribute("aria-pressed", "false");
-    card.title = title; card.textContent = title;
+    card.title = title;
+    const titleText = document.createElement("span"); titleText.className = "auto-studio-idea-title"; titleText.textContent = title; card.appendChild(titleText);
+    const hook = String(idea.hook || "").trim();
+    if (hook) { const hookText = document.createElement("small"); hookText.className = "auto-studio-idea-hook"; hookText.textContent = hook; card.appendChild(hookText); }
     card.addEventListener("click", () => selectAutoStudioIdea(title, card));
     return card;
   }).filter((card) => card.textContent);
@@ -4985,17 +5000,22 @@ function showAutoStudioInlineNotice(message, english = message, burmese = messag
   clearTimeout(note._timer); note._timer = setTimeout(() => note.remove(), 5000);
 }
 async function generateAutoStudioScriptMock() {
-  if (!autoStudioSelectedIdea) return;
+  if (getAutoStudioMode() !== "category") return;
+  const titleValue = document.getElementById("auto-category-title")?.value.trim() || autoStudioSelectedIdea;
+  if (!titleValue) return;
+  autoStudioSelectedIdea = titleValue;
+  try { localStorage.setItem("redcat.auto.selectedTitle", titleValue); } catch (_) {}
   const button = document.getElementById("btn-generate-script");
   const output = document.getElementById("auto-category-script-preview-text");
   if (!button || !output) return;
   const original = button.innerHTML;
+  button.dataset.loading = "true";
   button.disabled = true;
   button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${uiText("Writing script…", "ဇာတ်ညွှန်း ရေးနေသည်…")}`;
   autoScriptRequestController?.abort();
   autoScriptRequestController = new AbortController();
   let script = "";
-  const request = { title: autoStudioSelectedIdea, category: getAutoStudioEffectiveCategory(), duration: getAutoStudioDuration() };
+  const request = { title: titleValue, category: getAutoStudioEffectiveCategory(), duration: getAutoStudioDuration(), language: getUiLanguage(), style: getAutoStudioScriptStyle() || "auto" };
   try {
     const response = await fetch(SCRIPT_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(geminiKeyPayload(request)), signal: autoScriptRequestController.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -5008,7 +5028,7 @@ async function generateAutoStudioScriptMock() {
     const count = DURATION_OPTIONS.find((option) => option.value === request.duration)?.mockLines || 3;
     script = Array.from({ length: count }, (_, index) => autoStudioText(`autoStudio.mockScript${index + 1}`)).join("\n\n");
     showAutoStudioInlineNotice(uiText("Could not reach the script service. Showing an offline draft.", "ဇာတ်ညွှန်းဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။ အော့ဖ်လိုင်း မူကြမ်းကို ပြသထားပါသည်။"));
-  } finally { button.disabled = false; button.innerHTML = original; applyAutoStudioTranslations(); }
+  } finally { button.dataset.loading = "false"; button.disabled = false; button.innerHTML = original; applyAutoStudioTranslations(); }
   if (!script) return;
   // The chosen idea title is UI-only: never place it in script/caption/export fields.
   output.value = script;
