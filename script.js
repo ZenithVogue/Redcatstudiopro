@@ -5241,7 +5241,8 @@ generateVideoProcess = async function(studio) {
       form.append("volume", String(Math.min(2, Math.max(0, volume))));
       const preview = document.getElementById("preview-dashboard"); const status = showRenderStatus(preview);
       try {
-        const response = await fetch(API_URL, { method: "POST", body: form });
+        appendGeminiKey(form, API_URL);
+         const response = await fetch(API_URL, { method: "POST", body: form });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const blob = await response.blob(); if (!blob.size) throw new Error("Empty video export");
         return { success: true, blob };
