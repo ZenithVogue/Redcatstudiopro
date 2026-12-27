@@ -8761,3 +8761,10 @@ body:not(.dark-mode) #commentary-studio #preview-commentary .preview-empty-state
   font-weight: 400;
   overflow-wrap: anywhere;
 }
+
+
+/* API key change/cancel controls */
+.api-provider-actions [hidden] { display: none !important; }
+.api-provider-actions .api-key-change,
+.api-provider-actions .api-key-cancel { min-width: 104px; }
+.api-key-input[readonly] { cursor: text; }
