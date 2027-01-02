@@ -5222,12 +5222,20 @@ async function generateAutoStudioScriptMock() {
   autoScriptRequestController?.abort();
   autoScriptRequestController = new AbortController();
   let script = "";
+  let scriptMeta = null;
   const request = { title: titleValue, category: getAutoStudioEffectiveCategory(), duration: getAutoStudioDuration(), language: getUiLanguage(), style: getAutoStudioScriptStyle() || "auto" };
   try {
     const response = await fetch(SCRIPT_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(geminiKeyPayload(request, "/generate-script")), signal: autoScriptRequestController.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     script = String(data.script || "").trim();
+    scriptMeta = {
+      targetChars: Number(data.target_chars) || 0,
+      actualChars: Number(data.actual_chars) || script.length,
+      duration: String(data.duration || request.duration),
+      lengthOk: data.length_ok !== false,
+      source: String(data.source || "unknown")
+    };
     if (!script) throw new Error("Empty script response");
   } catch (error) {
     if (error.name === "AbortError") return;
@@ -5240,6 +5248,36 @@ async function generateAutoStudioScriptMock() {
   // The chosen idea title is UI-only: never place it in script/caption/export fields.
   output.value = script;
   document.getElementById("auto-category-script-preview")?.classList.remove("is-hidden");
+  let lengthStatus = document.getElementById("auto-script-length-status");
+  if (!lengthStatus) {
+    lengthStatus = document.createElement("div");
+    lengthStatus.id = "auto-script-length-status";
+    lengthStatus.className = "auto-script-length-status";
+    lengthStatus.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;font-size:0.88rem;";
+    document.getElementById("auto-category-script-preview")?.appendChild(lengthStatus);
+  }
+  lengthStatus.replaceChildren();
+  if (scriptMeta?.targetChars) {
+    const label = document.createElement("span");
+    const minutes = scriptMeta.duration;
+    label.textContent = scriptMeta.lengthOk
+      ? (getUiLanguage() === "en"
+        ? `Script: ${scriptMeta.actualChars.toLocaleString()} chars (target ~${scriptMeta.targetChars.toLocaleString()} for ${minutes}) ✓`
+        : `ဇာတ်ညွှန်း ${scriptMeta.actualChars.toLocaleString()} လုံး (ရည်မှန်းချက် ~${scriptMeta.targetChars.toLocaleString()}၊ ${minutes}) ✓`)
+      : (getUiLanguage() === "en"
+        ? `Script: ${scriptMeta.actualChars.toLocaleString()} chars (target ~${scriptMeta.targetChars.toLocaleString()} for ${minutes}) — outside target range`
+        : `ဇာတ်ညွှန်းအရှည် မကိုက်ညီပါ — ${scriptMeta.actualChars.toLocaleString()} လုံး / ရည်မှန်းချက် ~${scriptMeta.targetChars.toLocaleString()} (${minutes})`);
+    label.style.color = scriptMeta.lengthOk ? "var(--success, #26945b)" : "var(--warning, #b7791f)";
+    lengthStatus.appendChild(label);
+    if (!scriptMeta.lengthOk) {
+      const fit = document.createElement("button");
+      fit.type = "button";
+      fit.className = "btn btn-secondary btn-sm";
+      fit.textContent = getUiLanguage() === "en" ? "Fit to duration" : "ကြာချိန်နှင့် ကိုက်ညီအောင် ပြင်မည်";
+      fit.addEventListener("click", () => { void generateAutoStudioScriptMock(); });
+      lengthStatus.appendChild(fit);
+    }
+  }
   updateAutoStudioGenerateState();
   void refreshCaptionContent("auto");
 }
