@@ -3350,6 +3350,7 @@ function clearAutoStudioGeneratedScript() {
   autoScriptRequestController?.abort();
   const output = document.getElementById("auto-category-script-preview-text");
   if (output) output.value = "";
+  document.getElementById("auto-script-length-status")?.remove();
   document.getElementById("auto-category-script-preview")?.classList.add("is-hidden");
   const videoButton = document.getElementById("auto-generate-ai-video");
   if (videoButton) videoButton.disabled = true;
